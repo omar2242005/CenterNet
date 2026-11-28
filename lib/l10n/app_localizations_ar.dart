@@ -325,6 +325,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String staffInviteMessageNoName(String center, String role, String code) {
+    return 'مرحبًا، تمت دعوتك للانضمام إلى $center بصفة $role على تطبيق CenterNet.\nكود الدعوة: $code\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.';
+  }
+
+  @override
   String get staffJoinEntry => 'لدي كود دعوة';
 
   @override

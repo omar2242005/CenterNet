@@ -645,6 +645,12 @@ abstract class AppLocalizations {
     String code,
   );
 
+  /// No description provided for @staffInviteMessageNoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا، تمت دعوتك للانضمام إلى {center} بصفة {role} على تطبيق CenterNet.\nكود الدعوة: {code}\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.'**
+  String staffInviteMessageNoName(String center, String role, String code);
+
   /// No description provided for @staffJoinEntry.
   ///
   /// In ar, this message translates to:

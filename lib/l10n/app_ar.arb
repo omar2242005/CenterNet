@@ -169,6 +169,20 @@
       }
     }
   },
+  "staffInviteMessageNoName": "مرحبًا، تمت دعوتك للانضمام إلى {center} بصفة {role} على تطبيق CenterNet.\nكود الدعوة: {code}\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.",
+  "@staffInviteMessageNoName": {
+    "placeholders": {
+      "center": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffJoinEntry": "لدي كود دعوة",
   "staffJoinTitle": "الانضمام بكود دعوة",
   "staffJoinIntro": "اكتب كود الدعوة اللي وصلك من مدير السنتر.",

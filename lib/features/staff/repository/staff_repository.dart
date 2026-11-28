@@ -40,16 +40,11 @@ class StaffRepository {
   /// الخطوات: يقرا `users/{uid}.centerId` (للتوجيه بس) ← يقرا اسم السنتر ←
   /// يولّد كود ويتأكد إنه مش موجود (من السيرفر) ← يكتب `inviteCodes/{code}`.
   Future<StaffInviteIssued> createStaffInvite({
-    required String name,
     required StaffInviteRole role,
   }) {
     return ErrorMapper.guard(() async {
       final uid = _auth.currentUser?.uid;
       if (uid == null) throw const Failure.permission();
-
-      if (name.trim().isEmpty) {
-        throw const Failure.validation('اكتب اسم الموظف.');
-      }
 
       final userSnap = await _db.doc(FirestorePaths.user(uid)).get();
       final centerId = userSnap.data()?['centerId'];
