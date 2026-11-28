@@ -136,14 +136,6 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                   expand: false,
                   onPressed: () => _link(context, LinkRoutes.enter),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  label: l10n.linkRequestOpen,
-                  icon: Icons.send_outlined,
-                  variant: AppButtonVariant.secondary,
-                  expand: false,
-                  onPressed: () => _link(context, LinkRoutes.request),
-                ),
               ],
             ),
             builder: (context, items) {
@@ -233,13 +225,6 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                     icon: Icons.add_link,
                     variant: AppButtonVariant.secondary,
                     onPressed: () => _link(context, LinkRoutes.enter),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton(
-                    label: l10n.linkRequestOpen,
-                    icon: Icons.send_outlined,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: () => _link(context, LinkRoutes.request),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   AppButton(

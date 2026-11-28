@@ -61,15 +61,6 @@ class _StudentHomeView extends StatelessWidget {
     if (ok) await cubit.unlink(item);
   }
 
-  Future<void> _request(BuildContext context) async {
-    final cubit = context.read<MyStudentsCubit>();
-    final ok = await context.push<bool>(
-      LinkRoutes.request,
-      extra: LinkKind.student,
-    );
-    if (ok == true && !cubit.isClosed) await cubit.load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -116,14 +107,6 @@ class _StudentHomeView extends StatelessWidget {
                   icon: Icons.link,
                   expand: false,
                   onPressed: () => _link(context),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  label: l10n.linkRequestOpen,
-                  icon: Icons.send_outlined,
-                  variant: AppButtonVariant.secondary,
-                  expand: false,
-                  onPressed: () => _request(context),
                 ),
               ],
             ),

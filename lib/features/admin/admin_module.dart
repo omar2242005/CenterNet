@@ -5,7 +5,6 @@ import '../centers/center_route_names.dart';
 import '../grades/grade_route_names.dart';
 import '../groups/group_route_names.dart';
 import '../groups/models/group.dart';
-import '../linking/link_route_names.dart';
 import '../linking/models/invite_code.dart';
 import '../payments/payment_route_names.dart';
 import '../staff/staff_route_names.dart';
@@ -16,7 +15,6 @@ import 'screens/exams_list_screen.dart';
 import 'screens/group_enrollment_screen.dart';
 import 'screens/group_sessions_screen.dart';
 import 'screens/groups_list_screen.dart';
-import 'screens/link_requests_screen.dart';
 import 'screens/payments_screen.dart';
 import 'screens/scores_entry_screen.dart';
 import 'screens/staff_invite_screen.dart';
@@ -96,11 +94,6 @@ final List<RouteBase> adminRoutes = <RouteBase>[
   GoRoute(
     path: CenterRoutes.settings,
     builder: (context, state) => const CenterSettingsScreen(),
-  ),
-  // طلبات الربط (إدخال الكود والطلب نفسهم مشتركين مع الطالب/ولي الأمر).
-  GoRoute(
-    path: LinkRoutes.requests,
-    builder: (context, state) => const LinkRequestsScreen(),
   ),
   // المدفوعات.
   GoRoute(

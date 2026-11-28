@@ -14,7 +14,6 @@ import '../../grades/grade_route_names.dart';
 import '../../groups/group_route_names.dart';
 import '../../groups/models/group.dart';
 import '../../groups/repository/groups_repository.dart';
-import '../../linking/link_route_names.dart';
 import '../../payments/payment_route_names.dart';
 import '../../staff/staff_route_names.dart';
 import '../../students/student_route_names.dart';
@@ -72,12 +71,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         Icons.settings_outlined,
         l10n.centerSettingsTitle,
         CenterRoutes.settings,
-        push: true,
-      ),
-      _Shortcut(
-        Icons.link,
-        l10n.linkRequestsTitle,
-        LinkRoutes.requests,
         push: true,
       ),
       _Shortcut(
