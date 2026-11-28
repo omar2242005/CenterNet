@@ -84,11 +84,6 @@ class _StudentsListView extends StatelessWidget {
           ),
         ),
       ],
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _open(context, StudentRoutes.create),
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l10n.studentsAddTitle),
-      ),
       body: SafeArea(
         child: Column(
           children: [

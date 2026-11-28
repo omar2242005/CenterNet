@@ -39,10 +39,6 @@ final List<RouteBase> adminRoutes = <RouteBase>[
     builder: (context, state) => const StudentsListScreen(),
   ),
   GoRoute(
-    path: StudentRoutes.create,
-    builder: (context, state) => const StudentFormScreen(),
-  ),
-  GoRoute(
     path: StudentRoutes.detail,
     redirect: (context, state) =>
         state.extra is Student ? null : StudentRoutes.list,

@@ -15,11 +15,13 @@ import '../../students/models/student.dart';
 import '../../students/repository/students_repository.dart';
 import '../../../core/widgets/app_page.dart';
 
-/// إضافة طالب جديد، أو تعديل بيانات [editing]. بيرجّع الطالب المحفوظ بـ pop.
+/// تعديل بيانات الطالب [editing]. بيرجّع الطالب المحفوظ بـ pop.
+///
+/// مفيش إنشاء يدوي: الطالب بيدخل السنتر بكود فاضي بيكمّل بيه سجله بنفسه.
 class StudentFormScreen extends StatelessWidget {
-  const StudentFormScreen({super.key, this.editing});
+  const StudentFormScreen({super.key, required this.editing});
 
-  final Student? editing;
+  final Student editing;
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +34,9 @@ class StudentFormScreen extends StatelessWidget {
 }
 
 class _StudentFormView extends StatefulWidget {
-  const _StudentFormView({this.editing});
+  const _StudentFormView({required this.editing});
 
-  final Student? editing;
+  final Student editing;
 
   @override
   State<_StudentFormView> createState() => _StudentFormViewState();
@@ -43,13 +45,13 @@ class _StudentFormView extends StatefulWidget {
 class _StudentFormViewState extends State<_StudentFormView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name = TextEditingController(
-    text: widget.editing?.fullName ?? '',
+    text: widget.editing.fullName,
   );
   late final TextEditingController _phone = TextEditingController(
-    text: widget.editing?.phone ?? '',
+    text: widget.editing.phone,
   );
   late final TextEditingController _grade = TextEditingController(
-    text: widget.editing?.grade ?? '',
+    text: widget.editing.grade,
   );
 
   @override
@@ -72,10 +74,9 @@ class _StudentFormViewState extends State<_StudentFormView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isEdit = widget.editing != null;
 
     return AppPage(
-      title: isEdit ? l10n.studentsEditTitle : l10n.studentsAddTitle,
+      title: l10n.studentsEditTitle,
       body: BlocConsumer<StudentFormCubit, StudentFormState>(
         listener: (context, state) {
           if (state.status == StudentFormStatus.success) {

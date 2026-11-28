@@ -86,7 +86,6 @@ void main() {
       for (final p in [
         HomeRoutes.admin,
         StudentRoutes.list,
-        StudentRoutes.create,
         StudentRoutes.detail,
         StudentRoutes.edit,
         StaffRoutes.list,
@@ -101,7 +100,6 @@ void main() {
     test('المعلم والمساعد مينفعش يفتحوا شاشات الأدمن ويرجعوا لرئيستهم', () {
       for (final p in [
         StudentRoutes.list,
-        StudentRoutes.create,
         StaffRoutes.list,
         StaffRoutes.inviteTeacher,
         StaffRoutes.inviteAssistant,

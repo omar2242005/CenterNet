@@ -51,7 +51,19 @@ class FirestoreTeacherHomeRepository implements TeacherHomeRepository {
           .get()
           .timeout(timeout);
       final rawName = userSnap.data()?['name'];
-      final name = rawName is String ? rawName : '';
+      var name = rawName is String ? rawName : '';
+      // اسم العضوية في السنتر هو المعتمد (نفس اللي الأدمن شايفه).
+      final centerId = userSnap.data()?['centerId'];
+      if (centerId is String) {
+        final memberSnap = await _db
+            .doc(FirestorePaths.member(centerId, uid))
+            .get()
+            .timeout(timeout);
+        final memberName = memberSnap.data()?['name'];
+        if (memberName is String && memberName.trim().isNotEmpty) {
+          name = memberName.trim();
+        }
+      }
 
       final roster = await _groups.loadMyGroups();
       final active = roster.groups.where((g) => !g.isArchived).toList();

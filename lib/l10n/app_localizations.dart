@@ -766,6 +766,24 @@ abstract class AppLocalizations {
   /// **'تفعيل'**
   String get staffActionEnable;
 
+  /// No description provided for @staffActionRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الاسم'**
+  String get staffActionRename;
+
+  /// No description provided for @staffRenameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل اسم الموظف'**
+  String get staffRenameTitle;
+
+  /// No description provided for @staffNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get staffNameLabel;
+
   /// No description provided for @staffDisableTitle.
   ///
   /// In ar, this message translates to:
@@ -1047,12 +1065,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث بالاسم أو الرقم أو الموبايل'**
   String get studentsSearchHint;
-
-  /// No description provided for @studentsAddTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة طالب'**
-  String get studentsAddTitle;
 
   /// زر في قايمة الطلاب بيعمل كود فاضي الطالب بيسجل بيه بنفسه.
   ///

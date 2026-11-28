@@ -56,6 +56,20 @@ class StaffListCubit extends Cubit<StaffListState> {
     }
   }
 
+  /// تغيير اسم الموظف (الاسم ده هو اللي بيتعرض عنده في حسابه).
+  Future<void> rename(StaffMember member, String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed == member.name) {
+      return Future<void>.value();
+    }
+    return _apply(
+      member,
+      (centerId) =>
+          _repo.renameStaff(centerId: centerId, uid: member.uid, name: trimmed),
+      member.copyWith(name: trimmed),
+    );
+  }
+
   /// تعطيل أو إعادة تفعيل موظف.
   Future<void> setActive(StaffMember member, bool active) {
     if (member.active == active) return Future<void>.value();

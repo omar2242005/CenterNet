@@ -389,6 +389,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffActionEnable => 'تفعيل';
 
   @override
+  String get staffActionRename => 'تعديل الاسم';
+
+  @override
+  String get staffRenameTitle => 'تعديل اسم الموظف';
+
+  @override
+  String get staffNameLabel => 'الاسم';
+
+  @override
   String get staffDisableTitle => 'تعطيل الموظف';
 
   @override
@@ -562,9 +571,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentsSearchHint => 'ابحث بالاسم أو الرقم أو الموبايل';
-
-  @override
-  String get studentsAddTitle => 'إضافة طالب';
 
   @override
   String get studentsNewCode => 'كود طالب جديد';

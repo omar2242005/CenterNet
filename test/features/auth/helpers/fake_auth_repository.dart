@@ -64,6 +64,16 @@ class FakeAuthRepository implements AuthRepository {
     return verified;
   }
 
+  /// اسم عضوية الموظف (لو محدد). null = مش موظف.
+  String? staffName;
+
+  @override
+  Future<String?> staffMemberName() async {
+    calls.add('staffName');
+    _maybeFail();
+    return staffName;
+  }
+
   @override
   Future<AppUser?> loadProfile() async {
     calls.add('profile');

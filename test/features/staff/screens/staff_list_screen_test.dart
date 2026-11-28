@@ -137,11 +137,51 @@ void main() {
     expect(find.text(arL10n.staffStatusDisabled), findsNothing);
   });
 
-  testWidgets('مفيش تغيير دور في القائمة: التعطيل/التفعيل بس', (tester) async {
+  testWidgets('تعديل اسم الموظف: بيتحفظ والاسم بيتغير', (tester) async {
+    await openScreen(tester);
+
+    await openSaraMenu(tester);
+    await tapText(tester, arL10n.staffActionRename);
+    expect(find.text(arL10n.staffRenameTitle), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'سارة محمد');
+    await tapDialogConfirm(tester, arL10n.studentSave);
+
+    expect(repo.calls.last, 'rename:t1:سارة محمد');
+    expect(find.text('سارة محمد'), findsOneWidget);
+    expect(find.text('سارة'), findsNothing);
+  });
+
+  testWidgets('تعديل الاسم لاسم فاضي: رسالة تحقق ومفيش كتابة', (tester) async {
+    await openScreen(tester);
+
+    await openSaraMenu(tester);
+    await tapText(tester, arL10n.staffActionRename);
+    await tester.enterText(find.byType(TextField), '   ');
+    await tapDialogConfirm(tester, arL10n.studentSave);
+
+    expect(find.text(arL10n.validationRequired), findsOneWidget);
+    expect(repo.calls, ['load']);
+  });
+
+  testWidgets('إلغاء تعديل الاسم: مفيش كتابة', (tester) async {
+    await openScreen(tester);
+
+    await openSaraMenu(tester);
+    await tapText(tester, arL10n.staffActionRename);
+    await tester.enterText(find.byType(TextField), 'اسم تاني');
+    await tapText(tester, arL10n.cancel);
+
+    expect(repo.calls, ['load']);
+    expect(find.text('سارة'), findsOneWidget);
+  });
+
+  testWidgets('مفيش تغيير دور في القائمة: الاسم والتعطيل/التفعيل بس', (tester) async {
     await openScreen(tester);
 
     await openSaraMenu(tester);
 
+    expect(find.text(arL10n.staffActionRename), findsOneWidget);
     expect(find.text(arL10n.staffActionDisable), findsOneWidget);
     expect(find.textContaining('تغيير الدور'), findsNothing);
     // سارة لسه معلمة ومفيش كتابة اتعملت.

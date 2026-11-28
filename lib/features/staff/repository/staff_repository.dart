@@ -5,6 +5,7 @@ import '../../../core/errors/error_mapper.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/utils/link_code_generator.dart';
+import '../../../core/utils/validators.dart';
 import '../../linking/models/invite_code.dart';
 import '../models/staff_invite_issued.dart';
 import '../models/staff_member.dart';
@@ -105,6 +106,24 @@ class StaffRepository {
       }
       members.sort(StaffRoster.compare);
       return StaffRoster(centerId: centerId, members: members);
+    });
+  }
+
+  /// بيغيّر اسم الموظف في عضويته (ده اللي الموظف نفسه شايفه في حسابه).
+  Future<void> renameStaff({
+    required String centerId,
+    required String uid,
+    required String name,
+  }) {
+    return ErrorMapper.guard(() async {
+      final trimmed = name.trim();
+      if (Validators.name(trimmed) != null) {
+        throw const Failure.validation('اكتب اسم الموظف بشكل صحيح.');
+      }
+      await _db
+          .doc(FirestorePaths.member(centerId, uid))
+          .update(<String, dynamic>{'name': trimmed})
+          .timeout(createTimeout);
     });
   }
 

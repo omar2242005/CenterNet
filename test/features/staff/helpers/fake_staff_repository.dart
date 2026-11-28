@@ -50,6 +50,17 @@ class FakeStaffRepository implements StaffRepository {
   }
 
   @override
+  Future<void> renameStaff({
+    required String centerId,
+    required String uid,
+    required String name,
+  }) async {
+    calls.add('rename:$uid:$name');
+    final f = writeFailure;
+    if (f != null) throw f;
+  }
+
+  @override
   Future<StaffRoster> loadStaff() async {
     calls.add('load');
     final f = loadFailure;

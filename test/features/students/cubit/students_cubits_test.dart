@@ -74,22 +74,6 @@ void main() {
   });
 
   group('StudentFormCubit', () {
-    test('إضافة طالب جديد', () async {
-      final repo = FakeStudentsRepository();
-      final cubit = StudentFormCubit(repo);
-      addTearDown(cubit.close);
-
-      await cubit.submit(
-        fullName: 'أحمد علي',
-        phone: '01012345678',
-        grade: 'الصف الأول',
-      );
-
-      expect(cubit.state.status, StudentFormStatus.success);
-      expect(cubit.state.saved?.studentNo, 1);
-      expect(repo.calls, ['add:أحمد علي:01012345678:الصف الأول']);
-    });
-
     test('تعديل طالب موجود', () async {
       final repo = FakeStudentsRepository();
       final cubit = StudentFormCubit(repo, editing: makeStudent(4, 'أحمد'));
@@ -110,7 +94,7 @@ void main() {
       final repo = FakeStudentsRepository(
         writeFailure: const Failure.permission(),
       );
-      final cubit = StudentFormCubit(repo);
+      final cubit = StudentFormCubit(repo, editing: makeStudent(1, 'أحمد علي'));
       addTearDown(cubit.close);
 
       await cubit.submit(

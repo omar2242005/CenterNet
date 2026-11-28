@@ -45,6 +45,20 @@ class FirestoreAssistantRepository implements AssistantRepository {
   }
 
   @override
+  Future<String?> memberName() {
+    return ErrorMapper.guard(() async {
+      final uid = _requireUid();
+      final centerId = await _myCenterId();
+      final snap = await _db
+          .doc(FirestorePaths.member(centerId, uid))
+          .get()
+          .timeout(serverConfirmationTimeout);
+      final name = snap.data()?['name'];
+      return name is String && name.trim().isNotEmpty ? name.trim() : null;
+    });
+  }
+
+  @override
   Future<List<Group>> myStaffGroups() {
     return ErrorMapper.guard(() async {
       final uid = _requireUid();

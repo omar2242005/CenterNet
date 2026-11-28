@@ -39,12 +39,13 @@ const studentData = (no, over = {}) => ({
   createdAt: serverTimestamp(), createdBy: 'adminA', ...over,
 });
 
-/** نفس اللي الـ Repository بيعمله: الطالب + العدّاد في Batch واحد. */
-function addStudent(db, id, no, { student = {}, counter } = {}) {
-  const b = writeBatch(db);
-  b.set(doc(db, `centers/${A}/students/${id}`), studentData(no, student));
-  b.set(doc(db, `centers/${A}/counters/students`), counter ?? { next: no + 1 });
-  return b.commit();
+/** تجهيز طالب موجود من غير قواعد: الإنشاء اليدوي بقى ممنوع. */
+async function seedStudent(id, no, student = {}) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, `centers/${A}/students/${id}`), studentData(no, student));
+    await setDoc(doc(db, `centers/${A}/counters/students`), { next: no + 1 });
+  });
 }
 
 before(async () => {
@@ -66,74 +67,29 @@ beforeEach(async () => {
 });
 
 describe('students — الإنشاء', () => {
-  it('الأدمن يضيف أول طالب برقم 1 والعدّاد يبقى 2', async () => {
+  it('الأدمن ما يقدرش يضيف طالب مباشرة (الإنشاء بالكود بس)', async () => {
     const db = as('adminA');
-    await assertSucceeds(addStudent(db, 's1', 1));
-    const counter = await getDoc(doc(db, `centers/${A}/counters/students`));
-    if (counter.data().next !== 2) throw new Error('العدّاد لازم يبقى 2');
+    const b = writeBatch(db);
+    b.set(doc(db, `centers/${A}/students/s1`), studentData(1));
+    b.set(doc(db, `centers/${A}/counters/students`), { next: 2 });
+    await assertFails(b.commit());
   });
 
-  it('الطالب التاني برقم 2 والعدّاد يبقى 3', async () => {
-    const db = as('adminA');
-    await assertSucceeds(addStudent(db, 's1', 1));
-    await assertSucceeds(addStudent(db, 's2', 2));
+  it('أي مستخدم تاني ما يقدرش ينشئ طالب', async () => {
+    await assertFails(setDoc(doc(as('stranger'), `centers/${A}/students/s1`), studentData(1)));
+    await assertFails(setDoc(doc(as('teacherA'), `centers/${A}/students/s1`), studentData(1)));
   });
 
-  it('رقم مكرر مرفوض', async () => {
-    const db = as('adminA');
-    await assertSucceeds(addStudent(db, 's1', 1));
-    await assertFails(addStudent(db, 's2', 1, { counter: { next: 2 } }));
-  });
-
-  it('رقم بيقفز مرفوض', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 5));
-  });
-
-  it('طالب من غير تحديث العدّاد مرفوض', async () => {
-    await assertFails(setDoc(doc(as('adminA'), `centers/${A}/students/s1`), studentData(1)));
-  });
-
-  it('العدّاد مينفعش يزيد أكتر من 1', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 1, { counter: { next: 9 } }));
-  });
-
-  it('المعلم والمساعد ما يضيفوش طلاب', async () => {
-    await assertFails(addStudent(as('teacherA'), 's1', 1));
-    await assertFails(addStudent(as('assistantA'), 's1', 1));
-  });
-
-  it('أدمن سنتر تاني ما يضيفش في سنتر A', async () => {
-    await assertFails(addStudent(as('adminB'), 's1', 1));
-  });
-
-  it('مستخدم من غير عضوية مرفوض', async () => {
-    await assertFails(addStudent(as('stranger'), 's1', 1));
-  });
-
-  it('createdBy غير uid مرفوض', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 1, { student: { createdBy: 'someoneElse' } }));
-  });
-
-  it('طالب بحالة archived من البداية مرفوض', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 1, { student: { status: 'archived' } }));
-  });
-
-  it('حقل غريب مرفوض', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 1, { student: { isPaid: true } }));
-  });
-
-  it('centerId مختلف عن المسار مرفوض', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 1, { student: { centerId: B } }));
-  });
-
-  it('اسم فاضي مرفوض', async () => {
-    await assertFails(addStudent(as('adminA'), 's1', 1, { student: { fullName: '' } }));
+  it('العدّاد ما يتكتبش بقيمة غلط ولا من غير الأدمن', async () => {
+    // الأدمن مسموح له يبدأ العدّاد بـ 2 بس (نفس اللي بيحصل وقت أول كود).
+    await assertFails(setDoc(doc(as('adminA'), `centers/${A}/counters/students`), { next: 5 }));
+    await assertFails(setDoc(doc(as('teacherA'), `centers/${A}/counters/students`), { next: 2 }));
   });
 });
 
 describe('students — القراءة', () => {
   beforeEach(async () => {
-    await addStudent(as('adminA'), 's1', 1);
+    await seedStudent('s1', 1);
   });
 
   it('الأدمن يقرا ويعمل list', async () => {
@@ -157,7 +113,7 @@ describe('students — القراءة', () => {
 
 describe('students — التعديل والأرشفة', () => {
   beforeEach(async () => {
-    await addStudent(as('adminA'), 's1', 1);
+    await seedStudent('s1', 1);
   });
 
   const ref = (db) => doc(db, `centers/${A}/students/s1`);
@@ -204,12 +160,7 @@ describe('students — التعديل والأرشفة', () => {
 
 describe('counters', () => {
   it('delete ممنوع', async () => {
-    const db = as('adminA');
-    await addStudent(db, 's1', 1);
-    await assertFails(deleteDoc(doc(db, `centers/${A}/counters/students`)));
-  });
-
-  it('مفيش كتابة مباشرة من غير الأدمن', async () => {
-    await assertFails(setDoc(doc(as('teacherA'), `centers/${A}/counters/students`), { next: 2 }));
+    await seedStudent('s1', 1);
+    await assertFails(deleteDoc(doc(as('adminA'), `centers/${A}/counters/students`)));
   });
 });

@@ -204,6 +204,9 @@
   "staffMenuTooltip": "خيارات الموظف",
   "staffActionDisable": "تعطيل",
   "staffActionEnable": "تفعيل",
+  "staffActionRename": "تعديل الاسم",
+  "staffRenameTitle": "تعديل اسم الموظف",
+  "staffNameLabel": "الاسم",
   "staffDisableTitle": "تعطيل الموظف",
   "staffDisableMessage": "{name} لن يتمكن من استخدام السنتر حتى تعيد تفعيله. هل تريد المتابعة؟",
   "@staffDisableMessage": {
@@ -343,7 +346,6 @@
   "studentsEmpty": "لم تتم إضافة طلاب بعد",
   "studentsNoResults": "لا يوجد طالب مطابق للبحث",
   "studentsSearchHint": "ابحث بالاسم أو الرقم أو الموبايل",
-  "studentsAddTitle": "إضافة طالب",
   "studentsNewCode": "كود طالب جديد",
   "studentsTabComplete": "الطلاب",
   "studentsTabPending": "مستنيين استكمال بيانات",
