@@ -92,6 +92,37 @@ class _StudentsListView extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
+            BlocBuilder<StudentsListCubit, StudentsListState>(
+              buildWhen: (a, b) => a.tab != b.tab || a.all != b.all,
+              builder: (context, state) => Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: SegmentedButton<StudentsTab>(
+                  segments: [
+                    ButtonSegment<StudentsTab>(
+                      value: StudentsTab.complete,
+                      label: Text(l10n.studentsTabComplete),
+                    ),
+                    ButtonSegment<StudentsTab>(
+                      value: StudentsTab.pending,
+                      label: Text(
+                        state.pendingCount > 0
+                            ? l10n.studentsTabPendingCount(state.pendingCount)
+                            : l10n.studentsTabPending,
+                      ),
+                    ),
+                  ],
+                  selected: <StudentsTab>{state.tab},
+                  onSelectionChanged: (selection) => context
+                      .read<StudentsListCubit>()
+                      .setTab(selection.first),
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -112,7 +143,9 @@ class _StudentsListView extends StatelessWidget {
                     onRetry: context.read<StudentsListCubit>().load,
                     emptyMessage: state.query.trim().isNotEmpty
                         ? l10n.studentsNoResults
-                        : l10n.studentsEmpty,
+                        : state.tab == StudentsTab.pending
+                            ? l10n.studentsPendingEmpty
+                            : l10n.studentsEmpty,
                     emptyIcon: Icons.school_outlined,
                     builder: (context, students) => ListView.separated(
                       padding: const EdgeInsets.fromLTRB(

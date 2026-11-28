@@ -586,6 +586,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentsNewCode => 'كود طالب جديد';
 
   @override
+  String get studentsTabComplete => 'الطلاب';
+
+  @override
+  String get studentsTabPending => 'مستنيين استكمال بيانات';
+
+  @override
+  String studentsTabPendingCount(int count) {
+    return 'مستنيين استكمال بيانات ($count)';
+  }
+
+  @override
+  String get studentsPendingEmpty => 'مفيش طلاب مستنيين استكمال بيانات';
+
+  @override
   String get studentsEditTitle => 'تعديل بيانات الطالب';
 
   @override

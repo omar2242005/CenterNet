@@ -364,6 +364,17 @@
   "studentsSearchHint": "ابحث بالاسم أو الرقم أو الموبايل",
   "studentsAddTitle": "إضافة طالب",
   "studentsNewCode": "كود طالب جديد",
+  "studentsTabComplete": "الطلاب",
+  "studentsTabPending": "مستنيين استكمال بيانات",
+  "studentsTabPendingCount": "مستنيين استكمال بيانات ({count})",
+  "@studentsTabPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentsPendingEmpty": "مفيش طلاب مستنيين استكمال بيانات",
   "@studentsNewCode": {
     "description": "زر في قايمة الطلاب بيعمل كود فاضي الطالب بيسجل بيه بنفسه."
   },

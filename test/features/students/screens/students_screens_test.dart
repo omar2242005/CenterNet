@@ -41,6 +41,30 @@ void main() {
       expect(find.text('منى حسن'), findsNothing);
     });
 
+    testWidgets('تبويب المستنيين بيعرض الطلاب اللي صفهم فاضي بس', (tester) async {
+      repo.students.add(makeStudent(4, 'يوسف كامل', grade: ''));
+      await openList(tester);
+
+      // الافتراضي: تبويب المكمّلين، فالمستني مخفي.
+      expect(find.text('يوسف كامل'), findsNothing);
+
+      await tester.tap(find.text(arL10n.studentsTabPendingCount(1)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('يوسف كامل'), findsOneWidget);
+      expect(find.text('أحمد علي'), findsNothing);
+      expect(find.text('سارة محمد'), findsNothing);
+    });
+
+    testWidgets('تبويب المستنيين فاضي بيعرض رسالة خاصة', (tester) async {
+      await openList(tester);
+
+      await tester.tap(find.text(arL10n.studentsTabPending));
+      await tester.pumpAndSettle();
+
+      expect(find.text(arL10n.studentsPendingEmpty), findsOneWidget);
+    });
+
     testWidgets('زر الأرشيف بيظهر المؤرشفين', (tester) async {
       await openList(tester);
 

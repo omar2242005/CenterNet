@@ -1083,6 +1083,30 @@ abstract class AppLocalizations {
   /// **'كود طالب جديد'**
   String get studentsNewCode;
 
+  /// No description provided for @studentsTabComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلاب'**
+  String get studentsTabComplete;
+
+  /// No description provided for @studentsTabPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين استكمال بيانات'**
+  String get studentsTabPending;
+
+  /// No description provided for @studentsTabPendingCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين استكمال بيانات ({count})'**
+  String studentsTabPendingCount(int count);
+
+  /// No description provided for @studentsPendingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلاب مستنيين استكمال بيانات'**
+  String get studentsPendingEmpty;
+
   /// No description provided for @studentsEditTitle.
   ///
   /// In ar, this message translates to:

@@ -181,6 +181,9 @@ class Student {
 
   bool get isArchived => status == StudentStatus.archived;
 
+  /// سجل ناقص: الأدمن لسه ماكتبش الصف (الطالب اللي سجّل بنفسه بكود فاضي).
+  bool get isPendingCompletion => grade.trim().isEmpty;
+
   bool isInGroup(String groupId) => groupIds.contains(groupId);
 
   /// نسخة بمجموعات متغيرة (للعرض/الاختبار؛ الكتابة بتتم بـ [toUpdateMap]).
