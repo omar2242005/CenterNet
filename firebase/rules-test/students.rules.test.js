@@ -11,7 +11,7 @@ const {
 } = require('@firebase/rules-unit-testing');
 const {
   doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-  writeBatch, serverTimestamp,
+  writeBatch, serverTimestamp, Timestamp,
 } = require('firebase/firestore');
 
 const A = 'centerA';
@@ -38,6 +38,16 @@ const studentData = (no, over = {}) => ({
   phone: '01012345678', grade: 'الصف الأول', groupIds: [], status: 'active',
   createdAt: serverTimestamp(), createdBy: 'adminA', ...over,
 });
+
+/** ربط حساب بسجل طالب (من غير قواعد: الاستهلاك والربط ليهم اختباراتهم). */
+async function seedLink(uid, sid, kind = 'student', status = 'active') {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), `centers/${A}/studentLinks/${uid}_${sid}`), {
+      centerId: A, uid, studentId: sid, kind, status,
+      createdAt: Timestamp.now(), createdBy: uid,
+    });
+  });
+}
 
 /** تجهيز طالب موجود من غير قواعد: الإنشاء اليدوي بقى ممنوع. */
 async function seedStudent(id, no, student = {}) {
@@ -155,6 +165,52 @@ describe('students — التعديل والأرشفة', () => {
 
   it('delete ممنوع حتى على الأدمن', async () => {
     await assertFails(deleteDoc(ref(as('adminA'))));
+  });
+
+  // [v10] الطالب يعدّل اسمه هو بس، عشان يفضل متزامن مع اسم حسابه.
+  it('الطالب يعدّل اسمه هو في سجله', async () => {
+    await seedLink('studentA', 's1');
+    await assertSucceeds(updateDoc(ref(as('studentA')), {
+      fullName: 'أحمد محمد', searchKey: 'احمد محمد',
+    }));
+  });
+
+  it('الطالب ما يعدّلش الرقم ولا الصف ولا المجموعات ولا رقمه الدراسي', async () => {
+    await seedLink('studentA', 's1');
+    const db = as('studentA');
+    await assertFails(updateDoc(ref(db), { phone: '01112345678' }));
+    await assertFails(updateDoc(ref(db), { grade: 'الصف الثاني' }));
+    await assertFails(updateDoc(ref(db), { groupIds: ['g1'] }));
+    await assertFails(updateDoc(ref(db), { studentNo: 99 }));
+    await assertFails(updateDoc(ref(db), { status: 'archived' }));
+  });
+
+  it('الطالب ما يعدّلش اسم طالب تاني', async () => {
+    await seedStudent('s2', 2);
+    await seedLink('studentA', 's1');
+    await assertFails(updateDoc(doc(as('studentA'), `centers/${A}/students/s2`), {
+      fullName: 'اسم تاني', searchKey: 'اسم تاني',
+    }));
+  });
+
+  it('ولي الأمر ما يعدّلش اسم الطالب', async () => {
+    await seedLink('guardianA', 's1', 'guardian');
+    await assertFails(updateDoc(ref(as('guardianA')), {
+      fullName: 'اسم تاني', searchKey: 'اسم تاني',
+    }));
+  });
+
+  it('الطالب اللي ربطه اتفك ما يعدّلش', async () => {
+    await seedLink('studentA', 's1', 'student', 'unlinked');
+    await assertFails(updateDoc(ref(as('studentA')), {
+      fullName: 'اسم تاني', searchKey: 'اسم تاني',
+    }));
+  });
+
+  it('الطالب اللي مش مربوط بالسجل ما يعدّلش', async () => {
+    await assertFails(updateDoc(ref(as('studentB')), {
+      fullName: 'اسم تاني', searchKey: 'اسم تاني',
+    }));
   });
 });
 

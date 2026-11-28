@@ -32,15 +32,17 @@ class _EditContactScreenState extends State<EditContactScreen> {
   @override
   void initState() {
     super.initState();
-    _loadStaffName();
+    _loadLinkedName();
   }
 
-  /// الموظف (معلم/مساعد) اسمه المعتمد هو اسم عضويته في السنتر.
-  Future<void> _loadStaffName() async {
+  /// الموظف (معلم/مساعد) اسمه المعتمد هو اسم عضويته في السنتر، والطالب اسمه
+  /// المعتمد هو اسم سجله. الاتنين بيقروا من السنتر مش من الحساب.
+  Future<void> _loadLinkedName() async {
     try {
-      final staffName = await sl<AuthRepository>().staffMemberName();
-      if (!mounted || staffName == null) return;
-      setState(() => _name.text = staffName);
+      final repo = sl<AuthRepository>();
+      final name = await repo.staffMemberName() ?? await repo.studentRecordName();
+      if (!mounted || name == null) return;
+      setState(() => _name.text = name);
     } on Failure {
       // لو القراءة فشلت، الاسم اللي في الحساب كفاية.
     }

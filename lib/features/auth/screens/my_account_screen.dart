@@ -27,11 +27,19 @@ class MyAccountScreen extends StatefulWidget {
 class _MyAccountScreenState extends State<MyAccountScreen> {
   late Future<AppUser?> _profile = sl<AuthRepository>().loadProfile();
 
+  /// الاسم المعتمد من السنتر (عضوية الموظف أو سجل الطالب) وبيتحدّث لايف.
+  late final Stream<String?> _linkedName =
+      sl<AuthRepository>().watchLinkedName();
+
   /// بيفتح شاشة التعديل، ولو اتحفظ بيعيد تحميل البيانات.
   Future<void> _edit(AppUser user) async {
     final saved = await context.push<bool>(AuthRoutes.editContact, extra: user);
     if (saved == true && mounted) {
-      setState(() => _profile = sl<AuthRepository>().loadProfile());
+      // لازم block: setState اللي بيرجّع Future بيرمي assertion في debug
+      // فالبيانات كانت بتفضل قديمة لحد ما الشاشة تتفتح تاني.
+      setState(() {
+        _profile = sl<AuthRepository>().loadProfile();
+      });
     }
   }
 
@@ -74,10 +82,18 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
               AppCard(
                 child: Column(
                   children: [
-                    _InfoRow(
-                      icon: Icons.person_outline,
-                      label: l10n.myAccountName,
-                      value: user.name,
+                    StreamBuilder<String?>(
+                      stream: _linkedName,
+                      builder: (context, nameSnap) {
+                        final linked = nameSnap.data;
+                        return _InfoRow(
+                          icon: Icons.person_outline,
+                          label: l10n.myAccountName,
+                          value: (linked != null && linked.isNotEmpty)
+                              ? linked
+                              : user.name,
+                        );
+                      },
                     ),
                     if (user.email.isNotEmpty)
                       _InfoRow(

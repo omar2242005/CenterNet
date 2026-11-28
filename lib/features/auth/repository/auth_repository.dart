@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
+import '../../../core/utils/arabic_normalizer.dart';
 import '../../linking/models/student_link.dart';
 import '../models/account_type.dart';
 import '../models/app_user.dart';
@@ -136,19 +137,77 @@ class AuthRepository {
     });
   }
 
-  /// تعديل بيانات التواصل. الموظف (معلم/مساعد) بيتكتب اسمه في عضويته كمان
-  /// عشان الأدمن يشوف نفس الاسم.
+  /// اسم الطالب في سجله هو (لو الحساب مربوط كطالب)، أو null.
+  ///
+  /// سجل الطالب هو المصدر: الأدمن بيعدّله من شاشة الطالب، والطالب بيعدّله من
+  /// حسابه، والاتنين بيقروا منه (التحية وقايمة الطلاب).
+  Future<String?> studentRecordName() {
+    return ErrorMapper.guard(() async {
+      final user = _auth.currentUser;
+      if (user == null) return null;
+      final userSnap = await _db.doc(FirestorePaths.user(user.uid)).get();
+      final centerId = userSnap.data()?['centerId'];
+      if (centerId is! String) return null;
+      final studentIds = await _ownStudentIds(centerId, user.uid);
+      if (studentIds.isEmpty) return null;
+      final studentSnap =
+          await _db.doc(FirestorePaths.student(centerId, studentIds.first)).get();
+      final name = studentSnap.data()?['fullName'];
+      return name is String && name.trim().isNotEmpty ? name.trim() : null;
+    });
+  }
+
+  /// اسم العرض المعتمد للحساب من مصدره الواحد: عضوية الموظف (معلم/مساعد)
+  /// أو سجل الطالب، و`null` لو مفيش (ساعتها اسم الحساب نفسه).
+  ///
+  /// Stream عشان الاسم يتحدّث لوحده في شاشة "حسابي" من غير ما المستخدم
+  /// يفتح شاشة التعديل ويحفظ.
+  Stream<String?> watchLinkedName() async* {
+    final user = _auth.currentUser;
+    if (user == null) {
+      yield null;
+      return;
+    }
+    final userSnap = await _db.doc(FirestorePaths.user(user.uid)).get();
+    final centerId = userSnap.data()?['centerId'];
+    if (centerId is! String) {
+      yield null;
+      return;
+    }
+    final memberRef = _db.doc(FirestorePaths.member(centerId, user.uid));
+    final role = (await memberRef.get()).data()?['role'];
+    if (role == 'teacher' || role == 'assistant') {
+      yield* memberRef.snapshots().map((snap) => _cleanName(snap.data()?['name']));
+      return;
+    }
+    final studentIds = await _ownStudentIds(centerId, user.uid);
+    if (studentIds.isEmpty) {
+      yield null;
+      return;
+    }
+    yield* _db
+        .doc(FirestorePaths.student(centerId, studentIds.first))
+        .snapshots()
+        .map((snap) => _cleanName(snap.data()?['fullName']));
+  }
+
+  static String? _cleanName(Object? raw) =>
+      raw is String && raw.trim().isNotEmpty ? raw.trim() : null;
+
+  /// تعديل بيانات التواصل. الموظف (معلم/مساعد) بيتكتب اسمه في عضويته كمان،
+  /// والطالب بيتكتب اسمه في سجله (مع مفتاح البحث)، عشان الأدمن يشوف نفس الاسم.
   Future<void> updateContact({required String name, required String phone}) {
     return ErrorMapper.guard(() async {
       final user = _auth.currentUser;
       if (user == null) throw const Failure.permission();
+      final trimmed = name.trim();
       final userRef = _db.doc(FirestorePaths.user(user.uid));
       final userSnap = await userRef.get();
       final centerId = userSnap.data()?['centerId'];
 
       final batch = _db.batch();
       batch.update(userRef, <String, dynamic>{
-        'name': name.trim(),
+        'name': trimmed,
         'phone': phone,
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -157,11 +216,38 @@ class AuthRepository {
         final memberSnap = await memberRef.get();
         final role = memberSnap.data()?['role'];
         if (role == 'teacher' || role == 'assistant') {
-          batch.update(memberRef, <String, dynamic>{'name': name.trim()});
+          batch.update(memberRef, <String, dynamic>{'name': trimmed});
+        }
+        // الطالب: الاسم في سجله هو اللي بيتعرض في التحية وقايمة الأدمن.
+        for (final sid in await _ownStudentIds(centerId, user.uid)) {
+          batch.update(
+            _db.doc(FirestorePaths.student(centerId, sid)),
+            <String, dynamic>{
+              'fullName': trimmed,
+              'searchKey': buildSearchKey(trimmed),
+            },
+          );
         }
       }
       await batch.commit();
     });
+  }
+
+  /// ids سجلات الطالب المربوطة بالحساب ده كطالب (مش كولي أمر).
+  Future<List<String>> _ownStudentIds(String centerId, String uid) async {
+    final snap = await _db
+        .collection(FirestorePaths.studentLinks(centerId))
+        .where('uid', isEqualTo: uid)
+        .get();
+    final ids = <String>[];
+    for (final doc in snap.docs) {
+      final data = doc.data();
+      if (data['kind'] != LinkKind.student.wire) continue;
+      if (data['status'] != LinkStatus.active.wire) continue;
+      final sid = data['studentId'];
+      if (sid is String && sid.isNotEmpty) ids.add(sid);
+    }
+    return ids;
   }
 
   Future<void> signOut() => ErrorMapper.guard(() => _auth.signOut());
