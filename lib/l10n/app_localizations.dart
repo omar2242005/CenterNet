@@ -550,18 +550,6 @@ abstract class AppLocalizations {
   /// **'إضافة مساعد'**
   String get staffInviteAssistantTitle;
 
-  /// No description provided for @staffInviteTeacherName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المعلم'**
-  String get staffInviteTeacherName;
-
-  /// No description provided for @staffInviteAssistantName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المساعد'**
-  String get staffInviteAssistantName;
-
   /// No description provided for @staffRoleTeacher.
   ///
   /// In ar, this message translates to:
@@ -634,16 +622,11 @@ abstract class AppLocalizations {
   /// **'إضافة موظف آخر'**
   String get staffInviteAnother;
 
-  /// No description provided for @staffInviteMessage.
+  /// No description provided for @staffInviteMessageNoName.
   ///
   /// In ar, this message translates to:
-  /// **'مرحبًا {name}، تمت دعوتك للانضمام إلى {center} بصفة {role} على تطبيق CenterNet.\nكود الدعوة: {code}\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.'**
-  String staffInviteMessage(
-    String name,
-    String center,
-    String role,
-    String code,
-  );
+  /// **'مرحبًا، تمت دعوتك للانضمام إلى {center} بصفة {role} على تطبيق CenterNet.\nكود الدعوة: {code}\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.'**
+  String staffInviteMessageNoName(String center, String role, String code);
 
   /// No description provided for @staffJoinEntry.
   ///
@@ -1070,6 +1053,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة طالب'**
   String get studentsAddTitle;
+
+  /// زر في قايمة الطلاب بيعمل كود فاضي الطالب بيسجل بيه بنفسه.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود طالب جديد'**
+  String get studentsNewCode;
+
+  /// No description provided for @studentsTabComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلاب'**
+  String get studentsTabComplete;
+
+  /// No description provided for @studentsTabPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين استكمال بيانات'**
+  String get studentsTabPending;
+
+  /// No description provided for @studentsTabPendingCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين استكمال بيانات ({count})'**
+  String studentsTabPendingCount(int count);
+
+  /// No description provided for @studentsPendingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلاب مستنيين استكمال بيانات'**
+  String get studentsPendingEmpty;
 
   /// No description provided for @studentsEditTitle.
   ///
@@ -2708,108 +2721,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش طالب بالاسم أو الرقم ده'**
   String get teacherScoresNoMatch;
-
-  /// No description provided for @linkRequestOpen.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلب الربط من السنتر'**
-  String get linkRequestOpen;
-
-  /// No description provided for @linkRequestTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلب ربط'**
-  String get linkRequestTitle;
-
-  /// No description provided for @linkRequestIntro.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرسل طلبًا للسنتر برقم الطالب. بعد موافقة الأدمن تكمل الربط من هنا.'**
-  String get linkRequestIntro;
-
-  /// No description provided for @linkRequestCenterCode.
-  ///
-  /// In ar, this message translates to:
-  /// **'كود السنتر (من الأدمن)'**
-  String get linkRequestCenterCode;
-
-  /// No description provided for @linkRequestStudentNo.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم الطالب'**
-  String get linkRequestStudentNo;
-
-  /// No description provided for @linkRequestSend.
-  ///
-  /// In ar, this message translates to:
-  /// **'إرسال الطلب'**
-  String get linkRequestSend;
-
-  /// No description provided for @linkRequestPending.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم إرسال طلبك وبانتظار موافقة الأدمن.'**
-  String get linkRequestPending;
-
-  /// No description provided for @linkRequestApproved.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمت الموافقة على طلبك. أكمل الربط الآن.'**
-  String get linkRequestApproved;
-
-  /// No description provided for @linkRequestRejected.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم رفض الطلب. تأكد من البيانات وحاول مرة أخرى.'**
-  String get linkRequestRejected;
-
-  /// No description provided for @linkRequestRefresh.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحديث الحالة'**
-  String get linkRequestRefresh;
-
-  /// No description provided for @linkRequestComplete.
-  ///
-  /// In ar, this message translates to:
-  /// **'إكمال الربط'**
-  String get linkRequestComplete;
-
-  /// No description provided for @linkRequestRetry.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلب جديد'**
-  String get linkRequestRetry;
-
-  /// No description provided for @linkRequestsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلبات الربط'**
-  String get linkRequestsTitle;
-
-  /// No description provided for @linkRequestsEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد طلبات معلقة'**
-  String get linkRequestsEmpty;
-
-  /// No description provided for @linkRequestApprove.
-  ///
-  /// In ar, this message translates to:
-  /// **'موافقة'**
-  String get linkRequestApprove;
-
-  /// No description provided for @linkRequestReject.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفض'**
-  String get linkRequestReject;
-
-  /// No description provided for @linkRequestRelation.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصلة: {relation}'**
-  String linkRequestRelation(String relation);
 
   /// No description provided for @adminCenterCode.
   ///

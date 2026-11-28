@@ -269,12 +269,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffInviteAssistantTitle => 'إضافة مساعد';
 
   @override
-  String get staffInviteTeacherName => 'اسم المعلم';
-
-  @override
-  String get staffInviteAssistantName => 'اسم المساعد';
-
-  @override
   String get staffRoleTeacher => 'معلم';
 
   @override
@@ -315,13 +309,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffInviteAnother => 'إضافة موظف آخر';
 
   @override
-  String staffInviteMessage(
-    String name,
-    String center,
-    String role,
-    String code,
-  ) {
-    return 'مرحبًا $name، تمت دعوتك للانضمام إلى $center بصفة $role على تطبيق CenterNet.\nكود الدعوة: $code\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.';
+  String staffInviteMessageNoName(String center, String role, String code) {
+    return 'مرحبًا، تمت دعوتك للانضمام إلى $center بصفة $role على تطبيق CenterNet.\nكود الدعوة: $code\nالكود صالح لمدة 7 أيام ويُستخدم مرة واحدة. سجّل حسابك في التطبيق ثم أدخل الكود.';
   }
 
   @override
@@ -576,6 +565,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentsAddTitle => 'إضافة طالب';
+
+  @override
+  String get studentsNewCode => 'كود طالب جديد';
+
+  @override
+  String get studentsTabComplete => 'الطلاب';
+
+  @override
+  String get studentsTabPending => 'مستنيين استكمال بيانات';
+
+  @override
+  String studentsTabPendingCount(int count) {
+    return 'مستنيين استكمال بيانات ($count)';
+  }
+
+  @override
+  String get studentsPendingEmpty => 'مفيش طلاب مستنيين استكمال بيانات';
 
   @override
   String get studentsEditTitle => 'تعديل بيانات الطالب';
@@ -1505,61 +1511,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teacherScoresNoMatch => 'مفيش طالب بالاسم أو الرقم ده';
-
-  @override
-  String get linkRequestOpen => 'طلب الربط من السنتر';
-
-  @override
-  String get linkRequestTitle => 'طلب ربط';
-
-  @override
-  String get linkRequestIntro =>
-      'أرسل طلبًا للسنتر برقم الطالب. بعد موافقة الأدمن تكمل الربط من هنا.';
-
-  @override
-  String get linkRequestCenterCode => 'كود السنتر (من الأدمن)';
-
-  @override
-  String get linkRequestStudentNo => 'رقم الطالب';
-
-  @override
-  String get linkRequestSend => 'إرسال الطلب';
-
-  @override
-  String get linkRequestPending => 'تم إرسال طلبك وبانتظار موافقة الأدمن.';
-
-  @override
-  String get linkRequestApproved => 'تمت الموافقة على طلبك. أكمل الربط الآن.';
-
-  @override
-  String get linkRequestRejected =>
-      'تم رفض الطلب. تأكد من البيانات وحاول مرة أخرى.';
-
-  @override
-  String get linkRequestRefresh => 'تحديث الحالة';
-
-  @override
-  String get linkRequestComplete => 'إكمال الربط';
-
-  @override
-  String get linkRequestRetry => 'طلب جديد';
-
-  @override
-  String get linkRequestsTitle => 'طلبات الربط';
-
-  @override
-  String get linkRequestsEmpty => 'لا توجد طلبات معلقة';
-
-  @override
-  String get linkRequestApprove => 'موافقة';
-
-  @override
-  String get linkRequestReject => 'رفض';
-
-  @override
-  String linkRequestRelation(String relation) {
-    return 'الصلة: $relation';
-  }
 
   @override
   String adminCenterCode(String code) {

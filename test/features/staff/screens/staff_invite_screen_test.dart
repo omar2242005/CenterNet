@@ -40,17 +40,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('فورم فاضي: بيظهر رسالة التحقق ومبينادش الـ Repository', (
+  testWidgets('الفورم فيه خانة الموبايل بس (الكود مش شايل اسم)', (
     tester,
   ) async {
     await tester.pumpApp(
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
 
-    await tapText(tester, arL10n.staffInviteCreate);
-
-    expect(find.text(arL10n.validationRequired), findsWidgets);
-    expect(repo.calls, isEmpty);
+    expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.text(arL10n.staffInvitePhone), findsOneWidget);
   });
 
   testWidgets('موبايل غلط: بيظهر رسالة التحقق ومبينادش الـ Repository', (
@@ -60,8 +58,7 @@ void main() {
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
-    await tester.enterText(find.byType(TextFormField).at(1), '123');
+    await tester.enterText(find.byType(TextFormField).at(0), '123');
     await tapText(tester, arL10n.staffInviteCreate);
 
     expect(find.text(arL10n.validationMobileInvalid), findsOneWidget);
@@ -75,10 +72,9 @@ void main() {
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
     await tapText(tester, arL10n.staffInviteCreate);
 
-    expect(repo.calls, ['invite:سارة أحمد:teacher']);
+    expect(repo.calls, ['invite:teacher']);
     expect(find.text(FakeStaffRepository.code), findsOneWidget);
     expect(find.text(arL10n.staffInviteCopy), findsOneWidget);
     // مفيش موبايل اتكتب، فمفيش واتساب.
@@ -92,10 +88,9 @@ void main() {
 
     expect(find.text(arL10n.staffInviteAssistantTitle), findsWidgets);
     expect(find.byType(SegmentedButton<StaffInviteRole>), findsNothing);
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
     await tapText(tester, arL10n.staffInviteCreate);
 
-    expect(repo.calls, ['invite:سارة أحمد:assistant']);
+    expect(repo.calls, ['invite:assistant']);
   });
 
   testWidgets('شاشة المعلم: عنوان معلم ومفيش اختيار دور', (tester) async {
@@ -113,8 +108,7 @@ void main() {
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
-    await tester.enterText(find.byType(TextFormField).at(1), '01012345678');
+    await tester.enterText(find.byType(TextFormField).at(0), '01012345678');
     await tapText(tester, arL10n.staffInviteCreate);
     await tapText(tester, arL10n.staffInviteWhatsapp);
 
@@ -146,7 +140,6 @@ void main() {
     await tester.pumpApp(
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
     await tapText(tester, arL10n.staffInviteCreate);
     await tapText(tester, arL10n.staffInviteCopy);
 
@@ -159,15 +152,15 @@ void main() {
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
+    await tester.enterText(find.byType(TextFormField).at(0), '01012345678');
     await tapText(tester, arL10n.staffInviteCreate);
     await tapText(tester, arL10n.staffInviteAnother);
 
     expect(find.text(arL10n.staffInviteCreate), findsOneWidget);
-    final nameField = tester.widget<TextFormField>(
+    final phoneField = tester.widget<TextFormField>(
       find.byType(TextFormField).at(0),
     );
-    expect(nameField.controller?.text ?? '', isEmpty);
+    expect(phoneField.controller?.text ?? '', isEmpty);
   });
 
   testWidgets('فشل: بتظهر رسالة الخطأ العربية ومفيش كود', (tester) async {
@@ -176,7 +169,6 @@ void main() {
       const StaffInviteScreen(role: StaffInviteRole.teacher),
     );
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'سارة أحمد');
     await tapText(tester, arL10n.staffInviteCreate);
 
     expect(find.text('غير مسموح لك بالدعوة'), findsOneWidget);

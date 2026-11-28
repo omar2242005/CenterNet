@@ -28,14 +28,11 @@ class StaffInviteCubit extends Cubit<StaffInviteState> {
 
   final StaffRepository _repo;
 
-  Future<void> create({
-    required String name,
-    required StaffInviteRole role,
-  }) async {
+  Future<void> create({required StaffInviteRole role}) async {
     if (state.isSubmitting) return;
     emit(const StaffInviteState(status: StaffInviteStatus.submitting));
     try {
-      final issued = await _repo.createStaffInvite(name: name, role: role);
+      final issued = await _repo.createStaffInvite(role: role);
       if (isClosed) return;
       emit(StaffInviteState(status: StaffInviteStatus.success, issued: issued));
     } on Failure catch (f) {

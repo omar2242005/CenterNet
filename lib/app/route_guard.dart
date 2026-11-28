@@ -43,8 +43,6 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   },
   // الطالب وولي الأمر (Person 3)
   LinkRoutes.enter: {HomeDestination.student, HomeDestination.guardian},
-  LinkRoutes.request: {HomeDestination.student, HomeDestination.guardian},
-  LinkRoutes.requests: _admin,
   ChildRoutes.schedule: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.attendance: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.results: {HomeDestination.student, HomeDestination.guardian},

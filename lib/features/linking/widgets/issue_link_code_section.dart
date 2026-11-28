@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../app/di.dart';
 import '../../../core/errors/failure.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../students/models/student.dart';
-import '../models/invite_code.dart';
 import '../repository/linking_repository.dart';
+import 'invite_code_dialog.dart';
 
 /// (أدمن) زرّين في ملف الطالب: كود ربط للطالب، وكود ربط لولي الأمر (بصلة القرابة).
 class IssueLinkCodeSection extends StatefulWidget {
@@ -59,69 +56,18 @@ class _IssueLinkCodeSectionState extends State<IssueLinkCodeSection> {
     }
     setState(() => _busy = true);
     try {
-      final invite = await sl<LinkingRepository>().issueCode(
-        widget.student,
-        relation: relation,
-      );
+      final repo = sl<LinkingRepository>();
+      final invite = relation == null
+          ? await repo.issueStudentCode()
+          : await repo.issueGuardianCode(widget.student, relation);
       if (!mounted) return;
       setState(() => _busy = false);
-      await _showCode(invite);
+      await showInviteCodeDialog(context, invite);
     } on Failure catch (f) {
       if (!mounted) return;
       setState(() => _busy = false);
       messenger.showSnackBar(SnackBar(content: Text(f.message)));
     }
-  }
-
-  Future<void> _showCode(InviteCode invite) {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          invite.kind == InviteKind.guardian
-              ? l10n.linkIssueGuardianCode
-              : l10n.linkIssueStudentCode,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: SelectableText(
-                invite.id,
-                style: Theme.of(dialogContext).textTheme.headlineMedium
-                    ?.copyWith(letterSpacing: 4, fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.linkIssueExpires(formatDate(l10n, invite.expiresAt)),
-              style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              await Clipboard.setData(ClipboardData(text: invite.id));
-              if (!mounted) return;
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.linkIssueCopied)),
-              );
-            },
-            child: Text(l10n.linkIssueCopy),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.linkIssueClose),
-          ),
-        ],
-      ),
-    );
   }
 
   @override

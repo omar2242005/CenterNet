@@ -32,10 +32,9 @@ class FakeStaffRepository implements StaffRepository {
 
   @override
   Future<StaffInviteIssued> createStaffInvite({
-    required String name,
     required StaffInviteRole role,
   }) async {
-    calls.add('invite:${name.trim()}:${role.wire}');
+    calls.add('invite:${role.wire}');
     final f = failure;
     if (f != null) throw f;
     return StaffInviteIssued(
@@ -44,7 +43,6 @@ class FakeStaffRepository implements StaffRepository {
         centerId: centerId,
         createdBy: 'u1',
         role: role,
-        name: name,
         now: DateTime(2026, 11, 19),
       ),
       centerName: 'مركز النور',

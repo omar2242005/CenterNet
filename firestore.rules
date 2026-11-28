@@ -142,7 +142,8 @@ service cloud.firestore {
     // لازم يساوي عدّاد السنتر، والعدّاد بيزيد 1 في نفس الـ Batch.
     function validStudent(d, c) {
       return d.keys().hasOnly(['centerId', 'studentNo', 'fullName', 'searchKey', 'phone',
-                               'grade', 'groupIds', 'status', 'createdAt', 'createdBy'])
+                               'grade', 'groupIds', 'status', 'inviteCode',
+                               'createdAt', 'createdBy'])
         && d.get('centerId', null) == c
         && d.get('studentNo', null) is int
         && d.get('fullName', null) is string
@@ -153,6 +154,26 @@ service cloud.firestore {
         && d.get('grade', null) is string && d.grade.size() <= 60
         && d.get('groupIds', null) is list
         && d.get('status', null) in ['active', 'archived'];
+    }
+
+    // (v2) الطالب بيسجّل نفسه بكود فاضي: مستند الطالب بيتعمل في نفس الـ Batch اللي
+    // بيستهلك الكود. id الطالب = الكود نفسه، ورقمه محجوز في الكود وقت التوليد.
+    function selfEnrolls(c, d, sid) {
+      let code = codePath(d.inviteCode);
+      return !isAdmin(c) && !isStaff(c)
+        && d.get('inviteCode', null) is string
+        && sid == d.inviteCode
+        && d.createdBy == request.auth.uid
+        && d.status == 'active'
+        && d.createdAt == request.time
+        && exists(code)
+        && get(code).data.kind == 'student'
+        && get(code).data.centerId == c
+        && get(code).data.get('v', 0) == 2
+        && get(code).data.usedBy == null
+        && get(code).data.expiresAt > request.time
+        && get(code).data.studentNo == d.studentNo
+        && getAfter(code).data.usedBy == request.auth.uid;
     }
 
     function validSlot(s) {
@@ -375,21 +396,26 @@ service cloud.firestore {
     // كود الموظف دوره معلم أو مساعد فقط. مفيش كود بدور أدمن.
     function validNewCode(d) {
       return d.keys().hasOnly(['centerId', 'kind', 'role', 'name', 'studentId', 'relation',
-                               'expiresAt', 'usedBy', 'createdAt', 'createdBy'])
+                               'studentNo', 'v', 'expiresAt', 'usedBy', 'createdAt', 'createdBy'])
         && d.get('centerId', null) is string
         && d.createdBy == request.auth.uid
+        && d.get('v', 0) == 2
         && d.get('usedBy', 'missing') == null
         && d.get('expiresAt', null) is timestamp
         && d.expiresAt > request.time
         && d.expiresAt <= request.time + duration.value(8, 'd')
         && (
-          (d.kind == 'staff'
-            && d.get('role', '') in ['teacher', 'assistant']
-            && d.get('name', null) is string)
-          || (d.kind in ['student', 'guardian']
+          (d.kind == 'staff' && d.get('role', '') in ['teacher', 'assistant'])
+          || (d.kind == 'student'
+            && d.get('studentNo', null) is int
+            && d.studentNo > 0
+            && d.studentNo == nextStudentNo(d.centerId)
+            && existsAfter(counterPath(d.centerId))
+            && getAfter(counterPath(d.centerId)).data.next == d.studentNo + 1)
+          || (d.kind == 'guardian'
             && d.get('studentId', null) is string
             && exists(studentPath(d.centerId, d.studentId))
-            && (d.kind == 'student' || d.get('relation', null) is string))
+            && d.get('relation', null) is string)
         );
     }
 
@@ -416,6 +442,7 @@ service cloud.firestore {
         && d.role in ['teacher', 'assistant']
         && d.active == true
         && exists(codePath(id))
+        && get(codePath(id)).data.get('v', 0) == 2
         && get(codePath(id)).data.kind == 'staff'
         && get(codePath(id)).data.centerId == c
         && get(codePath(id)).data.role == d.role
@@ -430,6 +457,7 @@ service cloud.firestore {
       let old = resource.data;
       let me = memberPath(old.centerId, request.auth.uid);
       return signedIn()
+        && old.get('v', 0) == 2
         && old.kind == 'staff'
         && old.usedBy == null
         && old.expiresAt > request.time
@@ -514,14 +542,18 @@ service cloud.firestore {
     // d = بيانات الربط بعد الكتابة.
     function linkCodeOk(c, d) {
       let code = codePath(d.inviteCode);
+      let cd = get(code).data;
       return exists(code)
-        && get(code).data.kind == d.kind
-        && get(code).data.centerId == c
-        && get(code).data.studentId == d.studentId
-        && get(code).data.usedBy == null
-        && get(code).data.expiresAt > request.time
+        && cd.get('v', 0) == 2
+        && cd.kind == d.kind
+        && cd.centerId == c
+        && cd.usedBy == null
+        && cd.expiresAt > request.time
         && getAfter(code).data.usedBy == request.auth.uid
-        && (d.kind == 'student' || d.relation == get(code).data.relation);
+        && (cd.get('studentId', null) == null
+              ? (d.kind == 'student' && d.studentId == d.inviteCode)
+              : (cd.studentId == d.studentId
+                 && (d.kind == 'student' || d.relation == cd.relation)));
     }
 
     // العدّادات بتزيد بالظبط 1 (المستخدم + ولي الأمر للطالب، وماتعديش 4).
@@ -560,7 +592,7 @@ service cloud.firestore {
                  && d.relation.size() > 0 && d.relation.size() <= 40)
               : !d.keys().hasAny(['relation']))
         && d.inviteCode is string && d.inviteCode.size() > 0
-        && exists(studentPath(c, d.studentId))
+        && existsAfter(studentPath(c, d.studentId))
         && linkCodeOk(c, d)
         && linkCountsBumped(c, d);
     }
@@ -593,39 +625,30 @@ service cloud.firestore {
     function consumesLinkCode(id) {
       let old = resource.data;
       let s = old.get('studentId', null);
+      let me = request.auth.uid;
       return signedIn()
+        && old.get('v', 0) == 2
         && old.kind in ['student', 'guardian']
-        && s is string
         && old.usedBy == null
         && old.expiresAt > request.time
-        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.usedBy == me
         && request.resource.data.diff(old).affectedKeys().hasOnly(['usedBy'])
-        && existsAfter(linkPath(old.centerId, request.auth.uid, s))
-        && getAfter(linkPath(old.centerId, request.auth.uid, s)).data.inviteCode == id
-        && getAfter(linkPath(old.centerId, request.auth.uid, s)).data.kind == old.kind
-        && getAfter(linkPath(old.centerId, request.auth.uid, s)).data.status == 'active'
-        && (!exists(linkPath(old.centerId, request.auth.uid, s))
-            || get(linkPath(old.centerId, request.auth.uid, s)).data.status == 'unlinked');
-    }
-
-    // [v9] طلب ربط جديد: pending بس، من صاحب الحساب، بصلة قرابة لو ولي أمر.
-    function validNewLinkRequest(d, c, rid) {
-      return d.keys().hasOnly(['centerId', 'uid', 'name', 'studentNo', 'kind', 'relation',
-                               'status', 'createdAt'])
-        && d.keys().hasAll(['centerId', 'uid', 'name', 'studentNo', 'kind', 'status', 'createdAt'])
-        && d.centerId == c
-        && exists(centerPath(c))
-        && d.uid == request.auth.uid
-        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
-        && d.studentNo is int && d.studentNo > 0
-        && rid.matches(d.uid + '_[0-9]+')
-        && d.status == 'pending'
-        && d.createdAt == request.time
-        && d.kind in ['student', 'guardian']
-        && (d.kind == 'guardian'
-              ? (d.get('relation', null) is string
-                 && d.relation.size() > 0 && d.relation.size() <= 40)
-              : !d.keys().hasAny(['relation']));
+        && (s == null
+              // كود فاضي: لازم يكون اتعمل طالب جديد بالكود ده في نفس الـ Batch.
+              ? (old.kind == 'student'
+                 && existsAfter(studentPath(old.centerId, id))
+                 && getAfter(studentPath(old.centerId, id)).data.get('inviteCode', null) == id
+                 && getAfter(studentPath(old.centerId, id)).data.createdBy == me
+                 && existsAfter(linkPath(old.centerId, me, id))
+                 && getAfter(linkPath(old.centerId, me, id)).data.inviteCode == id
+                 && getAfter(linkPath(old.centerId, me, id)).data.status == 'active')
+              // كود مربوط بطالب موجود (ولي أمر، أو كود طالب قديم الطريقة).
+              : (existsAfter(linkPath(old.centerId, me, s))
+                 && getAfter(linkPath(old.centerId, me, s)).data.inviteCode == id
+                 && getAfter(linkPath(old.centerId, me, s)).data.kind == old.kind
+                 && getAfter(linkPath(old.centerId, me, s)).data.status == 'active'
+                 && (!exists(linkPath(old.centerId, me, s))
+                     || get(linkPath(old.centerId, me, s)).data.status == 'unlinked')));
     }
 
     // عدّاد ربط المستخدم: يزيد/ينقص 1، ومربوط بتغيّر حقيقي في الربط.
@@ -741,14 +764,17 @@ service cloud.firestore {
       allow get: if isAdmin(c) || isStaff(c) || hasLink(c, sid);
       allow list: if isAdmin(c) || isStaff(c);
 
-      allow create: if isAdmin(c)
-        && validStudent(request.resource.data, c)
-        && request.resource.data.status == 'active'
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.studentNo == nextStudentNo(c)
-        && existsAfter(counterPath(c))
-        && getAfter(counterPath(c)).data.next == request.resource.data.studentNo + 1;
+      allow create: if validStudent(request.resource.data, c)
+        && (
+          (isAdmin(c)
+            && request.resource.data.status == 'active'
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.studentNo == nextStudentNo(c)
+            && existsAfter(counterPath(c))
+            && getAfter(counterPath(c)).data.next == request.resource.data.studentNo + 1)
+          || selfEnrolls(c, request.resource.data, sid)
+        );
 
       // تعديل البيانات والأرشفة. الرقم والسنتر والمنشئ ثابتين. مفيش حذف.
       allow update: if isAdmin(c)
@@ -999,28 +1025,6 @@ service cloud.firestore {
       allow update: if unlinksLink(c) || reactivatesLink(c);
 
       allow delete: if false;
-    }
-
-    // [v9] طلبات الربط: الطالب/ولي الأمر يبعت طلب للأدمن، والأدمن يوافق فيكتب كود ربط
-    // في الطلب (status = approved + code) والطالب يكمّل الربط بالكود ده بالطريقة العادية.
-    // id الطلب = uid_studentNo. صاحب الطلب يقراه ويمسحه، والأدمن يقرا ويرد (approved/rejected).
-    match /centers/{c}/linkRequests/{rid} {
-      allow get: if signedIn()
-        && (rid.matches(request.auth.uid + '_[0-9]+') || isAdmin(c));
-      allow list: if signedIn()
-        && (resource.data.uid == request.auth.uid || isAdmin(c));
-
-      allow create: if validNewLinkRequest(request.resource.data, c, rid);
-
-      allow update: if isAdmin(c)
-        && resource.data.status == 'pending'
-        && request.resource.data.status in ['approved', 'rejected']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'code'])
-        && (request.resource.data.status == 'rejected'
-            || (request.resource.data.get('code', null) is string
-                && request.resource.data.code.size() > 0));
-
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // [Person 3] عدّاد أولياء الأمور النشطين للطالب (حد أقصى 4). بيتكتب مع الربط/الفك بس.

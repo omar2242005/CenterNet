@@ -1,5 +1,6 @@
 import 'package:center_net/app/di.dart';
 import 'package:center_net/core/errors/failure.dart';
+import 'package:center_net/features/linking/repository/linking_repository.dart';
 import 'package:center_net/features/students/repository/students_repository.dart';
 import 'package:center_net/features/admin/screens/student_form_screen.dart';
 import 'package:center_net/features/admin/screens/students_list_screen.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/pump_app.dart';
+import '../../linking/helpers/fake_linking_repository.dart';
 import '../helpers/fake_students_repository.dart';
 
 void main() {
@@ -39,6 +41,42 @@ void main() {
       expect(find.text('أحمد علي'), findsOneWidget);
       expect(find.text('سارة محمد'), findsOneWidget);
       expect(find.text('منى حسن'), findsNothing);
+    });
+
+    testWidgets('زر كود طالب جديد بيعمل كود ويفتح بوكسه', (tester) async {
+      sl.registerSingleton<LinkingRepository>(FakeLinkingRepository());
+      await openList(tester);
+
+      await tester.tap(find.byTooltip(arL10n.studentsNewCode));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ABCDEFGH'), findsOneWidget);
+      expect(find.text(arL10n.linkIssueStudentCode), findsWidgets);
+      expect(find.text(arL10n.linkIssueCopy), findsOneWidget);
+    });
+
+    testWidgets('تبويب المستنيين بيعرض الطلاب اللي صفهم فاضي بس', (tester) async {
+      repo.students.add(makeStudent(4, 'يوسف كامل', grade: ''));
+      await openList(tester);
+
+      // الافتراضي: تبويب المكمّلين، فالمستني مخفي.
+      expect(find.text('يوسف كامل'), findsNothing);
+
+      await tester.tap(find.text(arL10n.studentsTabPendingCount(1)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('يوسف كامل'), findsOneWidget);
+      expect(find.text('أحمد علي'), findsNothing);
+      expect(find.text('سارة محمد'), findsNothing);
+    });
+
+    testWidgets('تبويب المستنيين فاضي بيعرض رسالة خاصة', (tester) async {
+      await openList(tester);
+
+      await tester.tap(find.text(arL10n.studentsTabPending));
+      await tester.pumpAndSettle();
+
+      expect(find.text(arL10n.studentsPendingEmpty), findsOneWidget);
     });
 
     testWidgets('زر الأرشيف بيظهر المؤرشفين', (tester) async {

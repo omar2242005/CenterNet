@@ -6,11 +6,15 @@ import '../../../core/utils/arabic_normalizer.dart';
 import '../models/student.dart';
 import '../repository/students_repository.dart';
 
+/// تبويبين في نفس القايمة: الطلاب المكمّلين، والطلاب اللي مستنيين استكمال بيانات.
+enum StudentsTab { complete, pending }
+
 class StudentsListState {
   const StudentsListState({
     this.all = const <Student>[],
     this.query = '',
     this.showArchived = false,
+    this.tab = StudentsTab.complete,
     this.loading = true,
     this.failure,
   });
@@ -19,6 +23,7 @@ class StudentsListState {
   final List<Student> all;
   final String query;
   final bool showArchived;
+  final StudentsTab tab;
   final bool loading;
   final Failure? failure;
 
@@ -26,6 +31,7 @@ class StudentsListState {
     List<Student>? all,
     String? query,
     bool? showArchived,
+    StudentsTab? tab,
     bool? loading,
     Failure? failure,
     bool clearFailure = false,
@@ -34,18 +40,28 @@ class StudentsListState {
       all: all ?? this.all,
       query: query ?? this.query,
       showArchived: showArchived ?? this.showArchived,
+      tab: tab ?? this.tab,
       loading: loading ?? this.loading,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
 
-  /// الطلاب المعروضين: بعد إخفاء المؤرشفين (لو مش مطلوبين) وبعد البحث.
+  /// الطلاب المعروضين: بعد اختيار التبويب وإخفاء المؤرشفين (لو مش مطلوبين)
+  /// وبعد البحث.
   List<Student> get visible {
+    final pending = tab == StudentsTab.pending;
     return <Student>[
       for (final s in all)
-        if ((showArchived || !s.isArchived) && _matches(s)) s,
+        if (s.isPendingCompletion == pending &&
+            (showArchived || !s.isArchived) &&
+            _matches(s))
+          s,
     ];
   }
+
+  /// عدد الطلاب اللي مستنيين استكمال البيانات (للشارة على التبويب).
+  int get pendingCount =>
+      all.where((s) => s.isPendingCompletion && !s.isArchived).length;
 
   bool _matches(Student s) {
     final q = normalizeArabic(query);
@@ -84,4 +100,6 @@ class StudentsListCubit extends Cubit<StudentsListState> {
   void setQuery(String query) => emit(state.copyWith(query: query));
 
   void setShowArchived(bool value) => emit(state.copyWith(showArchived: value));
+
+  void setTab(StudentsTab tab) => emit(state.copyWith(tab: tab));
 }

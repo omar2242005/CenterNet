@@ -49,24 +49,21 @@ class _StaffInviteView extends StatefulWidget {
 
 class _StaffInviteViewState extends State<_StaffInviteView> {
   final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
   final _phone = TextEditingController();
   StaffInviteRole get _role => widget.role;
 
   @override
   void dispose() {
-    _name.dispose();
     _phone.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    context.read<StaffInviteCubit>().create(name: _name.text, role: _role);
+    context.read<StaffInviteCubit>().create(role: _role);
   }
 
   void _addAnother() {
-    _name.clear();
     _phone.clear();
     context.read<StaffInviteCubit>().reset();
   }
@@ -82,8 +79,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final invite = issued.invite;
-    final message = l10n.staffInviteMessage(
-      invite.name ?? '',
+    final message = l10n.staffInviteMessageNoName(
       issued.centerName,
       invite.role?.label(l10n) ?? '',
       invite.id,
@@ -124,16 +120,6 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppTextField(
-            controller: _name,
-            label: _role == StaffInviteRole.teacher
-                ? l10n.staffInviteTeacherName
-                : l10n.staffInviteAssistantName,
-            textInputAction: TextInputAction.next,
-            enabled: !state.isSubmitting,
-            validator: (v) => Validators.name(v ?? '')?.message(l10n),
-          ),
-          const SizedBox(height: AppSpacing.md),
           AppTextField(
             controller: _phone,
             label: l10n.staffInvitePhone,
@@ -185,7 +171,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${invite.name ?? ''} · ${invite.role?.label(l10n) ?? ''}',
+                invite.role?.label(l10n) ?? '',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge,
               ),
