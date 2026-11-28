@@ -766,6 +766,24 @@ abstract class AppLocalizations {
   /// **'تفعيل'**
   String get staffActionEnable;
 
+  /// No description provided for @staffActionRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الاسم'**
+  String get staffActionRename;
+
+  /// No description provided for @staffRenameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل اسم الموظف'**
+  String get staffRenameTitle;
+
+  /// No description provided for @staffNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get staffNameLabel;
+
   /// No description provided for @staffDisableTitle.
   ///
   /// In ar, this message translates to:

@@ -106,6 +106,30 @@ void main() {
       await cubit.close();
     });
 
+    test('rename: بيغيّر الاسم في العضوية والقائمة', () async {
+      final repo = FakeStaffRepository(members: [_admin, _sara]);
+      final cubit = StaffListCubit(repo);
+      await cubit.load();
+
+      await cubit.rename(_sara, '  سارة محمد  ');
+
+      expect(repo.calls.last, 'rename:t1:سارة محمد');
+      expect(_byUid(cubit, 't1').name, 'سارة محمد');
+      await cubit.close();
+    });
+
+    test('rename بنفس الاسم أو فاضي بيتتجاهل', () async {
+      final repo = FakeStaffRepository(members: [_admin, _sara]);
+      final cubit = StaffListCubit(repo);
+      await cubit.load();
+
+      await cubit.rename(_sara, 'سارة');
+      await cubit.rename(_sara, '   ');
+
+      expect(repo.calls, ['load']);
+      await cubit.close();
+    });
+
     test('setActive بنفس الحالة بيتتجاهل', () async {
       final repo = FakeStaffRepository(members: [_admin, _sara]);
       final cubit = StaffListCubit(repo);

@@ -204,6 +204,9 @@
   "staffMenuTooltip": "خيارات الموظف",
   "staffActionDisable": "تعطيل",
   "staffActionEnable": "تفعيل",
+  "staffActionRename": "تعديل الاسم",
+  "staffRenameTitle": "تعديل اسم الموظف",
+  "staffNameLabel": "الاسم",
   "staffDisableTitle": "تعطيل الموظف",
   "staffDisableMessage": "{name} لن يتمكن من استخدام السنتر حتى تعيد تفعيله. هل تريد المتابعة؟",
   "@staffDisableMessage": {

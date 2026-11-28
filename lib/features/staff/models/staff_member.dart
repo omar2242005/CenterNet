@@ -59,10 +59,10 @@ class StaffMember {
     );
   }
 
-  StaffMember copyWith({StaffMemberRole? role, bool? active}) {
+  StaffMember copyWith({String? name, StaffMemberRole? role, bool? active}) {
     return StaffMember(
       uid: uid,
-      name: name,
+      name: name ?? this.name,
       role: role ?? this.role,
       active: active ?? this.active,
     );
