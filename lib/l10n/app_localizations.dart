@@ -1077,6 +1077,12 @@ abstract class AppLocalizations {
   /// **'إضافة طالب'**
   String get studentsAddTitle;
 
+  /// زر في قايمة الطلاب بيعمل كود فاضي الطالب بيسجل بيه بنفسه.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود طالب جديد'**
+  String get studentsNewCode;
+
   /// No description provided for @studentsEditTitle.
   ///
   /// In ar, this message translates to:

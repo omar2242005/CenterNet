@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
+import '../../../core/errors/failure.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
@@ -11,6 +12,8 @@ import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/admin_shell.dart';
+import '../../linking/repository/linking_repository.dart';
+import '../../linking/widgets/invite_code_dialog.dart';
 import '../../students/cubit/students_list_cubit.dart';
 import '../../students/models/student.dart';
 import '../../students/repository/students_repository.dart';
@@ -39,6 +42,18 @@ class _StudentsListView extends StatelessWidget {
     if (!cubit.isClosed) await cubit.load();
   }
 
+  /// (أدمن) كود طالب جديد فاضي: الطالب هو اللي بيكمّل سجله بالكود.
+  Future<void> _newStudentCode(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final invite = await sl<LinkingRepository>().issueStudentCode();
+      if (!context.mounted) return;
+      await showInviteCodeDialog(context, invite);
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(f.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -47,6 +62,11 @@ class _StudentsListView extends StatelessWidget {
       current: AdminTab.students,
       title: l10n.studentsListTitle,
       actions: [
+        IconButton(
+          tooltip: l10n.studentsNewCode,
+          icon: const Icon(Icons.qr_code_2),
+          onPressed: () => _newStudentCode(context),
+        ),
         BlocBuilder<StudentsListCubit, StudentsListState>(
           buildWhen: (a, b) => a.showArchived != b.showArchived,
           builder: (context, state) => IconButton(

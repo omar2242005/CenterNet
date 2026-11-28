@@ -583,6 +583,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentsAddTitle => 'إضافة طالب';
 
   @override
+  String get studentsNewCode => 'كود طالب جديد';
+
+  @override
   String get studentsEditTitle => 'تعديل بيانات الطالب';
 
   @override

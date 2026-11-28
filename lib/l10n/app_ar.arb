@@ -363,6 +363,10 @@
   "studentsNoResults": "لا يوجد طالب مطابق للبحث",
   "studentsSearchHint": "ابحث بالاسم أو الرقم أو الموبايل",
   "studentsAddTitle": "إضافة طالب",
+  "studentsNewCode": "كود طالب جديد",
+  "@studentsNewCode": {
+    "description": "زر في قايمة الطلاب بيعمل كود فاضي الطالب بيسجل بيه بنفسه."
+  },
   "studentsEditTitle": "تعديل بيانات الطالب",
   "studentsShowArchived": "إظهار المؤرشفين",
   "studentsHideArchived": "إخفاء المؤرشفين",
