@@ -68,8 +68,13 @@ class StaffJoinRepository {
       final invite = v.invite;
       final role = v.role;
 
-      final ownName = (userData['name'] as String?)?.trim() ?? '';
-      final memberName = ownName.isNotEmpty ? ownName : (invite.name ?? '');
+      // الاسم بقى من حساب الموظف نفسه (الكود مش شايل اسم).
+      final memberName = (userData['name'] as String?)?.trim() ?? '';
+      if (memberName.isEmpty) {
+        throw const Failure.validation(
+          'حسابك من غير اسم. كمّل بيانات حسابك الأول وبعدين افتح الكود.',
+        );
+      }
 
       final batch = _db.batch();
       batch.set(

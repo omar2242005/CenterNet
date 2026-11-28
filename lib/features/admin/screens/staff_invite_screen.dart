@@ -83,7 +83,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
     final messenger = ScaffoldMessenger.of(context);
     final invite = issued.invite;
     final message = l10n.staffInviteMessage(
-      invite.name ?? '',
+      _name.text.trim(),
       issued.centerName,
       invite.role?.label(l10n) ?? '',
       invite.id,
@@ -185,7 +185,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${invite.name ?? ''} · ${invite.role?.label(l10n) ?? ''}',
+                '${_name.text.trim()} · ${invite.role?.label(l10n) ?? ''}',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge,
               ),

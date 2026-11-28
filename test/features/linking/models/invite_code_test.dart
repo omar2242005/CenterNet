@@ -12,7 +12,6 @@ void main() {
         centerId: 'c1',
         createdBy: 'adminA',
         role: StaffInviteRole.assistant,
-        name: '  منى  ',
         now: now,
       );
 
@@ -20,7 +19,7 @@ void main() {
         id: 'STUD2345',
         centerId: 'c1',
         createdBy: 'adminA',
-        studentId: 's7',
+        studentNo: 7,
         now: now,
       );
 
@@ -37,12 +36,12 @@ void main() {
     test('كود موظف: الحقول المتوقعة بالظبط', () {
       final m = staff().toCreateMap(createdAt: fakeServerTime);
       expect(m.keys.toSet(), {
-        'centerId', 'kind', 'role', 'name', 'expiresAt',
+        'v', 'centerId', 'kind', 'role', 'expiresAt',
         'usedBy', 'createdAt', 'createdBy',
       });
+      expect(m['v'], 2);
       expect(m['kind'], 'staff');
       expect(m['role'], 'assistant');
-      expect(m['name'], 'منى'); // اتقصّ
     });
 
     test('usedBy موجود في الـ map وقيمته null (الـ Rules محتاجاه)', () {
@@ -53,10 +52,11 @@ void main() {
       }
     });
 
-    test('كود الطالب: من غير role/name/relation', () {
+    test('كود الطالب الفاضي: studentNo بس، من غير اسم ولا studentId', () {
       final m = student().toCreateMap(createdAt: fakeServerTime);
       expect(m['kind'], 'student');
-      expect(m['studentId'], 's7');
+      expect(m['studentNo'], 7);
+      expect(m.containsKey('studentId'), isFalse);
       expect(m.containsKey('role'), isFalse);
       expect(m.containsKey('name'), isFalse);
       expect(m.containsKey('relation'), isFalse);
@@ -89,10 +89,29 @@ void main() {
       expect(c.id, 'K7M2QXAB');
       expect(c.kind, InviteKind.staff);
       expect(c.role, StaffInviteRole.assistant);
-      expect(c.name, 'منى');
+      expect(c.studentNo, isNull);
       expect(c.usedBy, isNull);
       expect(c.createdBy, 'adminA');
       expect(c.createdAt, isNotNull);
+    });
+
+    test('round-trip لكود طالب فاضي', () {
+      final c = InviteCode.fromMap(
+          'STUD2345', student().toCreateMap(createdAt: fakeServerTime));
+      expect(c.kind, InviteKind.student);
+      expect(c.studentNo, 7);
+      expect(c.studentId, isNull);
+      expect(c.role, isNull);
+    });
+
+    test('كود من غير v (الشكل القديم) يرمي FormatException', () {
+      final src = staff().toCreateMap(createdAt: fakeServerTime)..remove('v');
+      expect(() => InviteCode.fromMap('X', src), throwsFormatException);
+    });
+
+    test('كود بـ v قديمة يرمي FormatException', () {
+      final src = staff().toCreateMap(createdAt: fakeServerTime)..['v'] = 1;
+      expect(() => InviteCode.fromMap('X', src), throwsFormatException);
     });
 
     test('round-trip لكود ولي أمر', () {
@@ -160,11 +179,10 @@ void main() {
   });
 
   group('التحقق في الـ factories', () {
-    test('اسم موظف فاضي أو مسافات يرمي', () {
+    test('رقم طالب أقل من 1 يرمي', () {
       expect(
-        () => InviteCode.staff(
-          id: 'K7M2QXAB', centerId: 'c1', createdBy: 'a',
-          role: StaffInviteRole.teacher, name: '   ', now: now,
+        () => InviteCode.student(
+          id: 'S', centerId: 'c1', createdBy: 'a', studentNo: 0, now: now,
         ),
         throwsArgumentError,
       );
@@ -180,10 +198,11 @@ void main() {
       );
     });
 
-    test('studentId فاضي يرمي', () {
+    test('studentId فاضي في كود ولي الأمر يرمي', () {
       expect(
-        () => InviteCode.student(
-          id: 'S', centerId: 'c1', createdBy: 'a', studentId: '', now: now,
+        () => InviteCode.guardian(
+          id: 'G', centerId: 'c1', createdBy: 'a',
+          studentId: '', relation: 'أب', now: now,
         ),
         throwsArgumentError,
       );

@@ -59,10 +59,10 @@ class _IssueLinkCodeSectionState extends State<IssueLinkCodeSection> {
     }
     setState(() => _busy = true);
     try {
-      final invite = await sl<LinkingRepository>().issueCode(
-        widget.student,
-        relation: relation,
-      );
+      final repo = sl<LinkingRepository>();
+      final invite = relation == null
+          ? await repo.issueStudentCode()
+          : await repo.issueGuardianCode(widget.student, relation);
       if (!mounted) return;
       setState(() => _busy = false);
       await _showCode(invite);

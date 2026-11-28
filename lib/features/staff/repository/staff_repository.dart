@@ -75,7 +75,6 @@ class StaffRepository {
           centerId: centerId,
           createdBy: uid,
           role: role,
-          name: name,
           now: _now(),
         );
         await ref.set(invite.toCreateMap()).timeout(createTimeout);

@@ -44,24 +44,28 @@ class FakeLinkingRepository implements LinkingRepository {
   }
 
   @override
-  Future<InviteCode> issueCode(Student student, {String? relation}) async {
+  Future<InviteCode> issueStudentCode() async {
     if (failure != null) throw failure!;
-    return relation == null
-        ? InviteCode.student(
-            id: 'ABCDEFGH',
-            centerId: student.centerId,
-            createdBy: 'admin1',
-            studentId: student.id,
-            now: DateTime(2026, 11, 1),
-          )
-        : InviteCode.guardian(
-            id: 'ABCDEFGH',
-            centerId: student.centerId,
-            createdBy: 'admin1',
-            studentId: student.id,
-            relation: relation,
-            now: DateTime(2026, 11, 1),
-          );
+    return InviteCode.student(
+      id: 'ABCDEFGH',
+      centerId: 'c1',
+      createdBy: 'admin1',
+      studentNo: 7,
+      now: DateTime(2026, 11, 1),
+    );
+  }
+
+  @override
+  Future<InviteCode> issueGuardianCode(Student student, String relation) async {
+    if (failure != null) throw failure!;
+    return InviteCode.guardian(
+      id: 'ABCDEFGH',
+      centerId: student.centerId,
+      createdBy: 'admin1',
+      studentId: student.id,
+      relation: relation,
+      now: DateTime(2026, 11, 1),
+    );
   }
 
   @override

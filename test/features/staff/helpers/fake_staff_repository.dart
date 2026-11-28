@@ -44,7 +44,6 @@ class FakeStaffRepository implements StaffRepository {
         centerId: centerId,
         createdBy: 'u1',
         role: role,
-        name: name,
         now: DateTime(2026, 11, 19),
       ),
       centerName: 'مركز النور',

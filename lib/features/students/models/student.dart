@@ -37,6 +37,10 @@ class Student {
   final List<String> groupIds;
   final StudentStatus status;
 
+  /// كود التسجيل اللي عمل السجل ده (تسجيل الطالب لنفسه)، أو null لو الأدمن
+  /// هو اللي ضافه. الـ Rules بتسمح بالمفتاح ده في الإنشاء بس.
+  final String? inviteCode;
+
   /// null قبل ما السيرفر يكتب الوقت (قراءة من الكاش بعد كتابة محلية).
   final DateTime? createdAt;
   final String createdBy;
@@ -52,6 +56,7 @@ class Student {
     required this.groupIds,
     required this.status,
     required this.createdBy,
+    this.inviteCode,
     this.createdAt,
   });
 
@@ -66,6 +71,7 @@ class Student {
     required String grade,
     required String createdBy,
     List<String> groupIds = const [],
+    String? inviteCode,
   }) {
     // بيرمي ArgumentError لو الـ id أو centerId مش حروف وأرقام.
     FirestorePaths.student(centerId, id);
@@ -87,6 +93,7 @@ class Student {
       groupIds: _cleanIds(groupIds),
       status: StudentStatus.active,
       createdBy: createdBy,
+      inviteCode: inviteCode,
     );
   }
 
@@ -119,6 +126,7 @@ class Student {
       grade: (map['grade'] as String?) ?? '',
       groupIds: rawGroups is List ? rawGroups.whereType<String>().toList() : [],
       status: StudentStatus.parse(map['status']),
+      inviteCode: map['inviteCode'] as String?,
       createdAt: _toDate(map['createdAt']),
       createdBy: createdBy,
     );
@@ -136,6 +144,7 @@ class Student {
       'grade': grade,
       'groupIds': groupIds,
       'status': status.wire,
+      if (inviteCode != null) 'inviteCode': inviteCode,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
       'createdBy': createdBy,
     };
@@ -186,6 +195,7 @@ class Student {
         groupIds: _cleanIds(ids),
         status: status,
         createdBy: createdBy,
+        inviteCode: inviteCode,
         createdAt: createdAt,
       );
 
