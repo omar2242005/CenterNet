@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:center_net/core/errors/failure.dart';
 import 'package:center_net/features/auth/models/account_type.dart';
 import 'package:center_net/features/auth/models/app_user.dart';
@@ -74,6 +76,28 @@ class FakeAuthRepository implements AuthRepository {
     return staffName;
   }
 
+  /// اسم سجل الطالب (لو محدد). null = مش طالب.
+  String? studentName;
+
+  @override
+  Future<String?> studentRecordName() async {
+    calls.add('studentName');
+    _maybeFail();
+    return studentName;
+  }
+
+  /// الاسم المعتمد الحي (عضوية/سجل)، وبيتبعت منه تحديثات في الاختبار.
+  String? linkedName;
+  final StreamController<String?> linkedNameUpdates =
+      StreamController<String?>.broadcast();
+
+  @override
+  Stream<String?> watchLinkedName() async* {
+    calls.add('watchName');
+    yield linkedName;
+    yield* linkedNameUpdates.stream;
+  }
+
   @override
   Future<AppUser?> loadProfile() async {
     calls.add('profile');
@@ -88,6 +112,9 @@ class FakeAuthRepository implements AuthRepository {
   }) async {
     calls.add('updateContact:$name:$phone');
     _maybeFail();
+    // زي الكتابة الحقيقية: الاسم في العضوية/السجل بيتغيّر فالـ stream بيبعت.
+    linkedName = name;
+    linkedNameUpdates.add(name);
   }
 
   @override

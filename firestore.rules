@@ -784,6 +784,16 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['fullName', 'searchKey', 'phone', 'grade', 'groupIds', 'status']);
 
+      // [v10] الطالب بيعدّل اسمه هو بس في سجله، عشان يفضل متزامن مع اسم
+      // حسابه (زي الموظف). ولي الأمر مش مسموح له (نوع الربط لازم student)،
+      // والرقم والصف والمجموعات والرقم الدراسي مش بتتلمس.
+      allow update: if signedIn()
+        && hasLink(c, sid)
+        && get(linkPath(c, request.auth.uid, sid)).data.kind == 'student'
+        && validStudent(request.resource.data, c)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['fullName', 'searchKey']);
+
       allow delete: if false;
     }
 

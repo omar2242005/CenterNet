@@ -10,6 +10,7 @@ import 'package:center_net/core/errors/failure.dart';
 import 'package:center_net/features/auth/models/account_type.dart';
 import 'package:center_net/features/auth/models/app_user.dart';
 import 'package:center_net/features/auth/repository/auth_repository.dart';
+import 'package:center_net/features/auth/screens/edit_contact_screen.dart';
 import 'package:center_net/features/auth/screens/my_account_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,7 @@ void main() {
   });
 
   tearDown(() async {
+    await repo.linkedNameUpdates.close();
     await sl.reset();
   });
 
@@ -47,6 +49,62 @@ void main() {
     expect(find.text('01012345678'), findsOneWidget);
     expect(find.text(arL10n.accountTypeAdmin), findsOneWidget);
     expect(find.text(arL10n.authSignOut), findsOneWidget);
+  });
+
+  testWidgets('الاسم المعروض من السنتر مش من الحساب', (tester) async {
+    repo.linkedName = 'مساعد أستاذ إبراهيم';
+    await tester.pumpApp(const MyAccountScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.text('مساعد أستاذ إبراهيم'), findsOneWidget);
+    expect(find.text('أحمد مدير'), findsNothing);
+  });
+
+  testWidgets('الاسم بيتحدّث لايف من غير ما يفتح شاشة التعديل', (tester) async {
+    repo.linkedName = 'الاسم القديم';
+    await tester.pumpApp(const MyAccountScreen());
+    await tester.pumpAndSettle();
+    expect(find.text('الاسم القديم'), findsOneWidget);
+
+    repo.linkedNameUpdates.add('الاسم الجديد');
+    await tester.pumpAndSettle();
+
+    expect(find.text('الاسم الجديد'), findsOneWidget);
+    expect(find.text('الاسم القديم'), findsNothing);
+  });
+
+  testWidgets('الاسم بيتحدّث بعد الرجوع من شاشة التعديل', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/acc',
+      routes: [
+        GoRoute(path: '/acc', builder: (_, _) => const MyAccountScreen()),
+        GoRoute(
+          path: AuthRoutes.editContact,
+          builder: (_, _) => EditContactScreen(user: repo.profile!),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('أحمد مدير'), findsOneWidget);
+
+    await tester.tap(find.text(arL10n.editContactAction));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'أحمد الجديد');
+    await tester.tap(find.text(arL10n.studentSave));
+    await tester.pumpAndSettle();
+
+    expect(find.text('أحمد الجديد'), findsOneWidget);
+    expect(find.text('أحمد مدير'), findsNothing);
   });
 
   testWidgets('حقل فاضي مبيظهرش سطره', (tester) async {
