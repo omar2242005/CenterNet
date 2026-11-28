@@ -27,8 +27,8 @@ const as = (uid) => env.authenticatedContext(uid).firestore();
 const anon = () => env.unauthenticatedContext().firestore();
 
 const staffCode = (over = {}) => ({
-  centerId: A, kind: 'staff', role: 'teacher', name: 'Sara',
-  expiresAt: future(3), usedBy: null, createdBy: 'adminA', ...over,
+  centerId: A, kind: 'staff', role: 'teacher',
+  v: 2, expiresAt: future(3), usedBy: null, createdBy: 'adminA', ...over,
 });
 
 async function seed() {
@@ -52,9 +52,10 @@ async function seed() {
     await put('inviteCodes/USED0001', staffCode({ usedBy: 'someoneElse' }));
     await put('inviteCodes/OTHERCTR', staffCode({ centerId: B, createdBy: 'adminB' }));
     await put('inviteCodes/STUD0001', {
-      centerId: A, kind: 'student', studentId: 's1',
+      centerId: A, kind: 'student', studentId: 's1', v: 2,
       expiresAt: future(3), usedBy: null, createdBy: 'adminA',
     });
+    await put(`centers/${A}/counters/students`, { next: 3 });
   });
 }
 
@@ -350,14 +351,35 @@ describe('inviteCodes — إنشاء وقراءة', () => {
     await assertFails(create('adminA', 'PRE00001', staffCode({ usedBy: 'someone' })));
   });
 
-  it('كود طالب بطالب موجود ينجح، وبطالب مش موجود يفشل', async () => {
-    const base = { centerId: A, kind: 'student', expiresAt: future(3), usedBy: null, createdBy: 'adminA' };
-    await assertSucceeds(create('adminA', 'ST000001', { ...base, studentId: 's1' }));
-    await assertFails(create('adminA', 'ST000002', { ...base, studentId: 'ghost' }));
+  it('كود الطالب فاضي (v2) بيحجز رقم الطالب من العدّاد في نفس الـ Batch', async () => {
+    const db = as('adminA');
+    const base = { centerId: A, kind: 'student', v: 2, studentNo: 3, expiresAt: future(3), usedBy: null, createdBy: 'adminA' };
+    const b = writeBatch(db);
+    b.set(doc(db, `centers/${A}/counters/students`), { next: 4 });
+    b.set(doc(db, 'inviteCodes/ST000001'), base);
+    await assertSucceeds(b.commit());
+  });
+
+  it('كود الطالب من غير زيادة العدّاد أو برقم غلط مرفوض', async () => {
+    const db = as('adminA');
+    const base = { centerId: A, kind: 'student', v: 2, studentNo: 3, expiresAt: future(3), usedBy: null, createdBy: 'adminA' };
+    const noBump = writeBatch(db);
+    noBump.set(doc(db, 'inviteCodes/ST000002'), base);
+    await assertFails(noBump.commit());
+    const wrongNo = writeBatch(db);
+    wrongNo.set(doc(db, `centers/${A}/counters/students`), { next: 4 });
+    wrongNo.set(doc(db, 'inviteCodes/ST000003'), { ...base, studentNo: 9 });
+    await assertFails(wrongNo.commit());
+  });
+
+  it('كود من غير v (الطريقة القديمة) مرفوض', async () => {
+    const legacy = { centerId: A, kind: 'staff', role: 'teacher', name: 'Sara',
+      expiresAt: future(3), usedBy: null, createdBy: 'adminA' };
+    await assertFails(create('adminA', 'LEG00001', legacy));
   });
 
   it('كود ولي أمر محتاج صلة قرابة', async () => {
-    const base = { centerId: A, kind: 'guardian', studentId: 's1', expiresAt: future(3), usedBy: null, createdBy: 'adminA' };
+    const base = { centerId: A, kind: 'guardian', studentId: 's1', v: 2, expiresAt: future(3), usedBy: null, createdBy: 'adminA' };
     await assertSucceeds(create('adminA', 'GD000001', { ...base, relation: 'father' }));
     await assertFails(create('adminA', 'GD000002', base));
   });

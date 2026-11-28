@@ -24,7 +24,7 @@ const future = (days) => Timestamp.fromMillis(Date.now() + days * 86400000);
 const past = (days) => Timestamp.fromMillis(Date.now() - days * 86400000);
 
 const linkCode = (kind, studentId, over = {}) => ({
-  centerId: A, kind, studentId, usedBy: null, expiresAt: future(3), createdBy: 'adminA',
+  centerId: A, kind, studentId, v: 2, usedBy: null, expiresAt: future(3), createdBy: 'adminA',
   createdAt: Timestamp.now(), ...(kind === 'guardian' ? { relation: 'أب' } : {}), ...over,
 });
 
@@ -84,6 +84,21 @@ async function seed() {
     await put('inviteCodes/OLDCODE1', linkCode('guardian', 's1', { expiresAt: past(1) }));
     await put('inviteCodes/USEDCODE', linkCode('guardian', 's1', { usedBy: 'someoneElse' }));
     await put('inviteCodes/OTHERST1', linkCode('guardian', 's2'));
+    // (v2) كود طالب فاضي: مفيش اسم ومفيش سجل طالب، ورقمه محجوز من العدّاد.
+    await put(`centers/${A}/counters/students`, { next: 3 });
+    await put('inviteCodes/BLANK001', {
+      centerId: A, kind: 'student', v: 2, studentNo: 3, usedBy: null,
+      expiresAt: future(3), createdBy: 'adminA', createdAt: Timestamp.now(),
+    });
+    await put('inviteCodes/BLANKUSED', {
+      centerId: A, kind: 'student', v: 2, studentNo: 4, usedBy: 'other',
+      expiresAt: future(3), createdBy: 'adminA', createdAt: Timestamp.now(),
+    });
+    // كود بالطريقة القديمة (من غير v) — لازم يبقى ميت.
+    await put('inviteCodes/LEGACY01', {
+      centerId: A, kind: 'student', studentId: 's1', usedBy: null,
+      expiresAt: future(3), createdBy: 'adminA', createdAt: Timestamp.now(),
+    });
   });
 }
 
@@ -101,6 +116,25 @@ function linkBatch(db, { uid, code, sid, kind, relation, link = {}, skip = {} })
   if (kind === 'guardian' && !skip.counter) {
     b.set(doc(db, `centers/${A}/guardianCounts/${sid}`), { count: increment(1) }, { merge: true });
   }
+  return b.commit();
+}
+
+/** الطالب بيسجّل نفسه بكود فاضي: الطالب + الربط + العدّاد في Batch واحد. */
+function selfEnrollBatch(db, { uid, code, studentNo = 3, name = 'طالب جديد', skip = {} }) {
+  const b = writeBatch(db);
+  const sid = code;
+  b.set(doc(db, `centers/${A}/students/${sid}`), {
+    centerId: A, studentNo, fullName: name, searchKey: name, phone: '01000000000',
+    grade: '', groupIds: [], status: 'active', inviteCode: code,
+    createdAt: serverTimestamp(), createdBy: uid,
+  });
+  b.set(doc(db, `centers/${A}/studentLinks/${uid}_${sid}`), {
+    centerId: A, uid, studentId: sid, kind: 'student', status: 'active', inviteCode: code,
+    createdAt: serverTimestamp(), createdBy: uid,
+  });
+  b.set(doc(db, `centers/${A}/linkedUsers/${uid}`), { count: increment(1), sid }, { merge: true });
+  if (!skip.code) b.update(doc(db, `inviteCodes/${code}`), { usedBy: uid });
+  if (!skip.student) { /* الطالب جزء إلزامي من الـ Batch */ }
   return b.commit();
 }
 
@@ -202,6 +236,57 @@ describe('ربط الطالب بكود', () => {
     await assertFails(linkBatch(as('stu1'), {
       uid: 'stu1', code: 'STUD0001', sid: 's1', kind: 'student', skip: { marker: true },
     }));
+  });
+});
+
+describe('كود طالب فاضي (v2): الطالب بيسجّل نفسه', () => {
+  it('الطالب بيعمل سجله ويرتبط في Batch واحد', async () => {
+    await assertSucceeds(selfEnrollBatch(as('stu1'), { uid: 'stu1', code: 'BLANK001' }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      const st = await getDoc(doc(db, `centers/${A}/students/BLANK001`));
+      if (!st.exists() || st.data().fullName !== 'طالب جديد') throw new Error('سجل الطالب مكتوب غلط');
+      if (st.data().studentNo !== 3) throw new Error('رقم الطالب لازم ييجي من الكود');
+      const code = await getDoc(doc(db, 'inviteCodes/BLANK001'));
+      if (code.data().usedBy !== 'stu1') throw new Error('الكود لازم يتعلّم مستخدم');
+    });
+  });
+
+  it('رقم الطالب لازم يطابق اللي في الكود', async () => {
+    await assertFails(selfEnrollBatch(as('stu1'), { uid: 'stu1', code: 'BLANK001', studentNo: 9 }));
+  });
+
+  it('id الطالب لازم يبقى الكود نفسه', async () => {
+    const db = as('stu1');
+    const b = writeBatch(db);
+    b.set(doc(db, `centers/${A}/students/other01`), {
+      centerId: A, studentNo: 3, fullName: 'x', searchKey: 'x', phone: '', grade: '',
+      groupIds: [], status: 'active', inviteCode: 'BLANK001',
+      createdAt: serverTimestamp(), createdBy: 'stu1',
+    });
+    b.update(doc(db, 'inviteCodes/BLANK001'), { usedBy: 'stu1' });
+    await assertFails(b.commit());
+  });
+
+  it('كود مستخدم قبل كده مرفوض', async () => {
+    await assertFails(selfEnrollBatch(as('stu2'), { uid: 'stu2', code: 'BLANKUSED', studentNo: 4 }));
+  });
+
+  it('كود من غير v (قديم) مرفوض للربط وللتسجيل', async () => {
+    await assertFails(linkBatch(as('stu1'), { uid: 'stu1', code: 'LEGACY01', sid: 's1', kind: 'student' }));
+    await assertFails(selfEnrollBatch(as('stu1'), { uid: 'stu1', code: 'LEGACY01' }));
+  });
+
+  it('استهلاك الكود من غير سجل طالب مرفوض', async () => {
+    const db = as('stu1');
+    const b = writeBatch(db);
+    b.set(doc(db, `centers/${A}/studentLinks/stu1_BLANK001`), {
+      centerId: A, uid: 'stu1', studentId: 'BLANK001', kind: 'student', status: 'active',
+      inviteCode: 'BLANK001', createdAt: serverTimestamp(), createdBy: 'stu1',
+    });
+    b.set(doc(db, `centers/${A}/linkedUsers/stu1`), { count: increment(1), sid: 'BLANK001' }, { merge: true });
+    b.update(doc(db, 'inviteCodes/BLANK001'), { usedBy: 'stu1' });
+    await assertFails(b.commit());
   });
 });
 
