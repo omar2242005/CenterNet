@@ -774,17 +774,9 @@ service cloud.firestore {
       allow get: if isAdmin(c) || isStaff(c) || hasLink(c, sid);
       allow list: if isAdmin(c) || isStaff(c);
 
+      // (v2) مفيش إنشاء يدوي: الطالب بس هو اللي بيعمل سجله بكود فاضي.
       allow create: if validStudent(request.resource.data, c)
-        && (
-          (isAdmin(c)
-            && request.resource.data.status == 'active'
-            && request.resource.data.createdBy == request.auth.uid
-            && request.resource.data.createdAt == request.time
-            && request.resource.data.studentNo == nextStudentNo(c)
-            && existsAfter(counterPath(c))
-            && getAfter(counterPath(c)).data.next == request.resource.data.studentNo + 1)
-          || selfEnrolls(c, request.resource.data, sid)
-        );
+        && selfEnrolls(c, request.resource.data, sid);
 
       // تعديل البيانات والأرشفة. الرقم والسنتر والمنشئ ثابتين. مفيش حذف.
       allow update: if isAdmin(c)

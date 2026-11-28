@@ -564,9 +564,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentsSearchHint => 'ابحث بالاسم أو الرقم أو الموبايل';
 
   @override
-  String get studentsAddTitle => 'إضافة طالب';
-
-  @override
   String get studentsNewCode => 'كود طالب جديد';
 
   @override

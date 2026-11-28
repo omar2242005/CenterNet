@@ -53,25 +53,6 @@ class FakeStudentsRepository implements StudentsRepository {
   }
 
   @override
-  Future<Student> addStudent({
-    required String fullName,
-    required String phone,
-    required String grade,
-  }) async {
-    calls.add('add:$fullName:$phone:$grade');
-    final f = writeFailure;
-    if (f != null) throw f;
-    final s = makeStudent(
-      students.length + 1,
-      fullName,
-      phone: phone,
-      grade: grade,
-    );
-    students.add(s);
-    return s;
-  }
-
-  @override
   Future<Student> updateStudent(
     Student student, {
     required String fullName,

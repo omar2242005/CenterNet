@@ -131,7 +131,7 @@ void main() {
 
   group('نموذج الطالب', () {
     Future<void> openForm(WidgetTester tester) async {
-      await tester.pumpApp(const StudentFormScreen());
+      await tester.pumpApp(StudentFormScreen(editing: makeStudent(1, 'أحمد علي')));
       await tester.pumpAndSettle();
     }
 
@@ -142,6 +142,8 @@ void main() {
 
     testWidgets('الحقول الإجبارية فاضية = رسالة مطلوب', (tester) async {
       await openForm(tester);
+      await tester.enterText(find.byType(TextFormField).at(0), '');
+      await tester.enterText(find.byType(TextFormField).at(1), '');
       await tapSave(tester);
 
       expect(find.text(arL10n.validationRequired), findsNWidgets(2));
@@ -150,7 +152,6 @@ void main() {
 
     testWidgets('موبايل غلط مرفوض برسالة عربية', (tester) async {
       await openForm(tester);
-      await tester.enterText(find.byType(TextFormField).at(0), 'أحمد علي');
       await tester.enterText(find.byType(TextFormField).at(1), '123');
       await tapSave(tester);
 
@@ -161,11 +162,9 @@ void main() {
     testWidgets('فشل الحفظ بيظهر رسالته', (tester) async {
       repo.writeFailure = const Failure.permission();
       await openForm(tester);
-      await tester.enterText(find.byType(TextFormField).at(0), 'أحمد علي');
-      await tester.enterText(find.byType(TextFormField).at(1), '01012345678');
       await tapSave(tester);
 
-      expect(repo.calls.single, startsWith('add:أحمد علي:01012345678'));
+      expect(repo.calls.single, startsWith('update:s1:أحمد علي:01012345678'));
       expect(find.text(const Failure.permission().message), findsOneWidget);
     });
   });

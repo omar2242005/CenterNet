@@ -1048,12 +1048,6 @@ abstract class AppLocalizations {
   /// **'ابحث بالاسم أو الرقم أو الموبايل'**
   String get studentsSearchHint;
 
-  /// No description provided for @studentsAddTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة طالب'**
-  String get studentsAddTitle;
-
   /// زر في قايمة الطلاب بيعمل كود فاضي الطالب بيسجل بيه بنفسه.
   ///
   /// In ar, this message translates to:

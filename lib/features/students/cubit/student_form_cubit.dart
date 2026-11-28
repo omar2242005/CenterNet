@@ -22,12 +22,13 @@ class StudentFormState {
   bool get isSubmitting => status == StudentFormStatus.submitting;
 }
 
-/// إضافة طالب جديد، أو تعديل طالب لو [editing] متحدد.
+/// تعديل بيانات الطالب [editing] (مفيش إنشاء يدوي).
 class StudentFormCubit extends Cubit<StudentFormState> {
-  StudentFormCubit(this._repo, {this.editing}) : super(const StudentFormState());
+  StudentFormCubit(this._repo, {required this.editing})
+      : super(const StudentFormState());
 
   final StudentsRepository _repo;
-  final Student? editing;
+  final Student editing;
 
   Future<void> submit({
     required String fullName,
@@ -37,19 +38,12 @@ class StudentFormCubit extends Cubit<StudentFormState> {
     if (state.isSubmitting) return;
     emit(const StudentFormState(status: StudentFormStatus.submitting));
     try {
-      final current = editing;
-      final saved = current == null
-          ? await _repo.addStudent(
-              fullName: fullName,
-              phone: phone,
-              grade: grade,
-            )
-          : await _repo.updateStudent(
-              current,
-              fullName: fullName,
-              phone: phone,
-              grade: grade,
-            );
+      final saved = await _repo.updateStudent(
+        editing,
+        fullName: fullName,
+        phone: phone,
+        grade: grade,
+      );
       if (isClosed) return;
       emit(StudentFormState(status: StudentFormStatus.success, saved: saved));
     } on Failure catch (f) {
