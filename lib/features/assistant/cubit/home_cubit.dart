@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failure.dart';
 import '../../../core/state/view_state.dart';
+import '../../auth/models/app_user.dart';
 import '../../groups/models/group.dart';
 import '../../sessions/models/session.dart';
 import '../models/session_time_status.dart';
@@ -29,6 +30,17 @@ class AssistantHomeCubit extends Cubit<AssistantHomeState> {
   final DateTime Function() _clock;
 
   StreamSubscription<bool>? _connectivitySubscription;
+
+  /// اسم السنتر (العضوية) هو المعتمد، واسم الحساب احتياطي.
+  Future<String> _displayName(AppUser profile) async {
+    try {
+      final member = await _repository.memberName();
+      if (member != null && member.trim().isNotEmpty) return member.trim();
+    } on Failure {
+      // قراءة العضوية تجميلية: الاسم من الحساب كفاية.
+    }
+    return profile.name;
+  }
 
   Future<void> load() async {
     _connectivitySubscription ??= _connectivity.onOnlineChanged.listen(
@@ -100,7 +112,7 @@ class AssistantHomeCubit extends Cubit<AssistantHomeState> {
         state.copyWith(
           status: ViewSuccess(
             AssistantHomeData(
-              assistantName: profile.name,
+              assistantName: await _displayName(profile),
               centerId: centerId,
               todaySessions: sessions,
               currentSession: currentSession,

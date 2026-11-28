@@ -293,10 +293,33 @@ describe('members', () => {
     await assertFails(updateDoc(doc(as('adminA'), `centers/${A}/members/adminA`), { role: 'teacher' }));
   });
 
-  it('المعلم مينفعش يعدّل عضو (ولا نفسه)', async () => {
+  it('المعلم مينفعش يعدّل عضو تاني', async () => {
     const db = as('teacherA');
     await assertFails(updateDoc(doc(db, `centers/${A}/members/assistantA`), { active: false }));
+    await assertFails(updateDoc(doc(db, `centers/${A}/members/assistantA`), { name: 'x' }));
+  });
+
+  it('v9: المعلم والمساعد يعدّلوا اسمهم هم بس', async () => {
+    await assertSucceeds(updateDoc(doc(as('teacherA'), `centers/${A}/members/teacherA`), { name: 'اسم المعلم الجديد' }));
+    await assertSucceeds(updateDoc(doc(as('assistantA'), `centers/${A}/members/assistantA`), { name: 'اسم المساعد الجديد' }));
+  });
+
+  it('v9: العضو مينفعش يغيّر دوره أو تفعيله أو يكتب حقل تاني', async () => {
+    const db = as('teacherA');
     await assertFails(updateDoc(doc(db, `centers/${A}/members/teacherA`), { role: 'admin' }));
+    await assertFails(updateDoc(doc(db, `centers/${A}/members/teacherA`), { active: false }));
+    await assertFails(updateDoc(doc(db, `centers/${A}/members/teacherA`), { name: 'x', active: false }));
+    await assertFails(updateDoc(doc(db, `centers/${A}/members/teacherA`), { name: 'x', inviteCode: 'ABC' }));
+    // ملاحظة: كتابة الدور بنفس قيمته مش تغيير (diff بيتجاهلها)، فالطلب ده بيعدي
+    // زي ما هو متوقع — عشان كده بنختبر حقل جديد بدل منها.
+  });
+
+  it('v9: الأدمن مينفعش يعدّل اسمه هو في عضويته', async () => {
+    await assertFails(updateDoc(doc(as('adminA'), `centers/${A}/members/adminA`), { name: 'اسم جديد' }));
+  });
+
+  it('v9: مينفعش حد يعدّل اسم عضو تاني', async () => {
+    await assertFails(updateDoc(doc(as('assistantA'), `centers/${A}/members/teacherA`), { name: 'x' }));
   });
 
   it('الموظف المعطّل مينفعش يفعّل نفسه', async () => {

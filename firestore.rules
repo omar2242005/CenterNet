@@ -745,6 +745,16 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['name', 'active']);
 
+        // [v9] العضو (معلم/مساعد) بيعدّل اسمه هو بس، عشان اسمه في السنتر
+        // يفضل متزامن مع اللي بيكتبه في حسابه. مفيش تفعيل ولا دور.
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && resource.data.role in ['teacher', 'assistant']
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.active == resource.data.active
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name']);
+
         // العضو يمسح عضويته هو (حذف حسابي). الأدمن لأ: السنتر ملوش حذف
         // فهيفضل من غير أدمن.
         allow delete: if signedIn()

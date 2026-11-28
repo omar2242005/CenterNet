@@ -115,15 +115,52 @@ class AuthRepository {
   }
 
   /// تعديل الاسم والموبايل بس (الإيميل خارج النطاق). الـ Rules بتسمح للمستخدم بتعديل نفسه.
+  /// اسم الموظف من عضويته في السنتر (معلم/مساعد)، أو null لو مش موظف.
+  ///
+  /// اسم السنتر هو المصدر: الأدمن بيعدّله من شاشة الموظفين، والموظف بيعدّله
+  /// من حسابه، والاتنين بيقروا منه.
+  Future<String?> staffMemberName() {
+    return ErrorMapper.guard(() async {
+      final user = _auth.currentUser;
+      if (user == null) return null;
+      final userSnap = await _db.doc(FirestorePaths.user(user.uid)).get();
+      final centerId = userSnap.data()?['centerId'];
+      if (centerId is! String) return null;
+      final memberSnap =
+          await _db.doc(FirestorePaths.member(centerId, user.uid)).get();
+      final data = memberSnap.data();
+      final role = data?['role'];
+      if (role != 'teacher' && role != 'assistant') return null;
+      final name = data?['name'];
+      return name is String && name.trim().isNotEmpty ? name.trim() : null;
+    });
+  }
+
+  /// تعديل بيانات التواصل. الموظف (معلم/مساعد) بيتكتب اسمه في عضويته كمان
+  /// عشان الأدمن يشوف نفس الاسم.
   Future<void> updateContact({required String name, required String phone}) {
     return ErrorMapper.guard(() async {
       final user = _auth.currentUser;
       if (user == null) throw const Failure.permission();
-      await _db.doc(FirestorePaths.user(user.uid)).update(<String, dynamic>{
+      final userRef = _db.doc(FirestorePaths.user(user.uid));
+      final userSnap = await userRef.get();
+      final centerId = userSnap.data()?['centerId'];
+
+      final batch = _db.batch();
+      batch.update(userRef, <String, dynamic>{
         'name': name.trim(),
         'phone': phone,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      if (centerId is String) {
+        final memberRef = _db.doc(FirestorePaths.member(centerId, user.uid));
+        final memberSnap = await memberRef.get();
+        final role = memberSnap.data()?['role'];
+        if (role == 'teacher' || role == 'assistant') {
+          batch.update(memberRef, <String, dynamic>{'name': name.trim()});
+        }
+      }
+      await batch.commit();
     });
   }
 

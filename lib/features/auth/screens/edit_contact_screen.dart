@@ -30,6 +30,23 @@ class _EditContactScreenState extends State<EditContactScreen> {
   bool _saving = false;
 
   @override
+  void initState() {
+    super.initState();
+    _loadStaffName();
+  }
+
+  /// الموظف (معلم/مساعد) اسمه المعتمد هو اسم عضويته في السنتر.
+  Future<void> _loadStaffName() async {
+    try {
+      final staffName = await sl<AuthRepository>().staffMemberName();
+      if (!mounted || staffName == null) return;
+      setState(() => _name.text = staffName);
+    } on Failure {
+      // لو القراءة فشلت، الاسم اللي في الحساب كفاية.
+    }
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
