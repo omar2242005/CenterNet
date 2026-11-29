@@ -1738,4 +1738,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get childPaymentsSettled => 'تم السداد';
+
+  @override
+  String get updatesNew => 'جديد';
 }

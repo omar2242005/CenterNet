@@ -1059,5 +1059,6 @@
   "childPaymentsRequired": "المطلوب",
   "childPaymentsPaid": "المدفوع",
   "childPaymentsRemaining": "المتبقي",
-  "childPaymentsSettled": "تم السداد"
+  "childPaymentsSettled": "تم السداد",
+  "updatesNew": "جديد"
 }

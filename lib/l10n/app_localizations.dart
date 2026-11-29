@@ -3159,6 +3159,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم السداد'**
   String get childPaymentsSettled;
+
+  /// No description provided for @updatesNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get updatesNew;
 }
 
 class _AppLocalizationsDelegate
