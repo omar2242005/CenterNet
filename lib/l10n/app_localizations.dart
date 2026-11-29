@@ -3196,6 +3196,84 @@ abstract class AppLocalizations {
   /// **'اتدفع {date}'**
   String paymentsPaidOn(String date);
 
+  /// No description provided for @paymentsExportTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير كشف المدفوعات'**
+  String get paymentsExportTooltip;
+
+  /// No description provided for @paymentsExportShareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف المدفوعات'**
+  String get paymentsExportShareTitle;
+
+  /// No description provided for @paymentsExportEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صفوف تتصدّر. غيّر البحث أو الفلاتر.'**
+  String get paymentsExportEmpty;
+
+  /// No description provided for @paymentsCsvStudentNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطالب'**
+  String get paymentsCsvStudentNo;
+
+  /// No description provided for @paymentsCsvStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطالب'**
+  String get paymentsCsvStudent;
+
+  /// No description provided for @paymentsCsvGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصف'**
+  String get paymentsCsvGrade;
+
+  /// No description provided for @paymentsCsvGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة'**
+  String get paymentsCsvGroup;
+
+  /// No description provided for @paymentsCsvMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get paymentsCsvMonth;
+
+  /// No description provided for @paymentsCsvStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get paymentsCsvStatus;
+
+  /// No description provided for @paymentsCsvDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب (ج.م)'**
+  String get paymentsCsvDue;
+
+  /// No description provided for @paymentsCsvPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع (ج.م)'**
+  String get paymentsCsvPaid;
+
+  /// No description provided for @paymentsCsvPaidOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدفع'**
+  String get paymentsCsvPaidOn;
+
+  /// No description provided for @paymentsCsvNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get paymentsCsvNote;
+
   /// No description provided for @childPaymentsTitle.
   ///
   /// In ar, this message translates to:

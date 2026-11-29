@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:center_net/app/di.dart';
+import 'package:center_net/core/errors/failure.dart';
+import 'package:center_net/core/services/file_sharer.dart';
 import 'package:center_net/features/groups/repository/groups_repository.dart';
 import 'package:center_net/features/payments/repositories/payments_repository.dart';
 import 'package:center_net/features/admin/screens/payments_screen.dart';
@@ -17,8 +21,12 @@ void main() {
   late FakePaymentsRepository payments;
   late FakeGroupsRepository groups;
   late FakeStudentsRepository students;
+  late List<({String fileName, String csv})> shared;
+  Failure? shareFailure;
 
   setUp(() {
+    shared = [];
+    shareFailure = null;
     payments = FakePaymentsRepository();
     groups = FakeGroupsRepository(
       groups: [
@@ -36,7 +44,20 @@ void main() {
     sl
       ..registerSingleton<PaymentsRepository>(payments)
       ..registerSingleton<GroupsRepository>(groups)
-      ..registerSingleton<StudentsRepository>(students);
+      ..registerSingleton<StudentsRepository>(students)
+      ..registerSingleton<FileSharer>(
+        FileSharer(
+          share: ({required bytes, required fileName, required mimeType, title}) async {
+            final f = shareFailure;
+            if (f != null) throw f;
+            // بنشيل الـ BOM (3 بايت) ونفك الترميز عشان نقارن بالنص.
+            shared.add((
+              fileName: fileName,
+              csv: utf8.decode(bytes.sublist(3)),
+            ));
+          },
+        ),
+      );
   });
 
   tearDown(() async {
@@ -130,5 +151,71 @@ void main() {
 
     expect(find.text('سارة علي'), findsOneWidget);
     expect(find.text('كريم حسن'), findsNothing);
+  });
+
+  testWidgets('زرار التصدير بيشارك CSV بصفوف الشهر', (tester) async {
+    await openScreen(tester);
+
+    await tester.tap(find.byTooltip(arL10n.paymentsExportTooltip));
+    await tester.pumpAndSettle();
+
+    expect(shared, hasLength(1));
+    final now = DateTime.now();
+    final key = '${now.year}${now.month.toString().padLeft(2, '0')}';
+    expect(shared.single.fileName, 'payments_$key.csv');
+    final csv = shared.single.csv;
+    expect(csv, contains('كريم حسن'));
+    expect(csv, contains('سارة علي'));
+    expect(csv, isNot(contains('طالب مؤرشف')));
+    expect(csv, contains(arL10n.paymentsCsvStudent));
+  });
+
+  testWidgets('التصدير بيحترم الفلاتر: غير المدفوع بس', (tester) async {
+    final now = DateTime.now();
+    payments.payments.add(
+      makePayment(studentId: 's1', groupId: 'g1', year: now.year, month: now.month),
+    );
+    await openScreen(tester);
+
+    await tester.tap(find.text(arL10n.paymentsFilterUnpaid).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(arL10n.paymentsExportTooltip));
+    await tester.pumpAndSettle();
+
+    final csv = shared.single.csv;
+    expect(csv, contains('سارة علي'));
+    expect(csv, isNot(contains('كريم حسن')));
+  });
+
+  testWidgets('لو الفلاتر مفيهاش نتايج: رسالة ومفيش مشاركة', (tester) async {
+    await openScreen(tester);
+
+    await tester.enterText(find.byType(TextField).first, 'اسم مش موجود');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(arL10n.paymentsExportTooltip));
+    await tester.pumpAndSettle();
+
+    expect(shared, isEmpty);
+    expect(find.text(arL10n.paymentsExportEmpty), findsOneWidget);
+  });
+
+  testWidgets('فشل المشاركة بيظهر رسالة', (tester) async {
+    shareFailure = const Failure.unknown(message: 'تعذر تصدير الملف. حاول مرة أخرى.');
+    await openScreen(tester);
+
+    await tester.tap(find.byTooltip(arL10n.paymentsExportTooltip));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تعذر تصدير الملف. حاول مرة أخرى.'), findsOneWidget);
+  });
+
+  testWidgets('زرار التصدير متعطّل لو مفيش صفوف في الشهر', (tester) async {
+    students.students.clear();
+    await openScreen(tester);
+
+    final button = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.share_outlined),
+    );
+    expect(button.onPressed, isNull);
   });
 }
