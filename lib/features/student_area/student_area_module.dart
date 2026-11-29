@@ -9,6 +9,7 @@ import 'models/updates_args.dart';
 import 'repository/student_data_repository.dart';
 import 'screens/attendance_history_screen.dart';
 import 'screens/child_overview_screen.dart';
+import 'screens/child_payments_screen.dart';
 import 'screens/child_profile_screen.dart';
 import 'screens/exam_details_screen.dart';
 import 'screens/results_screen.dart';
@@ -62,6 +63,14 @@ final List<RouteBase> studentAreaRoutes = <RouteBase>[
       final s = state.extra;
       if (s is! Student) return const _MissingArgs();
       return ChildOverviewScreen(student: s);
+    },
+  ),
+  GoRoute(
+    path: ChildRoutes.payments,
+    builder: (context, state) {
+      final s = state.extra;
+      if (s is! Student) return const _MissingArgs();
+      return ChildPaymentsScreen(student: s);
     },
   ),
   GoRoute(
