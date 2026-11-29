@@ -58,7 +58,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       _Shortcut(Icons.groups_outlined, l10n.groupsListTitle, GroupRoutes.list),
       _Shortcut(
         Icons.how_to_reg_outlined,
-        'طلبات التسجيل في المجموعات',
+        l10n.adminGroupRequestsTitle,
         GroupRequestRoutes.admin,
         push: true,
       ),

@@ -54,7 +54,8 @@ void main() {
     expect(s.studentsCount, 3);
     // الاشتراكات النشطة: s1×g1, s1×g2, s2×g1 (g3 مؤرشفة).
     expect(s.paidCount, 0);
-    expect(s.unpaidCount, 3);
+    // كريم متأخر في مجموعتين وسارة في واحدة: المتأخرين طالبين مش 3 صفوف.
+    expect(s.unpaidCount, 2);
     expect((s.year, s.month), (2026, 11));
     await cubit.close();
   });
@@ -68,8 +69,68 @@ void main() {
     final cubit = make();
     await cubit.load();
     final s = statsOf(cubit);
-    expect(s.paidCount, 1);
+    // كريم دفع g1 بس (g2 لسه) فهو متأخر مش دافع، وسارة ملغية = متأخرة.
+    expect(s.paidCount, 0);
     expect(s.unpaidCount, 2);
+    await cubit.close();
+  });
+
+  test('طالب متأخر في مجموعتين بيتحسب متأخر مرة واحدة', () async {
+    final cubit = AdminHomeStatsCubit(
+      FakeStudentsRepository(
+        students: [studentWithGroups('s1', 'كريم حسن', ['g1', 'g2'])],
+      ),
+      groups,
+      payments,
+      now: () => DateTime(2026, 11, 15),
+    );
+    await cubit.load();
+    expect(statsOf(cubit).unpaidCount, 1);
+    await cubit.close();
+  });
+
+  test('دفع مجموعة واحدة بس: الطالب لسه متأخر (مرة واحدة)', () async {
+    payments.payments.add(makePayment(studentId: 's1', groupId: 'g1'));
+    final cubit = AdminHomeStatsCubit(
+      FakeStudentsRepository(
+        students: [studentWithGroups('s1', 'كريم حسن', ['g1', 'g2'])],
+      ),
+      groups,
+      payments,
+      now: () => DateTime(2026, 11, 15),
+    );
+    await cubit.load();
+    final s = statsOf(cubit);
+    expect(s.paidCount, 0);
+    expect(s.unpaidCount, 1);
+    await cubit.close();
+  });
+
+  test('طالب دفع مجموعة وطالب تاني متأخر: كل واحد في كارت واحد بس', () async {
+    payments.payments.addAll([
+      makePayment(studentId: 's1', groupId: 'g1'),
+      makePayment(studentId: 's1', groupId: 'g2'),
+    ]);
+    final cubit = make();
+    await cubit.load();
+    final s = statsOf(cubit);
+    expect(s.paidCount, 1); // كريم
+    expect(s.unpaidCount, 1); // سارة
+    await cubit.close();
+  });
+
+  test('كله مدفوع: مفيش متأخرين', () async {
+    payments.payments.addAll([
+      makePayment(studentId: 's1', groupId: 'g1'),
+      makePayment(studentId: 's1', groupId: 'g2'),
+      makePayment(studentId: 's2', groupId: 'g1'),
+    ]);
+    final cubit = make();
+    await cubit.load();
+    final s = statsOf(cubit);
+    // كريم دفع الاتنين وسارة دفعت: طالبين دافعين، ومفيش متأخرين.
+    expect(s.paidCount, 2);
+    expect(s.unpaidCount, 0);
     await cubit.close();
   });
 

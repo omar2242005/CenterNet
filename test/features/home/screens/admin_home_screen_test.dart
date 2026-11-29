@@ -118,7 +118,7 @@ void main() {
       groups: [makeGroup('g1', 'مجموعة السبت'), groupWithFee('g2', 'فيزياء', 30000)],
     );
     sl.registerSingleton<GroupsRepository>(groups);
-    // كروت الأرقام: كريم في مجموعتين (واحدة مدفوعة)، وسارة في واحدة.
+    // كروت الأرقام: كريم في مجموعتين، وسارة في واحدة.
     students = FakeStudentsRepository(
       students: [
         studentWithGroups('s1', 'كريم حسن', ['g1', 'g2']),
@@ -146,20 +146,21 @@ void main() {
 
   testWidgets('كروت الأرقام: طلاب ومدفوع ومتأخر للشهر الحالي', (tester) async {
     final now = DateTime.now();
-    payments.payments.add(
-      makePayment(
-        studentId: 's1',
-        groupId: 'g1',
-        year: now.year,
-        month: now.month,
-      ),
-    );
+    payments.payments.addAll([
+      for (final gid in ['g1', 'g2'])
+        makePayment(
+          studentId: 's1',
+          groupId: gid,
+          year: now.year,
+          month: now.month,
+        ),
+    ]);
     await _pump(tester);
     Finder card(String label) => find.ancestor(
       of: find.text(label),
       matching: find.byType(Card),
     );
-    // طالبين، اشتراك مدفوع واحد، واتنين متأخرين (s1×g2 و s2×g1).
+    // طالبين: كريم دفع الاتنين (دافع 1)، وسارة متأخرة (متأخر 1).
     expect(
       find.descendant(
         of: card(arL10n.adminStatsStudents),
@@ -177,7 +178,7 @@ void main() {
     expect(
       find.descendant(
         of: card(arL10n.adminStatsLate),
-        matching: find.text('2'),
+        matching: find.text('1'),
       ),
       findsOneWidget,
     );
