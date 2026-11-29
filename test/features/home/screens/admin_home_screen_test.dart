@@ -73,6 +73,19 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// بيسحب القايمة لحد ما العنصر يبقى ظاهر بالكامل جوه الـ viewport.
+/// scrollUntilVisible لوحده بيقف أول ما العنصر "يلمس" حافة القايمة، فممكن
+/// مركزه يبقى تحت شريط التنقل ويفشل الـ tap. ensureVisible بيكمّل السحب.
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late FakeAuthRepository auth;
   late FakeCentersRepository centers;
@@ -126,12 +139,8 @@ void main() {
     expect(find.text(arL10n.adminGreeting('أحمد مدير')), findsOneWidget);
     expect(find.text('مركز النور'), findsOneWidget);
     expect(find.text(arL10n.studentsListTitle), findsWidgets);
-    // سطر الكود دفع كارت الإعدادات تحت الشاشة، فنسحب لحد ما يظهر.
-    await tester.scrollUntilVisible(
-      find.text(arL10n.centerSettingsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // كارت الإعدادات تحت الشاشة، فنسحب لحد ما يظهر.
+    await _scrollTo(tester, find.text(arL10n.centerSettingsTitle));
     expect(find.text(arL10n.centerSettingsTitle), findsOneWidget);
   });
 
@@ -231,11 +240,7 @@ void main() {
 
   testWidgets('كارت إضافة معلم بيفتح دعوة المعلم', (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.staffInviteTeacherTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.staffInviteTeacherTitle));
     await tester.tap(find.text(arL10n.staffInviteTeacherTitle));
     await tester.pumpAndSettle();
     expect(find.text('INVITE_T'), findsOneWidget);
@@ -243,11 +248,7 @@ void main() {
 
   testWidgets('كارت إضافة مساعد بيفتح دعوة المساعد', (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.staffInviteAssistantTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.staffInviteAssistantTitle));
     await tester.tap(find.text(arL10n.staffInviteAssistantTitle));
     await tester.pumpAndSettle();
     expect(find.text('INVITE_A'), findsOneWidget);
@@ -255,13 +256,7 @@ void main() {
 
   testWidgets('كارت إعدادات السنتر بيفتح الإعدادات', (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.centerSettingsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
-    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text(arL10n.centerSettingsTitle));
     await tester.tap(find.text(arL10n.centerSettingsTitle));
     await tester.pumpAndSettle();
     expect(find.text('SETTINGS'), findsOneWidget);
@@ -270,11 +265,7 @@ void main() {
   testWidgets('كارت الامتحانات بيسأل عن المجموعة وبيفتح امتحاناتها',
       (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.examsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.examsTitle));
     await tester.tap(find.text(arL10n.examsTitle));
     await tester.pumpAndSettle();
     // شيت اختيار المجموعة بيظهر الأول.
@@ -287,11 +278,7 @@ void main() {
   testWidgets('كارت الامتحانات بيعرض رسالة لو مفيش مجموعات', (tester) async {
     groups.groups.clear();
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.examsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.examsTitle));
     await tester.tap(find.text(arL10n.examsTitle));
     await tester.pumpAndSettle();
     expect(find.text(arL10n.groupsEmpty), findsOneWidget);

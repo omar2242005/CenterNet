@@ -73,6 +73,16 @@ abstract final class FirestorePaths {
   static String linkRequest(String centerId, String uid, int studentNo) =>
       '${linkRequests(centerId)}/${FirestoreIds.linkRequest(uid, studentNo)}';
 
+  /// طلبات التسجيل في المجموعات (بند 7): `studentId_groupId`.
+  static String groupRequests(String centerId) =>
+      '${center(centerId)}/groupRequests';
+  static String groupRequest(
+    String centerId,
+    String studentId,
+    String groupId,
+  ) =>
+      '${groupRequests(centerId)}/${FirestoreIds.groupRequest(studentId, groupId)}';
+
   /// عدّاد أولياء الأمور النشطين للطالب (حد أقصى 4): `{count: int}`.
   static String guardianCount(String centerId, String studentId) =>
       '${center(centerId)}/guardianCounts/${_part(studentId, 'studentId')}';
@@ -165,6 +175,11 @@ abstract final class FirestoreIds {
   /// مثال: `u9_7`
   static String linkRequest(String uid, int studentNo) =>
       '${_part(uid, 'uid')}_$studentNo';
+
+  /// طلب تسجيل في مجموعة: `sid_gid`
+  /// مثال: `s7_g1`
+  static String groupRequest(String studentId, String groupId) =>
+      '${_part(studentId, 'studentId')}_${_part(groupId, 'groupId')}';
 
   /// دفع (P1): `sid_gid_yyyyMM`
   /// مثال: `s7_g1_202611`
