@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:center_net/core/errors/failure.dart';
 import 'package:center_net/core/services/file_sharer.dart';
 import 'package:flutter/services.dart';
