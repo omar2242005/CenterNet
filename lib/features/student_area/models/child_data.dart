@@ -334,6 +334,14 @@ class UpdateItem {
   final ExamResult? result;
 }
 
+/// هل السطر جديد (لسه الطالب ما شافهوش)؟ يعني حصل بعد [seenAt] (أو
+/// [seenAt] null = عمره ما فتح الشاشة). الحصص الجاية مش بتتحسب جديدة.
+bool isUnread(UpdateItem item, DateTime? seenAt, DateTime now) {
+  final when = item.when;
+  if (when == null || when.isAfter(now)) return false;
+  return seenAt == null || when.isAfter(seenAt);
+}
+
 /// أحدث التحديثات: آخر 3 درجات، أقرب 4 حصص (النهارده والجاية)، آخر 3 حضور و3 غيابات.
 /// وقت نشر الدرجة مش متسجل، فتاريخ الدرجة هو تاريخ الامتحان.
 List<UpdateItem> buildUpdates(ChildSummary s, DateTime now) {
