@@ -14,6 +14,8 @@ import '../../students/repository/students_repository.dart';
 import '../cubit/group_details_cubit.dart';
 import '../repository/group_attendance_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import 'package:go_router/go_router.dart';
+import '../student_absence_args.dart';
 
 /// تفاصيل مجموعة: الطلبة وغياب كل واحد + زرار الامتحانات.
 class GroupDetailsScreen extends StatelessWidget {
@@ -75,11 +77,18 @@ class _GroupDetailsView extends StatelessWidget {
                     itemCount: students.length,
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (context, index) {
+                                        itemBuilder: (context, index) {
                       final s = students[index];
                       return _StudentRow(
                         student: s,
                         absences: state.absencesOf(s.id),
+                        onTap: () => context.push(
+                          StudentAbsenceRoute.path,
+                          extra: StudentAbsenceArgs(
+                            group: state.group,
+                            student: s,
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -94,36 +103,44 @@ class _GroupDetailsView extends StatelessWidget {
 }
 
 class _StudentRow extends StatelessWidget {
-  const _StudentRow({required this.student, required this.absences});
+  const _StudentRow({
+    required this.student,
+    required this.absences,
+    required this.onTap,
+  });
 
   final Student student;
   final int absences;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return AppCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(student.fullName, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.studentNumber(student.studentNo),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+    return InkWell(
+      onTap: onTap,
+      child: AppCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(student.fullName, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.studentNumber(student.studentNo),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          StatusBadge(label: l10n.groupAbsencesBadge(absences)),
-        ],
+            StatusBadge(label: l10n.groupAbsencesBadge(absences)),
+          ],
+        ),
       ),
     );
   }

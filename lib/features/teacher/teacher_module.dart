@@ -23,6 +23,8 @@ import 'screens/teacher_exam_form_screen.dart';
 import 'screens/teacher_exam_scores_screen.dart';
 import 'screens/teacher_exams_screen.dart';
 import 'teacher_route_names.dart';
+import 'screens/student_absence_screen.dart';
+import 'student_absence_args.dart';
 
 /// سطر الـ DI بتاع الـ feature.
 void registerTeacher(GetIt g) {
@@ -101,6 +103,16 @@ final List<RouteBase> teacherRoutes = <RouteBase>[
         return const Scaffold(body: SizedBox.shrink());
       }
       return TeacherExamScoresScreen(args: args);
+    },
+  ),
+    GoRoute(
+    path: StudentAbsenceRoute.path,
+    builder: (context, state) {
+      final args = state.extra;
+      if (args is! StudentAbsenceArgs) {
+        return const Scaffold(body: SizedBox.shrink());
+      }
+      return StudentAbsenceScreen(args: args);
     },
   ),
 ];
