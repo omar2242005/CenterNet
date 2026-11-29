@@ -31,6 +31,9 @@ void registerTeacher(GetIt g) {
   g.registerLazySingleton<GroupAttendanceRepository>(
     () => GroupAttendanceRepository(g<FirebaseAuth>(), g<FirebaseFirestore>()),
   );
+  g.registerLazySingleton<GroupAttendanceSource>(
+    () => g<GroupAttendanceRepository>(),
+  );
   g.registerLazySingleton<TeacherHomeRepository>(
     () => FirestoreTeacherHomeRepository(
       g<FirebaseAuth>(),

@@ -8,6 +8,9 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../core/utils/cairo_time.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../cubit/student_absence_cubit.dart';
 import '../repository/group_attendance_repository.dart';
 import '../student_absence_args.dart';
@@ -22,7 +25,7 @@ class StudentAbsenceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => StudentAbsenceCubit(
-        sl<GroupAttendanceRepository>(),
+        sl<GroupAttendanceSource>(),
         args.group,
         args.student,
       )..load(),
@@ -38,6 +41,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return BlocBuilder<StudentAbsenceCubit, StudentAbsenceState>(
       builder: (context, state) {
         return AppPage(
@@ -52,7 +56,10 @@ class _View extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      'غاب ${state.absentCount} من ${state.rows.length} حصة',
+                      l10n.absenceSummary(
+                        state.absentCount,
+                        state.rows.length,
+                      ),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -63,7 +70,7 @@ class _View extends StatelessWidget {
                 child: AsyncView<List<StudentSessionRow>>(
                   state: state.view,
                   onRetry: context.read<StudentAbsenceCubit>().load,
-                  emptyMessage: 'مفيش حصص فاتت لسه',
+                  emptyMessage: l10n.absenceNoSessions,
                   emptyIcon: Icons.event_busy_outlined,
                   builder: (context, rows) => ListView.separated(
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -87,34 +94,34 @@ class _SessionRow extends StatelessWidget {
 
   final StudentSessionRow row;
 
-  static String _two(int n) => n.toString().padLeft(2, '0');
-
-  static String _when(DateTime d) {
-    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    final ampm = d.hour >= 12 ? 'م' : 'ص';
-    return '${d.day}/${d.month}/${d.year} - $h:${_two(d.minute)} $ampm';
+  /// "9 نوفمبر 2026 - 5:00 م" بتوقيت القاهرة.
+  static String _when(AppLocalizations l10n, DateTime at) {
+    final cairo = toCairoWallTime(at);
+    return l10n.absenceWhen(formatDate(l10n, cairo), formatTime(l10n, cairo));
   }
 
-  static String _label(AbsenceKind k) => switch (k) {
-    AbsenceKind.absent => 'غائب',
-    AbsenceKind.voided => 'غائب (حضور ملغي)',
-    AbsenceKind.present => 'حضر',
-    AbsenceKind.late => 'حضر متأخر',
-    AbsenceKind.excused => 'غياب بعذر',
-  };
+  static String _label(AppLocalizations l10n, AbsenceKind kind) =>
+      switch (kind) {
+        AbsenceKind.absent => l10n.attendanceStatusAbsent,
+        AbsenceKind.voided => l10n.absenceVoidedLabel,
+        AbsenceKind.present => l10n.attendanceStatusPresent,
+        AbsenceKind.late => l10n.attendanceStatusLate,
+        AbsenceKind.excused => l10n.attendanceStatusExcused,
+      };
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AppCard(
       child: Row(
         children: [
           Expanded(
             child: Text(
-              _when(row.at),
+              _when(l10n, row.at),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          StatusBadge(label: _label(row.kind)),
+          StatusBadge(label: _label(l10n, row.kind)),
         ],
       ),
     );
