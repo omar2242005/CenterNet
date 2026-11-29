@@ -9,7 +9,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/qr_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../linking/cubit/my_students_cubit.dart';
@@ -22,7 +21,8 @@ import '../models/updates_args.dart';
 import '../widgets/child_shell.dart';
 import '../widgets/summary_cards.dart';
 
-/// رئيسية الطالب: كارت الـ QR + الحصة الجاية + الحضور + آخر نتيجة + فك الربط.
+/// رئيسية الطالب: كارت الـ QR + الحصة الجاية + الحضور + آخر نتيجة.
+/// فك الربط بقى في شاشة "حسابي".
 /// لو الحساب لسه مش مربوط: إدخال كود الربط أو طلب ربط من السنتر.
 class StudentHomeScreen extends StatelessWidget {
   const StudentHomeScreen({super.key});
@@ -46,19 +46,6 @@ class _StudentHomeView extends StatelessWidget {
       extra: LinkKind.student,
     );
     if (ok == true && !cubit.isClosed) await cubit.load();
-  }
-
-  Future<void> _unlink(BuildContext context, LinkedStudent item) async {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<MyStudentsCubit>();
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.linkUnlinkTitle,
-      message: l10n.linkUnlinkMessage(item.student.fullName),
-      confirmLabel: l10n.linkUnlink,
-      destructive: true,
-    );
-    if (ok) await cubit.unlink(item);
   }
 
   @override
@@ -135,14 +122,6 @@ class _StudentHomeView extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SummaryCards(key: ValueKey(s.id), student: s),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    label: l10n.linkUnlink,
-                    icon: Icons.link_off,
-                    variant: AppButtonVariant.destructive,
-                    isLoading: state.busy,
-                    onPressed: () => _unlink(context, item),
-                  ),
                 ],
               );
             },
