@@ -1764,6 +1764,45 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get paymentsExportTooltip => 'تصدير كشف المدفوعات';
+
+  @override
+  String get paymentsExportShareTitle => 'كشف المدفوعات';
+
+  @override
+  String get paymentsExportEmpty => 'مفيش صفوف تتصدّر. غيّر البحث أو الفلاتر.';
+
+  @override
+  String get paymentsCsvStudentNo => 'رقم الطالب';
+
+  @override
+  String get paymentsCsvStudent => 'اسم الطالب';
+
+  @override
+  String get paymentsCsvGrade => 'الصف';
+
+  @override
+  String get paymentsCsvGroup => 'المجموعة';
+
+  @override
+  String get paymentsCsvMonth => 'الشهر';
+
+  @override
+  String get paymentsCsvStatus => 'الحالة';
+
+  @override
+  String get paymentsCsvDue => 'المطلوب (ج.م)';
+
+  @override
+  String get paymentsCsvPaid => 'المدفوع (ج.م)';
+
+  @override
+  String get paymentsCsvPaidOn => 'تاريخ الدفع';
+
+  @override
+  String get paymentsCsvNote => 'ملاحظة';
+
+  @override
   String get childPaymentsTitle => 'المدفوعات';
 
   @override
