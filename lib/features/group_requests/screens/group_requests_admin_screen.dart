@@ -65,7 +65,7 @@ class _AdminView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<GroupRequestsAdminCubit>();
     return AppPage(
-      title: 'طلبات التسجيل في المجموعات',
+      title: AppLocalizations.of(context).adminGroupRequestsTitle,
       actions: [
         IconButton(
           tooltip: AppLocalizations.of(context).retry,

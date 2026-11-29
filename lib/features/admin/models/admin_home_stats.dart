@@ -6,11 +6,12 @@ import '../../students/models/student.dart';
 /// أرقام رئيسية الأدمن لشهر معيّن.
 ///
 /// * [studentsCount]: الطلاب النشطين (غير المؤرشفين) في السنتر.
-/// * [paidCount] و[unpaidCount]: عدد اشتراكات (طالب × مجموعة) المدفوعة وغير
-///   المدفوعة في الشهر، بنفس قاعدة شاشة المدفوعات بالظبط (طالب مؤرشف أو
-///   مجموعة مؤرشفة مش بتتحسب، والدفعة الملغاة = غير مدفوع). كده الرقم اللي
-///   في الكارت هو نفسه اللي بيظهر لما الأدمن يفتح المدفوعات.
-/// * "متأخر" = غير مدفوع في الشهر الحالي.
+/// * الاشتراكات بنفس قاعدة شاشة المدفوعات بالظبط (طالب مؤرشف أو مجموعة
+///   مؤرشفة مش بتتحسب، والدفعة الملغاة = غير مدفوع).
+/// * [paidCount]: عدد **الطلاب** اللي دفعوا كل اشتراكاتهم في الشهر (وعندهم
+///   اشتراك واحد على الأقل).
+/// * [unpaidCount]: عدد **الطلاب** المتأخرين: طالب عليه اشتراك واحد غير مدفوع
+///   على الأقل في الشهر الحالي. الطالب المتأخر في مجموعتين بيتحسب مرة واحدة.
 class AdminHomeStats {
   const AdminHomeStats({
     required this.year,
@@ -38,13 +39,21 @@ class AdminHomeStats {
       groups.where((g) => !g.isArchived).toList(growable: false),
       monthPayments,
     );
-    final paid = rows.where((r) => r.isPaid).length;
+    final lateStudents = <String>{
+      for (final r in rows)
+        if (!r.isPaid) r.student.id,
+    };
+    // مدفوع = ليه اشتراكات وكلها مدفوعة، فمفيش طالب في الكارتين مع بعض.
+    final paidStudents = <String>{
+      for (final r in rows)
+        if (r.isPaid && !lateStudents.contains(r.student.id)) r.student.id,
+    };
     return AdminHomeStats(
       year: year,
       month: month,
       studentsCount: students.where((s) => !s.isArchived).length,
-      paidCount: paid,
-      unpaidCount: rows.length - paid,
+      paidCount: paidStudents.length,
+      unpaidCount: lateStudents.length,
     );
   }
 }
