@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../linking/widgets/unlink_student_section.dart';
 import '../auth_route_names.dart';
 import '../models/account_type.dart';
 import '../models/app_user.dart';
@@ -122,6 +123,10 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 icon: Icons.edit_outlined,
                 onPressed: () => _edit(user),
               ),
+              if (user.accountType == AccountType.student) ...[
+                const SizedBox(height: AppSpacing.sm),
+                const UnlinkStudentSection(),
+              ],
               const SizedBox(height: AppSpacing.sm),
               AppButton(
                 label: l10n.authSignOut,

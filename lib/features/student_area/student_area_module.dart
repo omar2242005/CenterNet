@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'models/updates_args.dart';
 import 'repository/student_data_repository.dart';
 import 'screens/attendance_history_screen.dart';
 import 'screens/child_overview_screen.dart';
+import 'screens/child_payments_screen.dart';
 import 'screens/child_profile_screen.dart';
 import 'screens/exam_details_screen.dart';
 import 'screens/results_screen.dart';
@@ -18,7 +20,7 @@ import 'screens/updates_screen.dart';
 /// سطر الـ DI بتاع الـ feature.
 void registerStudentArea(GetIt g) {
   g.registerLazySingleton<StudentDataRepository>(
-    () => StudentDataRepository(g<FirebaseFirestore>()),
+    () => StudentDataRepository(g<FirebaseFirestore>(), g<FirebaseAuth>()),
   );
 }
 
@@ -62,6 +64,14 @@ final List<RouteBase> studentAreaRoutes = <RouteBase>[
       final s = state.extra;
       if (s is! Student) return const _MissingArgs();
       return ChildOverviewScreen(student: s);
+    },
+  ),
+  GoRoute(
+    path: ChildRoutes.payments,
+    builder: (context, state) {
+      final s = state.extra;
+      if (s is! Student) return const _MissingArgs();
+      return ChildPaymentsScreen(student: s);
     },
   ),
   GoRoute(

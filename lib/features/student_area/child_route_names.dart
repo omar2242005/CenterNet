@@ -11,6 +11,7 @@ abstract final class ChildRoutes {
   static const String overview = '/child/overview';
   static const String exam = '/child/exam';
   static const String updates = '/child/updates';
+  static const String payments = '/child/payments';
 }
 
 /// بارامترات شاشة تفاصيل الامتحان: الطالب صاحب النتيجة + النتيجة نفسها.

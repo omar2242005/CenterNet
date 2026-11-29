@@ -12,9 +12,12 @@ import 'package:center_net/features/auth/models/app_user.dart';
 import 'package:center_net/features/auth/repository/auth_repository.dart';
 import 'package:center_net/features/auth/screens/edit_contact_screen.dart';
 import 'package:center_net/features/auth/screens/my_account_screen.dart';
+import 'package:center_net/features/linking/models/student_link.dart';
+import 'package:center_net/features/linking/repository/linking_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/pump_app.dart';
+import '../../linking/helpers/fake_linking_repository.dart';
 import '../helpers/fake_auth_repository.dart';
 
 void main() {
@@ -31,6 +34,9 @@ void main() {
         centerId: 'c1',
       );
     sl.registerSingleton<AuthRepository>(repo);
+    sl.registerSingleton<LinkingRepository>(
+      FakeLinkingRepository(linked: [makeLinked(1, kind: LinkKind.student)]),
+    );
     sl.registerSingleton<PendingOpsGuard>(PendingOpsGuard());
     sl.registerSingleton<SessionRole>(SessionRole());
   });
@@ -123,6 +129,28 @@ void main() {
     expect(find.text(arL10n.myAccountEmail), findsNothing);
     expect(find.text(arL10n.myAccountPhone), findsNothing);
     expect(find.text(arL10n.accountTypeStudent), findsOneWidget);
+  });
+
+  testWidgets('الطالب بيشوف زرار فك الربط في حسابي', (tester) async {
+    repo.profile = const AppUser(
+      uid: 'u1',
+      name: 'سارة طالبة',
+      email: '',
+      phone: '',
+      accountType: AccountType.student,
+      centerId: 'c1',
+    );
+    await tester.pumpApp(const MyAccountScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.text(arL10n.linkUnlink), findsOneWidget);
+  });
+
+  testWidgets('غير الطالب مبيشوفش زرار فك الربط', (tester) async {
+    await tester.pumpApp(const MyAccountScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.text(arL10n.linkUnlink), findsNothing);
   });
 
   testWidgets('فشل التحميل برسالة عربية', (tester) async {

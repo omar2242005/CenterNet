@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
+import '../../../core/errors/failure.dart';
 import '../../../core/state/view_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../students/models/student.dart';
 import '../cubit/child_data_cubit.dart';
@@ -17,10 +19,16 @@ import '../repository/student_data_repository.dart';
 import '../widgets/result_text.dart';
 import '../widgets/child_shell.dart';
 
-typedef _ChildUpdates = ({Student student, List<UpdateItem> items});
+typedef _ChildUpdates = ({
+  Student student,
+  List<UpdateItem> items,
+  DateTime? seenAt,
+  DateTime now,
+});
 
 /// "آخر التحديثات" (طالب) / "تحديثات الأبناء" (ولي أمر).
-/// بتتحسب وقت الفتح من البيانات الموجودة: مفيش إشعارات ولا مقروء/غير مقروء.
+/// بتتحسب وقت الفتح من البيانات الموجودة (مفيش إشعارات). اللي حصل بعد آخر
+/// مرة فتح فيها الشاشة بيظهر بشارة "جديد"، وبعد العرض بنسجّل وقت الفتح.
 class UpdatesScreen extends StatelessWidget {
   const UpdatesScreen({super.key, required this.args});
 
@@ -29,12 +37,28 @@ class UpdatesScreen extends StatelessWidget {
   Future<List<_ChildUpdates>> _load() async {
     final repo = sl<StudentDataRepository>();
     final now = DateTime.now();
-    return Future.wait(
+    final updates = await Future.wait(
       args.students.map((s) async {
         final summary = await repo.loadSummary(s);
-        return (student: s, items: buildUpdates(summary, now));
+        DateTime? seenAt;
+        try {
+          seenAt = await repo.loadUpdatesSeenAt(s);
+        } on Failure {
+          seenAt = null; // مفيش علامة: بنعتبر كله جديد
+        }
+        return (
+          student: s,
+          items: buildUpdates(summary, now),
+          seenAt: seenAt,
+          now: now,
+        );
       }),
     );
+    // تسجيل وقت الفتح محاولة: لو فشل مش بنعطّل الشاشة.
+    for (final s in args.students) {
+      repo.markUpdatesSeen(s).ignore();
+    }
+    return updates;
   }
 
   @override
@@ -136,9 +160,22 @@ class _ChildSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        i.title.isEmpty ? l10n.areaAttendanceTitle : i.title,
-                        style: theme.textTheme.bodyLarge,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              i.title.isEmpty
+                                  ? l10n.areaAttendanceTitle
+                                  : i.title,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ),
+                          if (isUnread(i, update.seenAt, update.now))
+                            StatusBadge(
+                              label: l10n.updatesNew,
+                              tone: StatusTone.info,
+                            ),
+                        ],
                       ),
                       if (i.result != null)
                         Text(

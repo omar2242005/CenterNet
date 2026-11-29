@@ -1054,5 +1054,11 @@
     "placeholders": {
       "date": { "type": "String" }
     }
-  }
+  },
+  "childPaymentsTitle": "المدفوعات",
+  "childPaymentsRequired": "المطلوب",
+  "childPaymentsPaid": "المدفوع",
+  "childPaymentsRemaining": "المتبقي",
+  "childPaymentsSettled": "تم السداد",
+  "updatesNew": "جديد"
 }

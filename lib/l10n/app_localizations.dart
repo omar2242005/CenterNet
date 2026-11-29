@@ -3129,6 +3129,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتدفع {date}'**
   String paymentsPaidOn(String date);
+
+  /// No description provided for @childPaymentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوعات'**
+  String get childPaymentsTitle;
+
+  /// No description provided for @childPaymentsRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب'**
+  String get childPaymentsRequired;
+
+  /// No description provided for @childPaymentsPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get childPaymentsPaid;
+
+  /// No description provided for @childPaymentsRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get childPaymentsRemaining;
+
+  /// No description provided for @childPaymentsSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم السداد'**
+  String get childPaymentsSettled;
+
+  /// No description provided for @updatesNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get updatesNew;
 }
 
 class _AppLocalizationsDelegate

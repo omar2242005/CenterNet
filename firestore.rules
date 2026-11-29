@@ -501,6 +501,13 @@ service cloud.firestore {
       return /databases/$(database)/documents/centers/$(c)/linkedUsers/$(u);
     }
 
+    // [updateReads] الـ id = uid_studentId للمستخدم الحالي، وربطه بالطالب نشط.
+    function ownsUpdateRead(c, rid) {
+      return signedIn()
+        && rid.matches(request.auth.uid + '_[A-Za-z0-9]+')
+        && hasLink(c, rid.split('_')[1]);
+    }
+
     // المستخدم الحالي مربوط (نشط) بالطالب ده.
     function hasLink(c, sid) {
       return signedIn()
@@ -990,13 +997,12 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------
     // [P1] centers/{c}/payments/{pid}   (pid = studentId_groupId_yyyyMM)
-    // تسجيل دفع نقدي يدوي: الأدمن بس يقرا ويكتب. الإلغاء منطقي بسبب، وإعادة
+    // تسجيل دفع نقدي يدوي: الأدمن بس يكتب. الإلغاء منطقي بسبب، وإعادة
     // التسجيل بعد الإلغاء = تحديث. مفيش delete.
-    // TODO(P1): خطوة علامة المسح تكشف حالة الدفع للمساعد بأقل قدر (حالة فقط،
-    // مش مبالغ ولا أسباب). TODO(P1): ولي الأمر يقرا دفعات ابنه لما شاشاته تتبني.
+    // الطالب وولي الأمر المربوط (ربط نشط) يقرا دفعات الطالب المربوط بيه بس.
     // ------------------------------------------------------------------
     match /centers/{c}/payments/{pid} {
-      allow get, list: if isAdmin(c);
+      allow get, list: if isAdmin(c) || hasLink(c, resource.data.studentId);
 
       allow create: if isAdmin(c) && validPayment(request.resource.data, c, pid);
 
@@ -1017,6 +1023,21 @@ service cloud.firestore {
 
       allow create, update: if isAdmin(c)
         && validPaymentStatus(request.resource.data, c, pid);
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // centers/{c}/updateReads/{rid}   (rid = uid_studentId)
+    // آخر مرة المستخدم فتح "آخر التحديثات" لطالب: بتحدد إيه الجديد (غير مقروء).
+    // صاحب الـ id بس، وبشرط ربط نشط بالطالب. الحقل الوحيد seenAt بوقت الطلب.
+    // ------------------------------------------------------------------
+    match /centers/{c}/updateReads/{rid} {
+      allow get: if ownsUpdateRead(c, rid);
+
+      allow create, update: if ownsUpdateRead(c, rid)
+        && request.resource.data.keys().hasOnly(['seenAt'])
+        && request.resource.data.seenAt == request.time;
 
       allow delete: if false;
     }
