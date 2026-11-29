@@ -131,6 +131,13 @@ void main() {
       );
     });
 
+    test('updateReads تحت السنتر بـ ID هو uid_sid', () {
+      expect(
+        FirestorePaths.updateRead('c1', 'u9', 's7'),
+        'centers/c1/updateReads/u9_s7',
+      );
+    });
+
     test('جلسة وحضور ودرجة بالـ IDs الحتمية', () {
       final sid = FirestoreIds.session('g1', DateTime(2026, 11, 19, 17, 0));
       expect(FirestorePaths.session('c1', sid), 'centers/c1/sessions/g1_20261119_1700');
