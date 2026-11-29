@@ -100,7 +100,7 @@ void main() {
   }
 
   Future<void> pickTeacher(WidgetTester tester) async {
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('سارة').last);
     await tester.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
   }) async {
     await tester.enterText(find.byType(TextFormField).at(0), name);
     if (room.isNotEmpty) {
-      await tester.enterText(find.byType(TextFormField).at(3), room);
+      await tester.enterText(find.byType(TextFormField).at(2), room);
     }
     await pickTeacher(tester);
   }
@@ -166,7 +166,7 @@ void main() {
     await pickTeacher(tester);
     await tester.tap(find.widgetWithText(FilterChip, 'كريم'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(5), '450');
+    await tester.enterText(find.byType(TextFormField).at(4), '450');
     await tapSave(tester);
 
     expect(groupsRepo.calls, contains('create:مجموعة السبت'));

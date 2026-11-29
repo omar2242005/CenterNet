@@ -11,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/grade_dropdown_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../staff/models/staff_member.dart';
 import '../../staff/models/staff_roster.dart';
@@ -89,8 +90,7 @@ class _GroupFormViewState extends State<_GroupFormView> {
       TextEditingController(text: widget.editing?.name ?? '');
   late final TextEditingController _subject =
       TextEditingController(text: widget.editing?.subject ?? '');
-  late final TextEditingController _grade =
-      TextEditingController(text: widget.editing?.grade ?? '');
+  late String _grade = widget.editing?.grade ?? '';
   late final TextEditingController _room =
       TextEditingController(text: widget.editing?.room ?? '');
   late final TextEditingController _capacity = TextEditingController(
@@ -119,7 +119,6 @@ class _GroupFormViewState extends State<_GroupFormView> {
   void dispose() {
     _name.dispose();
     _subject.dispose();
-    _grade.dispose();
     _room.dispose();
     _capacity.dispose();
     _fee.dispose();
@@ -186,7 +185,7 @@ class _GroupFormViewState extends State<_GroupFormView> {
     final input = GroupInput(
       name: _name.text,
       subject: _subject.text,
-      grade: _grade.text,
+      grade: _grade,
       teacherId: _teacherId ?? '',
       assistantIds: _assistantIds.toList(),
       room: _room.text,
@@ -258,11 +257,11 @@ class _GroupFormViewState extends State<_GroupFormView> {
                     enabled: enabled,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    controller: _grade,
+                  GradeDropdownField(
                     label: l10n.groupFieldGrade,
-                    textInputAction: TextInputAction.next,
+                    value: _grade,
                     enabled: enabled,
+                    onChanged: (v) => setState(() => _grade = v),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   AppTextField(

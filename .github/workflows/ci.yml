@@ -34,3 +34,5 @@ jobs:
         working-directory: firebase/rules-test
       - run: npm test
         working-directory: firebase/rules-test
+      - run: node --test grade-mapper.test.js grades.parity.test.js
+        working-directory: firebase/tools

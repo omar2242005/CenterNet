@@ -367,6 +367,10 @@
   "studentFieldName": "اسم الطالب",
   "studentFieldPhone": "رقم الموبايل",
   "studentFieldGrade": "الصف الدراسي (اختياري)",
+  "gradeNone": "بدون تحديد",
+  "@gradeNone": {
+    "description": "أول اختيار في قايمة الصفوف: الصف لسه مش محدد."
+  },
   "studentSave": "حفظ",
   "studentNumber": "رقم الطالب: {no}",
   "@studentNumber": {

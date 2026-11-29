@@ -53,6 +53,13 @@ const _offAssistant = StaffMember(
   active: false,
 );
 
+/// منتقي المعلم بس (من غير Dropdown الصف).
+final teacherPicker = find.byWidgetPredicate(
+  (w) =>
+      w is DropdownButtonFormField<String> &&
+      w.key != const ValueKey('grade-dropdown'),
+);
+
 void main() {
   late _RecordingGroupsRepository groupsRepo;
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -115,7 +122,7 @@ void main() {
       tester,
       start: const GroupFormScreen(fixedTeacherId: 'me'),
     );
-    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(teacherPicker, findsNothing);
     expect(find.text(l10n.groupFieldTeacher), findsNothing);
     expect(find.text('كريم'), findsOneWidget);
     expect(find.text('مساعد معطل'), findsNothing);
@@ -125,7 +132,7 @@ void main() {
 
   testWidgets('فورم الأدمن لسه فيه منتقي المعلم', (tester) async {
     await pumpRouter(tester, start: const GroupFormScreen());
-    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    expect(teacherPicker, findsOneWidget);
   });
 
   testWidgets('الحفظ بيبعت teacherId = المعلم الحالي مع المساعدين المختارين', (

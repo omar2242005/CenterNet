@@ -128,6 +128,28 @@ describe('groups — الإنشاء', () => {
   it('createdBy لحد تاني مرفوض', async () => {
     await assertFails(setDoc(groupRef(as('adminA'), 'g3'), groupData({ createdBy: 'teacherA' })));
   });
+
+  // [v11] قايمة الصفوف الموحدة.
+  it('[v11] الصف من القايمة أو فاضي مقبول', async () => {
+    const db = as('adminA');
+    await assertSucceeds(setDoc(groupRef(db, 'g3'), groupData({ grade: 'الصف الأول الابتدائي' })));
+    await assertSucceeds(setDoc(groupRef(db, 'g4'), groupData({ grade: 'الصف الثالث الثانوي' })));
+    await assertSucceeds(setDoc(groupRef(db, 'g5'), groupData({ grade: '' })));
+  });
+
+  it('[v11] صف نص حر أو غير موجود أو بمسافات أو مش نص مرفوض', async () => {
+    const db = as('adminA');
+    await assertFails(setDoc(groupRef(db, 'g3'), groupData({ grade: 'تالتة ثانوي' })));
+    await assertFails(setDoc(groupRef(db, 'g3'), groupData({ grade: 'الصف الرابع الإعدادي' })));
+    await assertFails(setDoc(groupRef(db, 'g3'), groupData({ grade: ' الصف الثالث الإعدادي' })));
+    await assertFails(setDoc(groupRef(db, 'g3'), groupData({ grade: 3 })));
+  });
+
+  it('[v11] المعلم ينشئ مجموعة بصف من القايمة بس', async () => {
+    const db = as('teacherA');
+    await assertSucceeds(setDoc(groupRef(db, 'g3'), groupData({ createdBy: 'teacherA' })));
+    await assertFails(setDoc(groupRef(db, 'g4'), groupData({ createdBy: 'teacherA', grade: 'ثانوية عامة' })));
+  });
 });
 
 describe('groups — v6 فصل المعلم عن المساعد', () => {
@@ -169,6 +191,13 @@ describe('groups — v6 فصل المعلم عن المساعد', () => {
 });
 
 describe('groups — التعديل والأرشفة', () => {
+  it('[v11] تعديل الصف: من القايمة أو فاضي ينجح، نص حر يفشل', async () => {
+    const db = as('adminA');
+    await assertSucceeds(updateDoc(groupRef(db, 'g1'), { grade: 'الصف الثاني الثانوي' }));
+    await assertSucceeds(updateDoc(groupRef(db, 'g1'), { grade: '' }));
+    await assertFails(updateDoc(groupRef(db, 'g1'), { grade: '٣ ثانوي' }));
+  });
+
   it('الأدمن يعدّل المساعدين والمواعيد ويأرشف', async () => {
     const db = as('adminA');
     await assertSucceeds(updateDoc(groupRef(db, 'g1'), { assistantIds: [], name: 'اسم جديد' }));

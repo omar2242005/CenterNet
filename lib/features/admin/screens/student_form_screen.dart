@@ -9,6 +9,7 @@ import '../../../core/utils/validation_text.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/grade_dropdown_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../students/cubit/student_form_cubit.dart';
 import '../../students/models/student.dart';
@@ -50,15 +51,12 @@ class _StudentFormViewState extends State<_StudentFormView> {
   late final TextEditingController _phone = TextEditingController(
     text: widget.editing.phone,
   );
-  late final TextEditingController _grade = TextEditingController(
-    text: widget.editing.grade,
-  );
+  late String _grade = widget.editing.grade;
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _grade.dispose();
     super.dispose();
   }
 
@@ -67,7 +65,7 @@ class _StudentFormViewState extends State<_StudentFormView> {
     context.read<StudentFormCubit>().submit(
       fullName: _name.text,
       phone: _phone.text,
-      grade: _grade.text,
+      grade: _grade,
     );
   }
 
@@ -108,11 +106,11 @@ class _StudentFormViewState extends State<_StudentFormView> {
                   validator: (v) => Validators.mobile(v ?? '')?.message(l10n),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AppTextField(
-                  controller: _grade,
+                GradeDropdownField(
                   label: l10n.studentFieldGrade,
-                  textInputAction: TextInputAction.done,
+                  value: _grade,
                   enabled: !state.isSubmitting,
+                  onChanged: (v) => setState(() => _grade = v),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (state.status == StudentFormStatus.failure &&
