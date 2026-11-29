@@ -122,6 +122,14 @@ class _StudentHomeView extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SummaryCards(key: ValueKey(s.id), student: s),
+                  const SizedBox(height: AppSpacing.md),
+                  AppButton(
+                    label: l10n.childPaymentsTitle,
+                    icon: Icons.payments_outlined,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () =>
+                        context.push(ChildRoutes.payments, extra: s),
+                  ),
                 ],
               );
             },
