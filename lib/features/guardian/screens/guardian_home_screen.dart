@@ -219,6 +219,14 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                     onPressed: () =>
                         context.push(ChildRoutes.overview, extra: s),
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: l10n.childPaymentsTitle,
+                    icon: Icons.payments_outlined,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () =>
+                        context.push(ChildRoutes.payments, extra: s),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(
                     label: l10n.guardianAddChild,
