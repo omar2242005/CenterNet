@@ -501,6 +501,13 @@ service cloud.firestore {
       return /databases/$(database)/documents/centers/$(c)/linkedUsers/$(u);
     }
 
+    // [updateReads] الـ id = uid_studentId للمستخدم الحالي، وربطه بالطالب نشط.
+    function ownsUpdateRead(c, rid) {
+      return signedIn()
+        && rid.matches(request.auth.uid + '_[A-Za-z0-9]+')
+        && hasLink(c, rid.split('_')[1]);
+    }
+
     // المستخدم الحالي مربوط (نشط) بالطالب ده.
     function hasLink(c, sid) {
       return signedIn()
@@ -1016,6 +1023,21 @@ service cloud.firestore {
 
       allow create, update: if isAdmin(c)
         && validPaymentStatus(request.resource.data, c, pid);
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // centers/{c}/updateReads/{rid}   (rid = uid_studentId)
+    // آخر مرة المستخدم فتح "آخر التحديثات" لطالب: بتحدد إيه الجديد (غير مقروء).
+    // صاحب الـ id بس، وبشرط ربط نشط بالطالب. الحقل الوحيد seenAt بوقت الطلب.
+    // ------------------------------------------------------------------
+    match /centers/{c}/updateReads/{rid} {
+      allow get: if ownsUpdateRead(c, rid);
+
+      allow create, update: if ownsUpdateRead(c, rid)
+        && request.resource.data.keys().hasOnly(['seenAt'])
+        && request.resource.data.seenAt == request.time;
 
       allow delete: if false;
     }
