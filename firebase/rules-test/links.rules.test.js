@@ -446,3 +446,46 @@ describe('قراءة الطالب/ولي الأمر للبيانات', () => {
     await assertFails(setDoc(doc(as('evil'), `centers/${A}/linkedUsers/evil`), { count: 1, sid: 's1' }));
   });
 });
+
+describe('قراءة التحديثات (updateReads)', () => {
+  const ref = (db, id) => doc(db, `centers/${A}/updateReads/${id}`);
+
+  beforeEach(async () => {
+    await presetLink({ uid: 'stu1', sid: 's1', kind: 'student' });
+    await presetLink({ uid: 'gu1', sid: 's1', kind: 'guardian' });
+  });
+
+  it('الطالب وولي الأمر المربوط يكتب ويقرا علامته', async () => {
+    for (const uid of ['stu1', 'gu1']) {
+      await assertSucceeds(setDoc(ref(as(uid), `${uid}_s1`), { seenAt: serverTimestamp() }));
+      await assertSucceeds(getDoc(ref(as(uid), `${uid}_s1`)));
+      await assertSucceeds(setDoc(ref(as(uid), `${uid}_s1`), { seenAt: serverTimestamp() }));
+    }
+  });
+
+  it('مينفعش يكتب أو يقرا علامة مستخدم تاني', async () => {
+    await assertFails(setDoc(ref(as('gu1'), 'stu1_s1'), { seenAt: serverTimestamp() }));
+    await assertFails(getDoc(ref(as('gu1'), 'stu1_s1')));
+  });
+
+  it('من غير ربط نشط بالطالب مرفوض', async () => {
+    await assertFails(setDoc(ref(as('evil'), 'evil_s1'), { seenAt: serverTimestamp() }));
+    await assertFails(setDoc(ref(as('stu1'), 'stu1_s2'), { seenAt: serverTimestamp() }));
+  });
+
+  it('الوقت لازم يكون وقت الطلب ومفيش حقول زيادة', async () => {
+    await assertFails(setDoc(ref(as('stu1'), 'stu1_s1'), { seenAt: Timestamp.fromMillis(1000) }));
+    await assertFails(setDoc(ref(as('stu1'), 'stu1_s1'), { seenAt: serverTimestamp(), extra: 1 }));
+  });
+
+  it('مفيش حذف ومفيش list', async () => {
+    await assertSucceeds(setDoc(ref(as('stu1'), 'stu1_s1'), { seenAt: serverTimestamp() }));
+    await assertFails(deleteDoc(ref(as('stu1'), 'stu1_s1')));
+    await assertFails(getDocs(collection(as('stu1'), `centers/${A}/updateReads`)));
+  });
+
+  it('بعد فك الربط مبيكتبش', async () => {
+    await assertSucceeds(unlinkBatch(as('stu1'), { uid: 'stu1', sid: 's1', kind: 'student' }));
+    await assertFails(setDoc(ref(as('stu1'), 'stu1_s1'), { seenAt: serverTimestamp() }));
+  });
+});
