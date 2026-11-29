@@ -1,4 +1,5 @@
-// اختبارات Rules المدفوعات (P1): الأدمن بس يكتب، المساعد يقرا لعلامة المسح.
+// اختبارات Rules المدفوعات (P1): الأدمن بس يكتب، المساعد يقرا لعلامة المسح،
+// والطالب وولي الأمر المربوط يقرا دفعات طالبه بس.
 // التشغيل:  cd firebase/rules-test && npm test   (محتاج Java للـ Emulator)
 
 const { describe, it, before, after, beforeEach } = require('node:test');
@@ -10,7 +11,7 @@ const {
   assertFails,
 } = require('@firebase/rules-unit-testing');
 const {
-  doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+  doc, collection, query, where, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
   Timestamp, serverTimestamp,
 } = require('firebase/firestore');
 
@@ -68,6 +69,17 @@ async function seed() {
     // دفعة مدفوعة موجودة لاختبارات القراءة والإلغاء.
     await put(`centers/${A}/payments/${payId('st1', 'g1', '202611')}`,
       paymentData({ recordedAt: now }));
+
+    // ربط الطالب وولي الأمر (للقراءة): st1 مربوط نشط، وربط تاني اتفك.
+    const link = (uid, kind, status) => put(`centers/${A}/studentLinks/${uid}_st1`, {
+      centerId: A, uid, studentId: 'st1', kind, status, createdBy: uid,
+    });
+    await link('studentU', 'student', 'active');
+    await link('guardianU', 'guardian', 'active');
+    await link('oldU', 'guardian', 'unlinked');
+    await put(`centers/${A}/students/st2`, { centerId: A, fullName: 'st2', status: 'active', groupIds: ['g1'] });
+    await put(`centers/${A}/payments/${payId('st2', 'g1', '202611')}`,
+      paymentData({ studentId: 'st2', recordedAt: now }));
 
     // علامة مسح موجودة لاختبارات القراءة والتحديث.
     await put(`centers/${A}/paymentStatus/${payId('st1', 'g1', '202611')}`,
@@ -169,6 +181,42 @@ describe('payments — القراءة', () => {
     await assertFails(getDoc(payRef(as('offAssistant'), id)));
     await assertFails(getDoc(payRef(as('adminB'), id)));
     await assertFails(getDoc(payRef(asAnon(), id)));
+  });
+});
+
+describe('payments — قراءة الطالب وولي الأمر', () => {
+  const id = payId('st1', 'g1', '202611');
+  const own = (db) => query(collection(db, `centers/${A}/payments`), where('studentId', '==', 'st1'));
+  const other = (db) => query(collection(db, `centers/${A}/payments`), where('studentId', '==', 'st2'));
+
+  it('الطالب وولي الأمر المربوط يقرا دفعات الطالب get و list', async () => {
+    for (const uid of ['studentU', 'guardianU']) {
+      await assertSucceeds(getDoc(payRef(as(uid), id)));
+      await assertSucceeds(getDocs(own(as(uid))));
+    }
+  });
+
+  it('مرفوض يقرا دفعات طالب تاني', async () => {
+    await assertFails(getDoc(payRef(as('studentU'), payId('st2', 'g1', '202611'))));
+    await assertFails(getDocs(other(as('studentU'))));
+    await assertFails(getDocs(other(as('guardianU'))));
+  });
+
+  it('ربط اتفك أو مفيش ربط مرفوض', async () => {
+    await assertFails(getDoc(payRef(as('oldU'), id)));
+    await assertFails(getDocs(own(as('oldU'))));
+    await assertFails(getDoc(payRef(as('strangerU'), id)));
+  });
+
+  it('list من غير فلتر الطالب مرفوض', async () => {
+    await assertFails(getDocs(collection(as('studentU'), `centers/${A}/payments`)));
+  });
+
+  it('الطالب مينفعش يكتب أو يلغي', async () => {
+    await assertFails(setDoc(
+      payRef(as('studentU'), payId('st1', 'g1', '202612')),
+      paymentData({ month: '202612', recordedBy: 'studentU' })));
+    await assertFails(updateDoc(payRef(as('studentU'), id), cancelUpdate({ cancelledBy: 'studentU' })));
   });
 });
 
