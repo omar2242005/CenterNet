@@ -608,6 +608,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentFieldGrade => 'الصف الدراسي (اختياري)';
 
   @override
+  String get gradeNone => 'بدون تحديد';
+
+  @override
   String get studentSave => 'حفظ';
 
   @override

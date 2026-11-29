@@ -23,7 +23,7 @@ void main() {
     centerId: 'c1',
     name: 'مجموعة $id',
     subject: 'فيزياء',
-    grade: 'ثالثة ثانوي',
+    grade: 'الصف الثالث الثانوي',
     teacherId: 't1',
     createdBy: 'u1',
   );

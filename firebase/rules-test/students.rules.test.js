@@ -35,7 +35,7 @@ async function seed() {
 
 const studentData = (no, over = {}) => ({
   centerId: A, studentNo: no, fullName: 'أحمد علي', searchKey: 'احمد علي',
-  phone: '01012345678', grade: 'الصف الأول', groupIds: [], status: 'active',
+  phone: '01012345678', grade: 'الصف الأول الثانوي', groupIds: [], status: 'active',
   createdAt: serverTimestamp(), createdBy: 'adminA', ...over,
 });
 
@@ -130,8 +130,33 @@ describe('students — التعديل والأرشفة', () => {
 
   it('الأدمن يعدّل البيانات', async () => {
     await assertSucceeds(updateDoc(ref(as('adminA')), {
-      fullName: 'أحمد محمد', searchKey: 'احمد محمد', phone: '01112345678', grade: 'الصف الثاني',
+      fullName: 'أحمد محمد', searchKey: 'احمد محمد', phone: '01112345678', grade: 'الصف الثاني الثانوي',
     }));
+  });
+
+  // [v11] قايمة الصفوف الموحدة.
+  it('[v11] الأدمن يختار أي صف من القايمة أو يفضّيه', async () => {
+    const db = as('adminA');
+    for (const g of [
+      'الصف الأول الابتدائي', 'الصف السادس الابتدائي', 'الصف الأول الإعدادي',
+      'الصف الثالث الإعدادي', 'الصف الثالث الثانوي', '',
+    ]) {
+      await assertSucceeds(updateDoc(ref(db), { grade: g }));
+    }
+  });
+
+  it('[v11] صف نص حر أو غير موجود أو بمسافات أو مش نص مرفوض', async () => {
+    const db = as('adminA');
+    await assertFails(updateDoc(ref(db), { grade: 'تالتة ثانوي' }));
+    await assertFails(updateDoc(ref(db), { grade: 'الصف السابع الابتدائي' }));
+    await assertFails(updateDoc(ref(db), { grade: 'الصف الأول الثانوي ' }));
+    await assertFails(updateDoc(ref(db), { grade: 1 }));
+  });
+
+  it('[v11] الأرشفة بتفشل لو الصف المخزن نص حر قديم (لازم الهجرة الأول)', async () => {
+    await seedStudent('s9', 9, { grade: 'تالتة ثانوي' });
+    await assertFails(updateDoc(doc(as('adminA'), `centers/${A}/students/s9`), { status: 'archived' }));
+    await assertSucceeds(updateDoc(doc(as('adminA'), `centers/${A}/students/s9`), { grade: 'الصف الثالث الثانوي' }));
   });
 
   it('الأدمن يأرشف ويسترجع', async () => {
@@ -155,12 +180,12 @@ describe('students — التعديل والأرشفة', () => {
   });
 
   it('المعلم والمساعد ما يعدّلوش', async () => {
-    await assertFails(updateDoc(ref(as('teacherA')), { grade: 'x' }));
+    await assertFails(updateDoc(ref(as('teacherA')), { grade: 'الصف الثاني الثانوي' }));
     await assertFails(updateDoc(ref(as('assistantA')), { status: 'archived' }));
   });
 
   it('أدمن سنتر تاني ما يعدّلش', async () => {
-    await assertFails(updateDoc(ref(as('adminB')), { grade: 'x' }));
+    await assertFails(updateDoc(ref(as('adminB')), { grade: 'الصف الثاني الثانوي' }));
   });
 
   it('delete ممنوع حتى على الأدمن', async () => {
@@ -179,7 +204,7 @@ describe('students — التعديل والأرشفة', () => {
     await seedLink('studentA', 's1');
     const db = as('studentA');
     await assertFails(updateDoc(ref(db), { phone: '01112345678' }));
-    await assertFails(updateDoc(ref(db), { grade: 'الصف الثاني' }));
+    await assertFails(updateDoc(ref(db), { grade: 'الصف الثاني الثانوي' }));
     await assertFails(updateDoc(ref(db), { groupIds: ['g1'] }));
     await assertFails(updateDoc(ref(db), { studentNo: 99 }));
     await assertFails(updateDoc(ref(db), { status: 'archived' }));

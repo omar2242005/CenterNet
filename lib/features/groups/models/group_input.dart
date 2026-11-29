@@ -1,3 +1,4 @@
+import '../../../core/utils/school_grades.dart';
 import 'group.dart';
 
 /// بيانات الفورم لإنشاء/تعديل مجموعة، مع تحققها (نقي، من غير Firebase).
@@ -38,7 +39,7 @@ class GroupInput {
     if (n.isEmpty) return 'اكتب اسم المجموعة.';
     if (n.length > maxName) return 'اسم المجموعة طويل (الحد $maxName حرف).';
     if (subject.trim().length > maxText) return 'اسم المادة طويل.';
-    if (grade.trim().length > maxText) return 'اسم الصف طويل.';
+    if (!SchoolGrades.isValidOrEmpty(grade)) return 'اختر الصف من القايمة.';
     if (room.trim().length > maxText) return 'اسم القاعة طويل.';
     if (teacherId.isEmpty) return 'اختر المعلم.';
     if (assistantIds.contains(teacherId)) {

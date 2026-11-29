@@ -138,6 +138,18 @@ service cloud.firestore {
         && d.get('active', null) is bool;
     }
 
+    // [v11] قايمة الصفوف الموحدة. لازم تفضل مطابقة لـ SchoolGrades.all في
+    // lib/core/utils/school_grades.dart (فيه اختبار بيقارنهم). '' = لسه مش محدد
+    // (الطالب اللي سجّل بنفسه، والمجموعة الصف فيها اختياري).
+    function validGrade(g) {
+      return g is string
+        && (g == ''
+            || g in ['الصف الأول الابتدائي', 'الصف الثاني الابتدائي', 'الصف الثالث الابتدائي',
+                     'الصف الرابع الابتدائي', 'الصف الخامس الابتدائي', 'الصف السادس الابتدائي',
+                     'الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي',
+                     'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي']);
+    }
+
     // الطالب: الأدمن بس بيكتب. الرقم التسلسلي
     // لازم يساوي عدّاد السنتر، والعدّاد بيزيد 1 في نفس الـ Batch.
     function validStudent(d, c) {
@@ -151,7 +163,7 @@ service cloud.firestore {
         && d.get('searchKey', null) is string
         && d.searchKey.size() > 0 && d.searchKey.size() <= 120
         && d.get('phone', null) is string && d.phone.size() <= 20
-        && d.get('grade', null) is string && d.grade.size() <= 60
+        && validGrade(d.get('grade', null))
         && d.get('groupIds', null) is list
         && d.get('status', null) in ['active', 'archived'];
     }
@@ -223,7 +235,7 @@ service cloud.firestore {
         && d.get('name', null) is string
         && d.name.size() > 0 && d.name.size() <= 80
         && d.get('subject', null) is string && d.subject.size() <= 60
-        && d.get('grade', null) is string && d.grade.size() <= 60
+        && validGrade(d.get('grade', null))
         && d.get('teacherId', null) is string
         && d.get('assistantIds', null) is list && d.assistantIds.size() <= 10
         && !(d.teacherId in d.assistantIds)

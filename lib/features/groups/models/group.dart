@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/firestore_paths.dart';
+import '../../../core/utils/school_grades.dart';
 
 /// حالة المجموعة. الأرشفة بدل الحذف.
 enum GroupStatus {
@@ -164,12 +165,13 @@ class Group {
     _requireNonEmpty('createdBy', createdBy);
     _checkMoney(monthlyFee);
     _checkCapacity(capacity);
+    _requireValidGrade(grade);
     return Group._(
       id: id,
       centerId: centerId,
       name: trimmedName,
       subject: subject.trim(),
-      grade: grade.trim(),
+      grade: grade,
       teacherId: teacherId,
       assistantIds: _cleanAssistants(assistantIds, teacherId),
       room: room.trim(),
@@ -264,10 +266,11 @@ class Group {
     _requireNonEmpty('teacherId', teacherId);
     _checkMoney(monthlyFee);
     _checkCapacity(capacity);
+    _requireValidGrade(grade);
     return <String, dynamic>{
       'name': trimmedName,
       'subject': subject.trim(),
-      'grade': grade.trim(),
+      'grade': grade,
       'teacherId': teacherId,
       'assistantIds': _cleanAssistants(assistantIds, teacherId),
       'room': room.trim(),
@@ -325,6 +328,14 @@ class Group {
   static void _checkCapacity(int? capacity) {
     if (capacity != null && capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'السعة لازم 1 أو أكتر');
+    }
+  }
+
+  /// الصف لازم يكون من [SchoolGrades.all] أو فاضي (اختياري). مقارنة بالنص
+  /// زي ما هو (من غير trim) عشان يطابق الـ Rules بالظبط.
+  static void _requireValidGrade(String grade) {
+    if (!SchoolGrades.isValidOrEmpty(grade)) {
+      throw ArgumentError.value(grade, 'grade', 'لازم يكون من قايمة الصفوف');
     }
   }
 

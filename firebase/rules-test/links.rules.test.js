@@ -36,14 +36,14 @@ async function seed() {
     await put(`centers/${A}/members/adminA`, { role: 'admin', name: 'Admin A', active: true, createdBy: 'adminA' });
     await put(`centers/${A}/students/s1`, {
       centerId: A, studentNo: 1, fullName: 'أحمد', searchKey: 'احمد', phone: '01011112222',
-      grade: '1', groupIds: ['g1'], status: 'active', createdBy: 'adminA',
+      grade: 'الصف الأول الثانوي', groupIds: ['g1'], status: 'active', createdBy: 'adminA',
     });
     await put(`centers/${A}/students/s2`, {
       centerId: A, studentNo: 2, fullName: 'سارة', searchKey: 'سارة', phone: '01011113333',
-      grade: '1', groupIds: ['g1'], status: 'active', createdBy: 'adminA',
+      grade: 'الصف الأول الثانوي', groupIds: ['g1'], status: 'active', createdBy: 'adminA',
     });
     await put(`centers/${A}/groups/g1`, {
-      centerId: A, name: 'جبر', subject: 'رياضة', grade: '1', teacherId: 'teacherA',
+      centerId: A, name: 'جبر', subject: 'رياضة', grade: 'الصف الأول الثانوي', teacherId: 'teacherA',
       assistantIds: [], room: '1', capacity: 10, monthlyFee: 100, slots: [], status: 'active',
       createdBy: 'adminA',
     });
@@ -572,7 +572,7 @@ describe('قراءة الطالب/ولي الأمر للبيانات', () => {
   });
 
   it('مينفعش يكتب حاجة في بيانات السنتر', async () => {
-    await assertFails(updateDoc(doc(as('stu1'), `centers/${A}/students/s1`), { grade: '9' }));
+    await assertFails(updateDoc(doc(as('stu1'), `centers/${A}/students/s1`), { grade: 'الصف الثاني الثانوي' }));
     await assertFails(setDoc(doc(as('stu1'), `centers/${A}/linkedUsers/stu1`), { count: 50, sid: 's1' }));
   });
 

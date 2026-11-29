@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/firestore_paths.dart';
+import '../../../core/utils/school_grades.dart';
 
 /// حالة الطالب. مفيش حذف: الأرشفة بدل الحذف.
 enum StudentStatus {
@@ -82,6 +83,7 @@ class Student {
     _requireNonEmpty('fullName', name);
     _requireNonEmpty('searchKey', searchKey);
     _requireNonEmpty('createdBy', createdBy);
+    _requireValidGrade(grade);
     return Student._(
       id: id,
       centerId: centerId,
@@ -89,7 +91,7 @@ class Student {
       fullName: name,
       searchKey: searchKey,
       phone: phone.trim(),
-      grade: grade.trim(),
+      grade: grade,
       groupIds: _cleanIds(groupIds),
       status: StudentStatus.active,
       createdBy: createdBy,
@@ -162,11 +164,12 @@ class Student {
     final name = fullName.trim();
     _requireNonEmpty('fullName', name);
     _requireNonEmpty('searchKey', searchKey);
+    _requireValidGrade(grade);
     return <String, dynamic>{
       'fullName': name,
       'searchKey': searchKey,
       'phone': phone.trim(),
-      'grade': grade.trim(),
+      'grade': grade,
       'groupIds': _cleanIds(groupIds),
     };
   }
@@ -209,6 +212,14 @@ class Student {
       seen.add(id);
     }
     return List<String>.unmodifiable(seen);
+  }
+
+  /// الصف لازم يكون من [SchoolGrades.all] أو فاضي (لسه مش محدد). بنقارن
+  /// بالنص زي ما هو (من غير trim) عشان يطابق الـ Rules بالظبط.
+  static void _requireValidGrade(String grade) {
+    if (!SchoolGrades.isValidOrEmpty(grade)) {
+      throw ArgumentError.value(grade, 'grade', 'لازم يكون من قايمة الصفوف');
+    }
   }
 
   static void _requireNonEmpty(String field, String value) {

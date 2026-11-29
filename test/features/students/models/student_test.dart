@@ -13,7 +13,7 @@ void main() {
         fullName: '  أحمد محمد  ',
         searchKey: 'احمد محمد',
         phone: '01012345678',
-        grade: 'تالتة ثانوي',
+        grade: 'الصف الثالث الثانوي',
         createdBy: 'adminA',
         groupIds: groupIds,
       );
@@ -88,7 +88,7 @@ void main() {
       expect(back.fullName, 'أحمد محمد');
       expect(back.searchKey, 'احمد محمد');
       expect(back.phone, '01012345678');
-      expect(back.grade, 'تالتة ثانوي');
+      expect(back.grade, 'الصف الثالث الثانوي');
       expect(back.groupIds, ['g1', 'g2']);
       expect(back.status, StudentStatus.active);
       expect(back.createdBy, 'adminA');
@@ -128,12 +128,38 @@ void main() {
   });
 
   group('التعديل والأرشفة', () {
+    test('الصف لازم من القايمة أو فاضي (create و toUpdateMap)', () {
+      expect(
+        () => Student.toUpdateMap(
+          fullName: 'علي',
+          searchKey: 'علي',
+          phone: '',
+          grade: 'تالتة ثانوي',
+          groupIds: const [],
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => Student.create(
+          id: 's7',
+          centerId: 'c1',
+          studentNo: 7,
+          fullName: 'علي',
+          searchKey: 'علي',
+          phone: '',
+          grade: 'x',
+          createdBy: 'adminA',
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('toUpdateMap مش بيلمس الحقول الثابتة', () {
       final m = Student.toUpdateMap(
         fullName: ' علي ',
         searchKey: 'علي',
         phone: '01099999999',
-        grade: 'تانية ثانوي',
+        grade: 'الصف الثاني الثانوي',
         groupIds: ['g1', 'g1', 'g3'],
       );
       expect(m.keys.toSet(), {

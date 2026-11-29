@@ -24,7 +24,7 @@ void main() {
         centerId: 'c1',
         name: ' فيزياء ثالثة ',
         subject: 'فيزياء',
-        grade: 'تالتة ثانوي',
+        grade: 'الصف الثالث الثانوي',
         teacherId: teacherId,
         assistantIds: assistantIds,
         room: 'قاعة 2',
@@ -33,6 +33,35 @@ void main() {
         slots: [slot],
         createdBy: 'adminA',
       );
+
+  test('الصف لازم من القايمة أو فاضي (create و toUpdateMap)', () {
+    expect(
+      () => Group.create(
+        id: 'g1',
+        centerId: 'c1',
+        name: 'فيزياء',
+        subject: '',
+        grade: 'تالتة ثانوي',
+        teacherId: 't1',
+        createdBy: 'adminA',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => Group.toUpdateMap(
+        name: 'فيزياء',
+        subject: '',
+        grade: 'x',
+        teacherId: 't1',
+        assistantIds: const [],
+        room: '',
+        capacity: null,
+        monthlyFee: 0,
+        slots: const [],
+      ),
+      throwsArgumentError,
+    );
+  });
 
   group('GroupSlot', () {
     test('بيحسب الساعة والدقيقة', () {
@@ -171,7 +200,7 @@ void main() {
       expect(back.centerId, 'c1');
       expect(back.name, 'فيزياء ثالثة');
       expect(back.subject, 'فيزياء');
-      expect(back.grade, 'تالتة ثانوي');
+      expect(back.grade, 'الصف الثالث الثانوي');
       expect(back.teacherId, 't1');
       expect(back.assistantIds, ['a1']);
       expect(back.room, 'قاعة 2');
@@ -210,7 +239,7 @@ void main() {
       final m = Group.toUpdateMap(
         name: ' رياضة ',
         subject: 'رياضة',
-        grade: 'تانية ثانوي',
+        grade: 'الصف الثاني الثانوي',
         teacherId: 't2',
         assistantIds: ['a1', 'a1'],
         room: '',

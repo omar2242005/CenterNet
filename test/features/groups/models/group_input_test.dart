@@ -13,12 +13,14 @@ GroupInput input({
   String teacherId = 't1',
   List<String> assistants = const [],
   int? capacity,
+  String grade = '',
   int fee = 45000,
   List<GroupSlot> slots = const [],
 }) =>
     GroupInput(
       name: name,
       teacherId: teacherId,
+      grade: grade,
       assistantIds: assistants,
       capacity: capacity,
       monthlyFee: fee,
@@ -26,6 +28,13 @@ GroupInput input({
     );
 
 void main() {
+  test('الصف: من القايمة أو فاضي بس', () {
+    expect(input(grade: '').validate(), isNull);
+    expect(input(grade: 'الصف الثاني الإعدادي').validate(), isNull);
+    expect(input(grade: 'تالتة ثانوي').validate(), isNotNull);
+    expect(input(grade: ' الصف الثاني الإعدادي').validate(), isNotNull);
+  });
+
   test('مدخلات سليمة', () {
     expect(
       input(
