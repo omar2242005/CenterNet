@@ -25,6 +25,10 @@ class GroupsRepository {
 
   static const Duration timeout = Duration(seconds: 20);
 
+  /// أقصى عدد مجموعات للطالب الواحد. لازم يطابق الحد في firestore.rules
+  /// (validStudent): الـ Rules بتفحص أول 6 مجموعات بس لما الموظف يقرا الطالب.
+  static const int maxGroupsPerStudent = 6;
+
   /// كل مجموعات السنتر (للأدمن). نشطة ومؤرشفة.
   Future<GroupsRoster> loadGroups() {
     return ErrorMapper.guard(() async {
@@ -172,6 +176,9 @@ class GroupsRepository {
 
   /// بيسجّل الطالب في المجموعة (arrayUnion، فتكرار الضغط آمن).
   /// السعة تحذير في الواجهة بس، مش منع هنا (خطة 3.3).
+  ///
+  /// [بند 6] بيكتب `student.groupIds` و`group.studentIds` في Batch واحد عشان
+  /// يفضلوا متطابقين. الحد الأقصى [maxGroupsPerStudent] مجموعات للطالب.
   Future<void> enrollStudent(Group group, Student student) {
     return ErrorMapper.guard(() async {
       _requireUid();
@@ -184,9 +191,21 @@ class GroupsRepository {
       if (student.centerId != group.centerId) {
         throw const Failure.validation('الطالب من سنتر مختلف.');
       }
-      await _studentRef(student).update(<String, dynamic>{
-        'groupIds': FieldValue.arrayUnion(<String>[group.id]),
-      }).timeout(timeout);
+      if (!student.groupIds.contains(group.id) &&
+          student.groupIds.length >= maxGroupsPerStudent) {
+        throw const Failure.validation(
+          'الطالب مسجل في الحد الأقصى من المجموعات ($maxGroupsPerStudent). '
+          'ألغِ تسجيله من مجموعة قبل ما تسجله في واحدة جديدة.',
+        );
+      }
+      final batch = _db.batch()
+        ..update(_studentRef(student), <String, dynamic>{
+          'groupIds': FieldValue.arrayUnion(<String>[group.id]),
+        })
+        ..update(_groupRef(group), <String, dynamic>{
+          'studentIds': FieldValue.arrayUnion(<String>[student.id]),
+        });
+      await batch.commit().timeout(timeout);
     });
   }
 
@@ -194,9 +213,14 @@ class GroupsRepository {
   Future<void> unenrollStudent(Group group, Student student) {
     return ErrorMapper.guard(() async {
       _requireUid();
-      await _studentRef(student).update(<String, dynamic>{
-        'groupIds': FieldValue.arrayRemove(<String>[group.id]),
-      }).timeout(timeout);
+      final batch = _db.batch()
+        ..update(_studentRef(student), <String, dynamic>{
+          'groupIds': FieldValue.arrayRemove(<String>[group.id]),
+        })
+        ..update(_groupRef(group), <String, dynamic>{
+          'studentIds': FieldValue.arrayRemove(<String>[student.id]),
+        });
+      await batch.commit().timeout(timeout);
     });
   }
 

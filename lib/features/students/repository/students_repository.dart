@@ -6,8 +6,10 @@ import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/utils/arabic_normalizer.dart';
 import '../../../core/utils/validators.dart';
+import '../../groups/models/group.dart';
 import '../models/student.dart';
 import '../models/students_roster.dart';
+import 'student_reader.dart';
 
 /// إدارة الطلاب (جانب الأدمن): قائمة، إضافة برقم تسلسلي، تعديل، أرشفة.
 ///
@@ -22,10 +24,15 @@ class StudentsRepository {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
 
+  late final StudentReader _reader = StudentReader(_db);
+
   /// أقصى مدة انتظار (الكتابة محتاجة نت، زي باقي عمليات الأدمن).
   static const Duration timeout = Duration(seconds: 20);
 
   /// بيحمّل طلاب سنتر المستخدم الحالي (نشطين ومؤرشفين) مرتبين بالرقم.
+  ///
+  /// للأدمن بس: الـ Rules مبتسمحش للمعلم/المساعد بـ list على الطلاب. الموظف
+  /// بيستخدم [loadGroupStudents] أو [loadStudentsOfGroups].
   Future<StudentsRoster> loadStudents() {
     return ErrorMapper.guard(() async {
       final centerId = await _myCenterId(_requireUid());
@@ -45,6 +52,29 @@ class StudentsRepository {
       }
       students.sort((a, b) => a.studentNo.compareTo(b.studentNo));
       return StudentsRoster(centerId: centerId, students: students);
+    });
+  }
+
+  /// طلاب مجموعة واحدة (نشطين ومؤرشفين) مرتبين بالرقم، للمعلم/المساعد (والأدمن).
+  /// بيقرا `studentIds` من مستند المجموعة (حديث) وبعدين get لكل طالب.
+  Future<List<Student>> loadGroupStudents(String centerId, String groupId) {
+    return ErrorMapper.guard(() async {
+      _requireUid();
+      return _reader.readGroupStudents(centerId, groupId);
+    });
+  }
+
+  /// طلاب عدّة مجموعات (من غير تكرار) من `studentIds` على المجموعات اللي
+  /// اتقرت قبل كده (مفيش قراءة تانية للمجموعات). للمعلم/المساعد.
+  Future<List<Student>> loadStudentsOfGroups(
+    String centerId,
+    Iterable<Group> groups,
+  ) {
+    return ErrorMapper.guard(() async {
+      _requireUid();
+      return _reader.readStudents(centerId, <String>[
+        for (final g in groups) ...g.studentIds,
+      ]);
     });
   }
 

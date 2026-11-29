@@ -37,7 +37,10 @@ class FirestoreTeacherExamsRepository implements TeacherExamsRepository {
       final active = roster.groups.where((g) => !g.isArchived).toList();
       if (active.isEmpty) return const <ExamSummary>[];
 
-      final students = await _students.loadStudents();
+      final students = await _students.loadStudentsOfGroups(
+        roster.centerId,
+        active,
+      );
       final perGroup = await Future.wait([
         for (final g in active) _exams.loadGroupExams(g),
       ]);
@@ -51,7 +54,7 @@ class FirestoreTeacherExamsRepository implements TeacherExamsRepository {
 
       return buildExamSummaries(
         groups: active,
-        students: students.students,
+        students: students,
         exams: exams,
         scoresByExam: scoresByExam,
       );

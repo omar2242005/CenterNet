@@ -72,12 +72,15 @@ class GroupDetailsCubit extends Cubit<GroupDetailsState> {
     try {
       final group = state.group;
       final clock = now ?? DateTime.now();
-      final roster = await _students.loadStudents();
+      final roster = await _students.loadGroupStudents(
+        group.centerId,
+        group.id,
+      );
       final data = await _attendance.load(group, now: clock);
       if (isClosed) return;
 
       final inGroup = <Student>[
-        for (final s in roster.students)
+        for (final s in roster)
           if (!s.isArchived && s.isInGroup(group.id)) s,
       ]..sort((a, b) => a.studentNo.compareTo(b.studentNo));
 

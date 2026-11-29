@@ -110,6 +110,31 @@ service cloud.firestore {
       return isAdmin(c) || isGroupTeacher(c, gid);
     }
 
+    // [v12] المستخدم الحالي معلم/مساعد في المجموعة g (get واحدة بس على مستند
+    // المجموعة). مجموعة مش موجودة = خطأ تقييم = الشرط ده مش بيتحقق.
+    function staffOnGroup(c, g) {
+      let gd = get(groupPath(c, g)).data;
+      return gd.teacherId == request.auth.uid
+        || request.auth.uid in gd.assistantIds;
+    }
+
+    // [v12] معلم/مساعد نشط وفي مجموعة واحدة على الأقل من مجموعات الطالب (gids =
+    // student.groupIds). الـ Rules مفيهاش loop، فبنفحص أول 6 مجموعات بس، وعدد
+    // أقصى 6 مضمون بـ validStudent. الحد الأقصى للقراءات في get واحدة 10:
+    // عضو (exists+get = 2) + ربط (exists = 1) + 6 مجموعات = 9.
+    // الأمان هنا بيعتمد على student.groupIds (الأدمن بس بيكتبها) مش على
+    // group.studentIds.
+    function isStaffOfStudent(c, gids) {
+      return isStaff(c)
+        && gids is list
+        && ((gids.size() > 0 && staffOnGroup(c, gids[0]))
+            || (gids.size() > 1 && staffOnGroup(c, gids[1]))
+            || (gids.size() > 2 && staffOnGroup(c, gids[2]))
+            || (gids.size() > 3 && staffOnGroup(c, gids[3]))
+            || (gids.size() > 4 && staffOnGroup(c, gids[4]))
+            || (gids.size() > 5 && staffOnGroup(c, gids[5])));
+    }
+
     
     // ------------------------------------------------------------------
     // التحقق من شكل المستندات
@@ -165,6 +190,8 @@ service cloud.firestore {
         && d.get('phone', null) is string && d.phone.size() <= 20
         && validGrade(d.get('grade', null))
         && d.get('groupIds', null) is list
+        // [v12] حد أقصى 6 مجموعات للطالب: isStaffOfStudent بيفحص أول 6 بس.
+        && d.groupIds.size() <= 6
         && d.get('status', null) in ['active', 'archived'];
     }
 
@@ -227,10 +254,18 @@ service cloud.firestore {
 
     // Rules مش بتعمل loop، فبنتحقق من أول ميعاد بس. ده كفاية كحارس،
     // والـ model في Dart هو اللي بيتحقق من الباقي.
+    //
+    // [v12] studentIds: قايمة ids الطلاب المسجلين (نسخة من student.groupIds).
+    // المعلم/المساعد مبقاش يعمل list على الطلاب، فبيقرا الـ ids من هنا وبيعمل
+    // get لكل طالب. الأدمن بس بيكتبها (مع تسجيل/إلغاء تسجيل الطالب في نفس
+    // الـ Batch). مفيهاش أي صلاحية: الصلاحية من student.groupIds.
     function validGroup(d, c) {
       return d.keys().hasOnly(['centerId', 'name', 'subject', 'grade', 'teacherId',
                                'assistantIds', 'room', 'capacity', 'monthlyFee',
-                               'slots', 'status', 'createdAt', 'createdBy'])
+                               'slots', 'studentIds', 'status', 'createdAt', 'createdBy'])
+        && d.get('studentIds', []) is list
+        && d.get('studentIds', []).size() <= 2000
+        && d.get('studentIds', []).toSet().size() == d.get('studentIds', []).size()
         && d.get('centerId', null) == c
         && d.get('name', null) is string
         && d.name.size() > 0 && d.name.size() <= 80
@@ -796,14 +831,22 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------
     // centers/{c}/students/{sid}  و  centers/{c}/counters/students
-    // الكتابة للأدمن فقط. القراءة للأدمن والمعلم/المساعد النشطين في السنتر.
-    // TODO(C — خطوة 3.3): قراءة الطالب/ولي الأمر لسجله من studentLinks.
-    //                      وتضييق قراءة المعلم/المساعد لطلاب مجموعاتهم فقط.
+    // الكتابة للأدمن فقط. القراءة: الأدمن (get + list)، والمعلم/المساعد (get بس)
+    // لطلاب مجموعاتهم، والطالب/ولي الأمر (get بس) للطالب المربوط بيه.
     // ------------------------------------------------------------------
     match /centers/{c}/students/{sid} {
       // [Person 3] الطالب/ولي الأمر يقرا الطالب المربوط بيه (get بس، مفيش list).
-      allow get: if isAdmin(c) || isStaff(c) || hasLink(c, sid);
-      allow list: if isAdmin(c) || isStaff(c);
+      // [v12] المعلم/المساعد يقرا الطالب لو هو في مجموعة من مجموعات الطالب
+      // (student.groupIds). مستند مش موجود: الموظف النشط يشوفه مش موجود بدل
+      // خطأ صلاحيات (زي ما كان). الموظفين بيجيبوا الـ ids من group.studentIds.
+      allow get: if isAdmin(c)
+        || hasLink(c, sid)
+        || (resource == null
+            ? isStaff(c)
+            : isStaffOfStudent(c, resource.data.groupIds));
+
+      // [v12] list للأدمن بس. الموظف مبقاش يعمل list على كل طلاب السنتر.
+      allow list: if isAdmin(c);
 
       // (v2) مفيش إنشاء يدوي: الطالب بس هو اللي بيعمل سجله بكود فاضي.
       allow create: if validStudent(request.resource.data, c)
@@ -845,6 +888,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // centers/{c}/groups/{gid}
     // الأدمن يكتب ويقرا. المعلم/المساعد يقرا المجموعات اللي هو فيها بس.
+    // [v12] studentIds بيتحدّث من الأدمن بس (مع student.groupIds في نفس الـ Batch).
     // ------------------------------------------------------------------
     match /centers/{c}/groups/{gid} {
       // [Person 3] isLinkedUser: الطالب/ولي الأمر المربوط يقرا مجموعات السنتر (للجدول).
@@ -866,7 +910,9 @@ service cloud.firestore {
         && validStaffAssignment(request.resource.data, c)
         && request.resource.data.status == 'active'
         && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        // [v12] المجموعة الجديدة من غير طلاب (التسجيل بيتم بعدين من الأدمن).
+        && request.resource.data.get('studentIds', []).size() == 0;
 
       // [v6] لو التعيين (teacherId/assistantIds) اتغيّر لازم يعدي فحص الأدوار.
       // تعديلات تانية (أرشفة، اسم..) متتعطلش لو معلم قديم اتعطّل.
@@ -877,7 +923,8 @@ service cloud.firestore {
             || validStaffAssignment(request.resource.data, c))
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['name', 'subject', 'grade', 'teacherId', 'assistantIds',
-                       'room', 'capacity', 'monthlyFee', 'slots', 'status']);
+                       'room', 'capacity', 'monthlyFee', 'slots', 'studentIds',
+                       'status']);
 
       // الحذف النهائي للأدمن بس. الواجهة بتمنع حذف مجموعة ليها حصص أو طلاب
       // (الحصص والحضور نفسها مفيش حذف ليها، فهيبقوا يتامى).

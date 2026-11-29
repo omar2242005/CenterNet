@@ -16,11 +16,11 @@ abstract class AttendanceRepository {
   Future<Session> sessionById(String sessionId);
 
   /// طلاب مجموعة كاملين (نشطين ومؤرشفين) — للأسماء والأكواد في قائمة
-  /// الحضور. الأرشفة بيفلترها اللي بيحسب الملخص.
+  /// الحضور. الأرشفة بيفلترها اللي بيحسب الملخص. بتتقرا زي [groupStudentIds].
   Future<List<Student>> groupStudents(String centerId, String groupId);
 
-  /// ids الطلاب النشطين في مجموعة. العضوية متخزنة على مستند الطالب
-  /// (`groupIds` array-contains)، مش على مستند المجموعة.
+  /// ids الطلاب النشطين في مجموعة. بتتقرا من `studentIds` على مستند المجموعة
+  /// وبعدين get لكل طالب (الموظف مبقاش يعمل list على الطلاب).
   Future<Set<String>> groupStudentIds(String centerId, String groupId);
 
   /// سجلات حضور جلسة واحدة بكل حالاتها (حاضر/متأخر/بعذر/ملغي). الفلترة

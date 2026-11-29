@@ -1,5 +1,6 @@
 import 'package:center_net/core/errors/failure.dart';
 import 'package:center_net/core/utils/arabic_normalizer.dart';
+import 'package:center_net/features/groups/models/group.dart';
 import 'package:center_net/features/students/models/student.dart';
 import 'package:center_net/features/students/models/students_roster.dart';
 import 'package:center_net/features/students/repository/students_repository.dart';
@@ -50,6 +51,35 @@ class FakeStudentsRepository implements StudentsRepository {
       centerId: 'c1',
       students: List<Student>.of(students),
     );
+  }
+
+  @override
+  Future<List<Student>> loadGroupStudents(
+    String centerId,
+    String groupId,
+  ) async {
+    calls.add('loadGroup:$groupId');
+    final f = loadFailure;
+    if (f != null) throw f;
+    return <Student>[
+      for (final s in students)
+        if (s.isInGroup(groupId)) s,
+    ]..sort((a, b) => a.studentNo.compareTo(b.studentNo));
+  }
+
+  @override
+  Future<List<Student>> loadStudentsOfGroups(
+    String centerId,
+    Iterable<Group> groups,
+  ) async {
+    calls.add('loadOfGroups:${groups.map((g) => g.id).join(',')}');
+    final f = loadFailure;
+    if (f != null) throw f;
+    final ids = <String>{for (final g in groups) g.id};
+    return <Student>[
+      for (final s in students)
+        if (s.groupIds.any(ids.contains)) s,
+    ]..sort((a, b) => a.studentNo.compareTo(b.studentNo));
   }
 
   @override

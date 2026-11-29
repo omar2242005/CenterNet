@@ -6,6 +6,7 @@ import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../sessions/models/session.dart';
 import '../../students/models/student.dart';
+import '../../students/repository/student_reader.dart';
 import '../models/attendance.dart';
 import 'attendance_repository.dart';
 
@@ -19,6 +20,8 @@ class FirestoreAttendanceRepository implements AttendanceRepository {
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
+
+  late final StudentReader _students = StudentReader(_db);
 
   static const Duration timeout = Duration(seconds: 20);
 
@@ -62,22 +65,13 @@ class FirestoreAttendanceRepository implements AttendanceRepository {
   Future<Set<String>> groupStudentIds(String centerId, String groupId) {
     return ErrorMapper.guard(() async {
       _requireUid();
-      // العضوية متخزنة على مستند الطالب (groupIds)، مش على مستند المجموعة.
-      final snap = await _db
-          .collection(FirestorePaths.students(centerId))
-          .where('groupIds', arrayContains: groupId)
-          .get()
-          .timeout(timeout);
-      final ids = <String>{};
-      for (final doc in snap.docs) {
-        try {
-          final student = Student.fromMap(doc.id, doc.data());
-          if (!student.isArchived) ids.add(student.id);
-        } on FormatException {
-          continue; // مستند تالف: بنتخطاه
-        }
-      }
-      return ids;
+      // [بند 6] مفيش list على الطلاب للموظف: الـ ids من مستند المجموعة
+      // (studentIds) وبعدين get لكل طالب (عشان نستبعد المؤرشفين).
+      final students = await _students.readGroupStudents(centerId, groupId);
+      return <String>{
+        for (final s in students)
+          if (!s.isArchived && s.isInGroup(groupId)) s.id,
+      };
     });
   }
 
@@ -85,20 +79,11 @@ class FirestoreAttendanceRepository implements AttendanceRepository {
   Future<List<Student>> groupStudents(String centerId, String groupId) {
     return ErrorMapper.guard(() async {
       _requireUid();
-      final snap = await _db
-          .collection(FirestorePaths.students(centerId))
-          .where('groupIds', arrayContains: groupId)
-          .get()
-          .timeout(timeout);
-      final out = <Student>[];
-      for (final doc in snap.docs) {
-        try {
-          out.add(Student.fromMap(doc.id, doc.data()));
-        } on FormatException {
-          continue; // مستند تالف: بنتخطاه
-        }
-      }
-      return out;
+      final students = await _students.readGroupStudents(centerId, groupId);
+      return <Student>[
+        for (final s in students)
+          if (s.isInGroup(groupId)) s,
+      ];
     });
   }
 

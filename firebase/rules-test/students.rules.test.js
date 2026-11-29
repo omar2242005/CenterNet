@@ -114,9 +114,13 @@ describe('students — القراءة', () => {
     await assertFails(getDocs(collection(db, `centers/${A}/students`)));
   });
 
-  it('المعلم والمساعد النشطين يقروا، والمعطّل وسنتر تاني لا', async () => {
-    await assertSucceeds(getDoc(doc(as('teacherA'), `centers/${A}/students/s1`)));
-    await assertSucceeds(getDoc(doc(as('assistantA'), `centers/${A}/students/s1`)));
+  // [v12] قراءة الموظف اتضيّقت لطلاب مجموعاته بس: التفاصيل في
+  // students-staff-read-v12.rules.test.js. s1 هنا من غير مجموعات.
+  it('[v12] المعلم والمساعد ما يقروش طالب مش في مجموعتهم، ولا يعملوا list', async () => {
+    await assertFails(getDoc(doc(as('teacherA'), `centers/${A}/students/s1`)));
+    await assertFails(getDoc(doc(as('assistantA'), `centers/${A}/students/s1`)));
+    await assertFails(getDocs(collection(as('teacherA'), `centers/${A}/students`)));
+    await assertFails(getDocs(collection(as('assistantA'), `centers/${A}/students`)));
     await assertFails(getDoc(doc(as('adminB'), `centers/${A}/students/s1`)));
   });
 });
