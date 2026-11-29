@@ -1966,6 +1966,48 @@ abstract class AppLocalizations {
   /// **'هل تريد فك ربط حسابك بالطالب {name}؟ لن تتمكن من رؤية بياناته بعد ذلك.'**
   String linkUnlinkMessage(String name);
 
+  /// No description provided for @linkedAccountsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات المربوطة'**
+  String get linkedAccountsTitle;
+
+  /// No description provided for @linkedAccountsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حسابات مربوطة بالطالب ده.'**
+  String get linkedAccountsEmpty;
+
+  /// No description provided for @linkedAccountStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب الطالب'**
+  String get linkedAccountStudent;
+
+  /// No description provided for @linkedAccountGuardian.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي أمر ({relation})'**
+  String linkedAccountGuardian(String relation);
+
+  /// No description provided for @linkedAccountNoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب بدون اسم'**
+  String get linkedAccountNoName;
+
+  /// No description provided for @linkedAccountUnlinkMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد فك ربط حساب {account} بالطالب {student}؟ الطالب هيفضل مسجّل في السنتر، والحساب بس هو اللي هيفقد الوصول لبياناته.'**
+  String linkedAccountUnlinkMessage(String account, String student);
+
+  /// No description provided for @linkedAccountUnlinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم فك ربط الحساب'**
+  String get linkedAccountUnlinked;
+
   /// No description provided for @linkIssueStudentCode.
   ///
   /// In ar, this message translates to:

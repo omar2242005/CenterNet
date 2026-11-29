@@ -581,9 +581,18 @@ service cloud.firestore {
                  == countBefore(guardianCountPath(c, d.studentId)) - 1);
     }
 
+    // اسم/موبايل صاحب الحساب على الربط (اختياريين): الأدمن بيشوفهم في ملف الطالب
+    // عشان يعرف مين المربوط. ملهمش أي أثر على الصلاحيات.
+    function validLinkContact(d) {
+      return (!d.keys().hasAny(['userName'])
+              || (d.userName is string && d.userName.size() <= 80))
+        && (!d.keys().hasAny(['userPhone'])
+              || (d.userPhone is string && d.userPhone.size() <= 20));
+    }
+
     function validNewLink(d, c, lid) {
       return d.keys().hasOnly(['centerId', 'uid', 'studentId', 'kind', 'status', 'relation',
-                               'inviteCode', 'createdAt', 'createdBy'])
+                               'inviteCode', 'createdAt', 'createdBy', 'userName', 'userPhone'])
         && d.keys().hasAll(['centerId', 'uid', 'studentId', 'kind', 'status',
                             'inviteCode', 'createdAt', 'createdBy'])
         && d.centerId == c
@@ -599,19 +608,22 @@ service cloud.firestore {
                  && d.relation.size() > 0 && d.relation.size() <= 40)
               : !d.keys().hasAny(['relation']))
         && d.inviteCode is string && d.inviteCode.size() > 0
+        && validLinkContact(d)
         && existsAfter(studentPath(c, d.studentId))
         && linkCodeOk(c, d)
         && linkCountsBumped(c, d);
     }
 
-    // إعادة الربط بعد الفك: نفس الشروط، والمسموح يتغيّر status و inviteCode و relation بس.
+    // إعادة الربط بعد الفك: نفس الشروط، والمسموح يتغيّر status و inviteCode و relation و userName و userPhone بس.
     function reactivatesLink(c) {
       let d = request.resource.data;
       return resource.data.status == 'unlinked'
         && resource.data.uid == request.auth.uid
         && d.status == 'active'
-        && d.diff(resource.data).affectedKeys().hasOnly(['status', 'inviteCode', 'relation'])
+        && d.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'inviteCode', 'relation', 'userName', 'userPhone'])
         && d.inviteCode is string && d.inviteCode.size() > 0
+        && validLinkContact(d)
         && (d.kind == 'guardian'
               ? (d.get('relation', null) is string
                  && d.relation.size() > 0 && d.relation.size() <= 40)

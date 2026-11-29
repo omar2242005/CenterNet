@@ -13,6 +13,7 @@ import '../../../core/widgets/qr_card.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../linking/widgets/issue_link_code_section.dart';
+import '../../linking/widgets/student_links_section.dart';
 import '../../payments/widgets/student_payments_section.dart';
 import '../../students/cubit/student_detail_cubit.dart';
 import '../../students/models/student.dart';
@@ -20,7 +21,8 @@ import '../../students/repository/students_repository.dart';
 import '../../students/student_route_names.dart';
 import '../../../core/widgets/app_page.dart';
 
-/// ملف الطالب: كارت الـ QR (من غير نت) + البيانات + تعديل + أرشفة/استرجاع.
+/// ملف الطالب: كارت الـ QR (من غير نت) + البيانات + أكواد الربط + الحسابات
+/// المربوطة (عرض وفك ربط) + تعديل + أرشفة/استرجاع.
 class StudentDetailScreen extends StatelessWidget {
   const StudentDetailScreen({super.key, required this.student});
 
@@ -115,6 +117,8 @@ class _StudentDetailView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               IssueLinkCodeSection(student: s),
+              const SizedBox(height: AppSpacing.md),
+              StudentLinksSection(student: s),
               const SizedBox(height: AppSpacing.md),
               StudentPaymentsSection(student: s),
               const SizedBox(height: AppSpacing.lg),
