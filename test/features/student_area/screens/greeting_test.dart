@@ -10,6 +10,7 @@ import 'package:center_net/features/home/models/home_destination.dart';
 import 'package:center_net/features/linking/models/student_link.dart';
 import 'package:center_net/features/linking/repository/linking_repository.dart';
 import 'package:center_net/features/student_area/models/child_data.dart';
+import 'package:center_net/features/student_area/models/monthly_due.dart';
 import 'package:center_net/features/student_area/repository/student_data_repository.dart';
 import 'package:center_net/features/student_area/screens/student_home_screen.dart';
 import 'package:center_net/features/students/models/student.dart';
@@ -42,6 +43,10 @@ class _FailingStudentData implements StudentDataRepository {
 
   @override
   Future<ResultsData> loadResults(Student s) async =>
+      throw const Failure.network();
+
+  @override
+  Future<List<MonthlyDue>> loadPayments(Student s) async =>
       throw const Failure.network();
 }
 

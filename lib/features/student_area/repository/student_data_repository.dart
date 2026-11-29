@@ -6,9 +6,11 @@ import '../../attendance/models/attendance.dart';
 import '../../grades/models/exam.dart';
 import '../../grades/models/score.dart';
 import '../../groups/models/group.dart';
+import '../../payments/models/payment.dart';
 import '../../sessions/models/session.dart';
 import '../../students/models/student.dart';
 import '../models/child_data.dart';
+import '../models/monthly_due.dart';
 
 /// قراءة بيانات طالب مربوط (جدول، حضور، نتايج) للطالب أو ولي الأمر.
 ///
@@ -138,6 +140,28 @@ class StudentDataRepository {
         results: await _results(s, groups),
         sessions: entries,
       );
+    });
+  }
+
+  /// المطلوب والمدفوع لكل شهر (الأحدث أولًا). بنقرا دفعات الطالب ده بس
+  /// (الـ Rules بتسمح بكده للمربوط بيه).
+  Future<List<MonthlyDue>> loadPayments(Student s) {
+    return ErrorMapper.guard(() async {
+      final groups = await _loadGroups(s);
+      final snap = await _db
+          .collection(FirestorePaths.payments(s.centerId))
+          .where('studentId', isEqualTo: s.id)
+          .get()
+          .timeout(timeout);
+      final payments = <Payment>[];
+      for (final doc in snap.docs) {
+        try {
+          payments.add(Payment.fromMap(doc.id, doc.data()));
+        } on FormatException {
+          continue; // مستند تالف: بنتخطاه
+        }
+      }
+      return buildMonthlyDues(groups, payments, DateTime.now());
     });
   }
 
