@@ -1073,6 +1073,31 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get linkedAccountsTitle => 'الحسابات المربوطة';
+
+  @override
+  String get linkedAccountsEmpty => 'مفيش حسابات مربوطة بالطالب ده.';
+
+  @override
+  String get linkedAccountStudent => 'حساب الطالب';
+
+  @override
+  String linkedAccountGuardian(String relation) {
+    return 'ولي أمر ($relation)';
+  }
+
+  @override
+  String get linkedAccountNoName => 'حساب بدون اسم';
+
+  @override
+  String linkedAccountUnlinkMessage(String account, String student) {
+    return 'هل تريد فك ربط حساب $account بالطالب $student؟ الطالب هيفضل مسجّل في السنتر، والحساب بس هو اللي هيفقد الوصول لبياناته.';
+  }
+
+  @override
+  String get linkedAccountUnlinked => 'تم فك ربط الحساب';
+
+  @override
   String get linkIssueStudentCode => 'كود ربط الطالب';
 
   @override

@@ -61,6 +61,17 @@ class StudentLink {
   /// المستخدم اللي نفّذ الربط (هو صاحب الحساب وقت قبول الكود).
   final String createdBy;
 
+  /// اسم صاحب الحساب وقت الربط (للأدمن بس يعرف مين المربوط). null في الروابط
+  /// القديمة اللي اتعملت قبل الحقل ده.
+  final String? userName;
+
+  /// موبايل صاحب الحساب وقت الربط. null لو الحساب من غير موبايل أو ربط قديم.
+  final String? userPhone;
+
+  /// الحد الأقصى لطول الاسم/الموبايل (الـ Rules بتفرضه برضه).
+  static const int maxUserNameLength = 80;
+  static const int maxUserPhoneLength = 20;
+
   const StudentLink._({
     required this.id,
     required this.centerId,
@@ -72,6 +83,8 @@ class StudentLink {
     this.relation,
     this.inviteCode,
     this.createdAt,
+    this.userName,
+    this.userPhone,
   });
 
   /// ربط جديد (active). [relation] إلزامي لولي الأمر ومرفوض للطالب.
@@ -82,6 +95,8 @@ class StudentLink {
     required LinkKind kind,
     String? relation,
     String? inviteCode,
+    String? userName,
+    String? userPhone,
   }) {
     // بيرمي ArgumentError لو أي جزء مش حروف وأرقام.
     FirestorePaths.studentLink(centerId, uid, studentId);
@@ -106,7 +121,19 @@ class StudentLink {
       relation: kind == LinkKind.guardian ? rel : null,
       inviteCode: inviteCode,
       createdBy: uid,
+      userName: _clean(userName, maxUserNameLength),
+      userPhone: _clean(userPhone, maxUserPhoneLength),
     );
+  }
+
+  /// حقول الاسم/الموبايل اللي بتتكتب مع إعادة الربط بعد الفك (الفاضي بيتشال).
+  static Map<String, dynamic> contactFields({String? name, String? phone}) {
+    final n = _clean(name, maxUserNameLength);
+    final p = _clean(phone, maxUserPhoneLength);
+    return <String, dynamic>{
+      'userName': ?n,
+      'userPhone': ?p,
+    };
   }
 
   /// قراءة مستند. [id] هو id المستند.
@@ -125,6 +152,8 @@ class StudentLink {
     }
     final relation = map['relation'];
     final inviteCode = map['inviteCode'];
+    final userName = map['userName'];
+    final userPhone = map['userPhone'];
     return StudentLink._(
       id: id,
       centerId: centerId,
@@ -136,6 +165,9 @@ class StudentLink {
       inviteCode: inviteCode is String ? inviteCode : null,
       createdAt: _toDate(map['createdAt']),
       createdBy: createdBy,
+      userName: userName is String ? _clean(userName, maxUserNameLength) : null,
+      userPhone:
+          userPhone is String ? _clean(userPhone, maxUserPhoneLength) : null,
     );
   }
 
@@ -152,6 +184,8 @@ class StudentLink {
       if (inviteCode != null) 'inviteCode': inviteCode,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
       'createdBy': createdBy,
+      'userName': ?userName,
+      'userPhone': ?userPhone,
     };
   }
 
@@ -160,6 +194,13 @@ class StudentLink {
       <String, dynamic>{'status': LinkStatus.unlinked.wire};
 
   bool get isActive => status == LinkStatus.active;
+
+  /// بيشيل المسافات ويقصّ للحد الأقصى. الفاضي = null (الحقل مبيتكتبش).
+  static String? _clean(String? raw, int max) {
+    final t = raw?.trim();
+    if (t == null || t.isEmpty) return null;
+    return t.length <= max ? t : t.substring(0, max);
+  }
 
   static DateTime? _toDate(Object? raw) {
     if (raw is Timestamp) return raw.toDate();
