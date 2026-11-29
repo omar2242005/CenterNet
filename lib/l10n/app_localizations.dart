@@ -3213,6 +3213,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتسجل حضور {name}'**
   String manualAttendanceRecorded(String name);
+
+  /// No description provided for @attendanceActionsMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات السطر'**
+  String get attendanceActionsMenu;
+
+  /// No description provided for @attendanceCancelAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelAction;
+
+  /// No description provided for @attendanceCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelTitle;
+
+  /// No description provided for @attendanceCancelReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get attendanceCancelReasonLabel;
+
+  /// No description provided for @attendanceCancelReasonHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السبب (مطلوب)'**
+  String get attendanceCancelReasonHint;
+
+  /// No description provided for @attendanceCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelConfirm;
+
+  /// No description provided for @attendanceCancelDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى الحضور'**
+  String get attendanceCancelDone;
+
+  /// No description provided for @attendanceQueueRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الطابور'**
+  String get attendanceQueueRemove;
+
+  /// No description provided for @attendanceQueueRemoveDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتشال من الطابور'**
+  String get attendanceQueueRemoveDone;
 }
 
 class _AppLocalizationsDelegate

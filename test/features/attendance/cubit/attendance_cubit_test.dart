@@ -215,5 +215,80 @@ void main() {
       expect(cubit.state.summary?.waitingCount, 1);
       await cubit.close();
     });
+
+    test('إلغاء سجل على السيرفر بينادي void بسبب وبيختفي من القايمة', () async {
+      final repo = repository(
+        students: [student('s1', 1, 'أحمد'), student('s2', 2, 'سارة')],
+        records: [record('s1')],
+      );
+      final cubit = AttendanceCubit(repo, store, guard, sessionId: sessionId);
+      await cubit.load();
+      final entry = (cubit.state.status as ViewSuccess<List<AttendanceEntry>>)
+          .data
+          .first;
+
+      await cubit.cancel(entry, reason: 'دخل بالغلط');
+
+      expect(repo.voidCalls, hasLength(1));
+      expect(repo.voidCalls.single.attendanceId, '${sessionId}_s1');
+      expect(repo.voidCalls.single.centerId, 'c1');
+      expect(repo.voidCalls.single.reason, 'دخل بالغلط');
+      await cubit.close();
+    });
+
+    test('إلغاء مسحة لسه في الطابور بيشيلها من الطابور من غير نداء سيرفر', () async {
+      await store.add(scan('s2'));
+      final repo = repository(
+        students: [student('s1', 1, 'أحمد'), student('s2', 2, 'سارة')],
+        records: [record('s1')],
+      );
+      final cubit = AttendanceCubit(repo, store, guard, sessionId: sessionId);
+      await cubit.load();
+      final entry = (cubit.state.status as ViewSuccess<List<AttendanceEntry>>)
+          .data
+          .firstWhere((e) => e.syncState == AttendanceSyncState.waiting);
+
+      await cubit.cancel(entry);
+
+      expect(repo.voidCalls, isEmpty);
+      expect(store.all(), isEmpty);
+      expect(guard.canLeave, isTrue);
+      await cubit.close();
+    });
+
+    test('السجل الملغي مش سطر ومش في العدادات', () async {
+      final voided = Attendance.fromMap('${sessionId}_s2', {
+        'centerId': 'c1',
+        'sessionId': sessionId,
+        'studentId': 's2',
+        'status': 'present',
+        'method': 'qr',
+        'scannedAt': DateTime.utc(2026, 11, 25, 15, 5),
+        'recordedBy': 'u1',
+        'recordedAt': DateTime.utc(2026, 11, 25, 15, 5),
+        'voided': true,
+        'voidedBy': 'u1',
+        'voidReason': 'غلطة',
+        'voidedAt': DateTime.utc(2026, 11, 25, 15, 10),
+        'paymentStatus': 'unknown',
+      });
+      final cubit = AttendanceCubit(
+        repository(
+          students: [student('s1', 1, 'أحمد'), student('s2', 2, 'سارة')],
+          records: [record('s1'), voided],
+        ),
+        store,
+        guard,
+        sessionId: sessionId,
+      );
+      await cubit.load();
+
+      final entries =
+          (cubit.state.status as ViewSuccess<List<AttendanceEntry>>).data;
+      expect(entries.map((e) => e.studentId), ['s1']);
+      expect(cubit.state.summary?.presentCount, 1);
+      expect(cubit.state.summary?.notYetAttendedCount, 1);
+      await cubit.close();
+    });
   });
 }

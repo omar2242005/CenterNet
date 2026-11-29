@@ -27,4 +27,12 @@ abstract class AttendanceRepository {
   /// والدمج مسؤولية AttendanceMerger. persistence مفعّل، فالقراءة بتشمل
   /// الكاش المحلي لما الشبكة مقطوعة.
   Future<List<Attendance>> sessionAttendance(String centerId, String sessionId);
+
+  /// إلغاء حضور موجود: update لحقول الإلغاء بس مع سبب إجباري (1..300 حرف).
+  /// مفيش حذف نهائي، والـ Rules بترفض أي حقل تاني.
+  Future<void> voidAttendance({
+    required String centerId,
+    required String attendanceId,
+    required String reason,
+  });
 }

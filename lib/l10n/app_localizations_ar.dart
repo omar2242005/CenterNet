@@ -1768,4 +1768,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String manualAttendanceRecorded(String name) {
     return 'اتسجل حضور $name';
   }
+
+  @override
+  String get attendanceActionsMenu => 'خيارات السطر';
+
+  @override
+  String get attendanceCancelAction => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelTitle => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelReasonLabel => 'سبب الإلغاء';
+
+  @override
+  String get attendanceCancelReasonHint => 'اكتب السبب (مطلوب)';
+
+  @override
+  String get attendanceCancelConfirm => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelDone => 'اتلغى الحضور';
+
+  @override
+  String get attendanceQueueRemove => 'حذف من الطابور';
+
+  @override
+  String get attendanceQueueRemoveDone => 'اتشال من الطابور';
 }

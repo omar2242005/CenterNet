@@ -103,4 +103,15 @@ void main() {
   test('تحديث مسحة مش موجودة بيرمي StateError', () async {
     expect(() => store.markSynced('nope'), throwsStateError);
   });
+
+  test('remove بيشيل المسحة ويحدّث الحارس', () async {
+    await store.add(scan('s1'));
+    await store.add(scan('s2'));
+    expect(guard.canLeave, isFalse);
+
+    await store.remove(scan('s1').id);
+
+    expect(store.all().map((s) => s.studentId), ['s2']);
+    expect(guard.pending.value, 1);
+  });
 }

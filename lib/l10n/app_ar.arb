@@ -1075,5 +1075,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "attendanceActionsMenu": "خيارات السطر",
+  "attendanceCancelAction": "إلغاء الحضور",
+  "attendanceCancelTitle": "إلغاء الحضور",
+  "attendanceCancelReasonLabel": "سبب الإلغاء",
+  "attendanceCancelReasonHint": "اكتب السبب (مطلوب)",
+  "attendanceCancelConfirm": "إلغاء الحضور",
+  "attendanceCancelDone": "اتلغى الحضور",
+  "attendanceQueueRemove": "حذف من الطابور",
+  "attendanceQueueRemoveDone": "اتشال من الطابور"
 }

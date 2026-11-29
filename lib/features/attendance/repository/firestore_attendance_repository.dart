@@ -123,6 +123,25 @@ class FirestoreAttendanceRepository implements AttendanceRepository {
     });
   }
 
+  @override
+  Future<void> voidAttendance({
+    required String centerId,
+    required String attendanceId,
+    required String reason,
+  }) {
+    return ErrorMapper.guard(() async {
+      final uid = _requireUid();
+      final trimmed = reason.trim();
+      if (trimmed.isEmpty) {
+        throw const Failure.validation('لازم تكتب سبب الإلغاء.');
+      }
+      await _db
+          .doc(FirestorePaths.attendanceDoc(centerId, attendanceId))
+          .update(Attendance.toVoidMap(voidedBy: uid, reason: trimmed))
+          .timeout(timeout);
+    });
+  }
+
   String _requireUid() {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw const Failure.permission();

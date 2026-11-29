@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failure.dart';
+import '../../../core/firestore_paths.dart';
 import '../../../core/services/pending_ops_guard.dart';
 import '../../../core/state/view_state.dart';
 import '../../../core/utils/arabic_normalizer.dart';
@@ -99,6 +100,32 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     } finally {
       _loading = false;
     }
+  }
+
+  /// إلغاء سطر حضور:
+  ///
+  /// * سجل على السيرفر → void بسبب إجباري (مفيش حذف، والقواعد بتشترط السبب).
+  /// * مسحة/إدخال لسه في الطابور المحلي → بتتشال من الطابور (مفيش سجل يلغي).
+  ///
+  /// بعدها بنعيد التحميل هاديًا: السجل الملغي بيختفي من القايمة والعدّادات
+  /// لأن [AttendanceMerger] بيرمي غير [Attendance.countsAsAttended].
+  Future<void> cancel(AttendanceEntry entry, {String? reason}) async {
+    final attendanceId = FirestoreIds.attendance(sessionId, entry.studentId);
+    if (entry.syncState == AttendanceSyncState.synced) {
+      final centerId = await _repository.currentCenterId();
+      await _repository.voidAttendance(
+        centerId: centerId,
+        attendanceId: attendanceId,
+        reason: reason ?? '',
+      );
+    } else {
+      try {
+        await _store.remove(attendanceId);
+      } on FormatException {
+        throw const Failure.unknown();
+      }
+    }
+    await _load(quiet: true);
   }
 
   void _onPendingChanged() {

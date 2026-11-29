@@ -12,6 +12,7 @@ class MockAttendanceRepository implements AttendanceRepository {
     this.onGroupStudents,
     this.onGroupStudentIds,
     this.onSessionAttendance,
+    this.onVoidAttendance,
   });
 
   final Future<String> Function()? onCurrentCenterId;
@@ -22,6 +23,12 @@ class MockAttendanceRepository implements AttendanceRepository {
       onGroupStudentIds;
   final Future<List<Attendance>> Function(String centerId, String sessionId)?
       onSessionAttendance;
+  final Future<void> Function(String centerId, String attendanceId, String reason)?
+      onVoidAttendance;
+
+  /// نداءات الإلغاء اللي حصلت (للاختبارات).
+  final List<({String centerId, String attendanceId, String reason})>
+  voidCalls = [];
 
   @override
   Future<String> currentCenterId() =>
@@ -41,6 +48,20 @@ class MockAttendanceRepository implements AttendanceRepository {
   Future<List<Student>> groupStudents(String centerId, String groupId) =>
       onGroupStudents?.call(centerId, groupId) ??
       Future.value(const <Student>[]);
+
+  @override
+  Future<void> voidAttendance({
+    required String centerId,
+    required String attendanceId,
+    required String reason,
+  }) async {
+    voidCalls.add((
+      centerId: centerId,
+      attendanceId: attendanceId,
+      reason: reason,
+    ));
+    await onVoidAttendance?.call(centerId, attendanceId, reason);
+  }
 
   @override
   Future<List<Attendance>> sessionAttendance(

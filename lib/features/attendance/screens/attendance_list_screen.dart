@@ -17,6 +17,8 @@ import '../../scan/services/pending_scan_store.dart';
 import '../cubit/attendance_cubit.dart';
 import '../cubit/attendance_state.dart';
 import '../models/attendance.dart';
+import '../../../core/errors/failure.dart';
+import '../../../core/widgets/reason_dialog.dart';
 import '../models/attendance_entry.dart';
 import '../repository/attendance_repository.dart';
 import '../widgets/payment_status_badge.dart';
@@ -206,8 +208,75 @@ class _AttendanceRow extends StatelessWidget {
               StatusBadge(label: syncLabel, tone: syncTone, icon: syncIcon),
             ],
           ),
+          const SizedBox(width: AppSpacing.xs),
+          _ActionsMenu(entry: entry),
         ],
       ),
+    );
+  }
+}
+
+/// خيارات السطر: إلغاء حضور (سجل على السيرفر، بسبب إجباري) أو شيل مسحة
+/// لسه ما اترفعتش من الطابور المحلي.
+class _ActionsMenu extends StatelessWidget {
+  const _ActionsMenu({required this.entry});
+
+  final AttendanceEntry entry;
+
+  static const String _cancel = 'cancel';
+  static const String _remove = 'remove';
+
+  Future<void> _onSelected(BuildContext context, String value) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<AttendanceCubit>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+
+    if (value == _remove) {
+      try {
+        await cubit.cancel(entry);
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.attendanceQueueRemoveDone)),
+        );
+      } on Failure catch (failure) {
+        messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+      return;
+    }
+
+    final reason = await showReasonDialog(
+      context,
+      title: l10n.attendanceCancelTitle,
+      label: l10n.attendanceCancelReasonLabel,
+      hint: l10n.attendanceCancelReasonHint,
+      confirmLabel: l10n.attendanceCancelConfirm,
+    );
+    if (reason == null) return;
+    try {
+      await cubit.cancel(entry, reason: reason);
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.attendanceCancelDone)),
+      );
+    } on Failure catch (failure) {
+      messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isSynced = entry.syncState == AttendanceSyncState.synced;
+    return PopupMenuButton<String>(
+      tooltip: l10n.attendanceActionsMenu,
+      icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
+      onSelected: (value) => _onSelected(context, value),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: isSynced ? _cancel : _remove,
+          child: Text(
+            isSynced ? l10n.attendanceCancelAction : l10n.attendanceQueueRemove,
+          ),
+        ),
+      ],
     );
   }
 }

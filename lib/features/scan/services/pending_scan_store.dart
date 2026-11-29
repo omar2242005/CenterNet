@@ -48,6 +48,12 @@ class PendingScanStore {
 
   Future<void> markSynced(String id) => _update(id, PendingScanStatus.synced);
 
+  /// بيشيل مسحة من القائمة (إلغاء مسحة لسه ما اترفعتش). مش بيلمس Firestore.
+  Future<void> remove(String id) async {
+    final list = all()..removeWhere((s) => s.id == id);
+    await _save(list);
+  }
+
   Future<void> markFailed(String id, String reason) =>
       _update(id, PendingScanStatus.failed, reason: reason);
 
