@@ -11,6 +11,7 @@ import '../features/attendance/attendance_module.dart';
 import '../features/auth/auth_module.dart';
 import '../features/centers/centers_module.dart';
 import '../features/grades/grades_module.dart';
+import '../features/group_requests/group_requests_module.dart';
 import '../features/groups/groups_module.dart';
 import '../features/home/home_module.dart';
 import '../features/linking/linking_module.dart';
@@ -51,6 +52,7 @@ void registerFeatures(GetIt g) {
   registerStaff(g);
   registerStudents(g);
   registerGroups(g);
+  registerGroupRequests(g);
   registerSessions(g);
   registerGrades(g);
   registerPayments(g);

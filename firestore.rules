@@ -750,6 +750,65 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
+    // [بند 7] طلبات التسجيل في المجموعات: centers/{c}/groupRequests/{rid}
+    // rid = studentId_groupId (حتمي: طلب واحد لكل طالب ومجموعة).
+    // الطالب/ولي الأمر المربوط (ربط نشط) يطلب، والأدمن بس يقبل أو يرفض.
+    // القبول لازم يتزامن (نفس الـ Batch) مع تسجيل الطالب فعلًا في المجموعة.
+    // ------------------------------------------------------------------
+    function validNewGroupRequest(d, c, rid) {
+      return d.keys().hasOnly(['centerId', 'studentId', 'groupId', 'studentName',
+                               'groupName', 'requestedBy', 'status', 'createdAt'])
+        && d.keys().hasAll(['centerId', 'studentId', 'groupId', 'studentName',
+                            'groupName', 'requestedBy', 'status', 'createdAt'])
+        && d.centerId == c
+        && d.studentId is string && d.studentId.matches('[A-Za-z0-9]+')
+        && d.groupId is string && d.groupId.matches('[A-Za-z0-9]+')
+        && rid == d.studentId + '_' + d.groupId
+        && d.requestedBy == request.auth.uid
+        && d.status == 'pending'
+        && d.createdAt == request.time
+        && hasLink(c, d.studentId)
+        && exists(studentPath(c, d.studentId))
+        && exists(groupPath(c, d.groupId))
+        && get(studentPath(c, d.studentId)).data.status == 'active'
+        && get(groupPath(c, d.groupId)).data.status == 'active'
+        // الصف لازم يتطابق (وفاضي مش مقبول): الطالب بيطلب مجموعات صفه بس.
+        && get(studentPath(c, d.studentId)).data.grade != ''
+        && get(studentPath(c, d.studentId)).data.grade
+             == get(groupPath(c, d.groupId)).data.get('grade', '')
+        && !(d.groupId in get(studentPath(c, d.studentId)).data.groupIds)
+        // الاسمين منسوخين للعرض في شاشة الأدمن، فلازم يطابقوا الأصل.
+        && d.studentName == get(studentPath(c, d.studentId)).data.fullName
+        && d.groupName == get(groupPath(c, d.groupId)).data.name;
+    }
+
+    // طلب جديد بعد رفض/إلغاء/قبول قديم (قبول قديم وبعدها الأدمن شال الطالب).
+    function rerequestsGroup(c, rid) {
+      return resource.data.status in ['cancelled', 'rejected', 'approved']
+        && validNewGroupRequest(request.resource.data, c, rid);
+    }
+
+    function cancelsGroupRequest(c) {
+      return resource.data.status == 'pending'
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && hasLink(c, resource.data.studentId);
+    }
+
+    function decidesGroupRequest(c) {
+      let d = request.resource.data;
+      return isAdmin(c)
+        && resource.data.status == 'pending'
+        && d.status in ['approved', 'rejected']
+        && d.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedBy', 'decidedAt'])
+        && d.decidedBy == request.auth.uid
+        && d.decidedAt == request.time
+        && (d.status == 'rejected'
+            || (resource.data.groupId in getAfter(studentPath(c, resource.data.studentId)).data.groupIds
+                && resource.data.studentId in getAfter(groupPath(c, resource.data.groupId)).data.studentIds));
+    }
+
+    // ------------------------------------------------------------------
     // users/{uid}  — للتوجيه في الشاشات فقط، مفيش صلاحية بتيجي منه
     // ------------------------------------------------------------------
     match /users/{uid} {
@@ -1142,6 +1201,24 @@ service cloud.firestore {
     match /centers/{c}/linkedUsers/{u} {
       allow get: if signedIn() && request.auth.uid == u;
       allow create, update: if validLinkedUserWrite(c, u);
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // [بند 7] centers/{c}/groupRequests/{rid}   (rid = studentId_groupId)
+    // القراءة: الأدمن أو المربوط بالطالب. الإنشاء: المربوط. القبول/الرفض: الأدمن.
+    // الإلغاء: المربوط (طلب معلّق بس). مفيش delete.
+    // ------------------------------------------------------------------
+    match /centers/{c}/groupRequests/{rid} {
+      allow get, list: if isAdmin(c)
+        || (signedIn() && hasLink(c, resource.data.studentId));
+
+      allow create: if validNewGroupRequest(request.resource.data, c, rid);
+
+      allow update: if decidesGroupRequest(c)
+        || cancelsGroupRequest(c)
+        || rerequestsGroup(c, rid);
+
       allow delete: if false;
     }
 
