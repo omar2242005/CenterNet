@@ -990,13 +990,12 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------
     // [P1] centers/{c}/payments/{pid}   (pid = studentId_groupId_yyyyMM)
-    // تسجيل دفع نقدي يدوي: الأدمن بس يقرا ويكتب. الإلغاء منطقي بسبب، وإعادة
+    // تسجيل دفع نقدي يدوي: الأدمن بس يكتب. الإلغاء منطقي بسبب، وإعادة
     // التسجيل بعد الإلغاء = تحديث. مفيش delete.
-    // TODO(P1): خطوة علامة المسح تكشف حالة الدفع للمساعد بأقل قدر (حالة فقط،
-    // مش مبالغ ولا أسباب). TODO(P1): ولي الأمر يقرا دفعات ابنه لما شاشاته تتبني.
+    // الطالب وولي الأمر المربوط (ربط نشط) يقرا دفعات الطالب المربوط بيه بس.
     // ------------------------------------------------------------------
     match /centers/{c}/payments/{pid} {
-      allow get, list: if isAdmin(c);
+      allow get, list: if isAdmin(c) || hasLink(c, resource.data.studentId);
 
       allow create: if isAdmin(c) && validPayment(request.resource.data, c, pid);
 
