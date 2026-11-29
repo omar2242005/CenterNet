@@ -306,7 +306,7 @@ class _LastScansSection extends StatelessWidget {
             children: [
               for (var i = 0; i < entries.length; i++) ...[
                 if (i > 0) const Divider(height: AppSpacing.md),
-                _LastScanRow(entry: entries[i]),
+                SessionLastScanRow(entry: entries[i]),
               ],
             ],
           ),
@@ -316,8 +316,13 @@ class _LastScansSection extends StatelessWidget {
   }
 }
 
-class _LastScanRow extends StatelessWidget {
-  const _LastScanRow({required this.entry});
+/// سطر "آخر عمليات المسح": الاسم والوقت فوق، والشارات في Wrap تحته.
+///
+/// الشارات كانت في نفس الـ Row مع الاسم، فكانت بتاخد العرض كله والاسم
+/// بيتكسر حرف حرف على الشاشات الضيقة. الـ Wrap بينزل الشارات سطر تحت لما
+/// مفيش مكان، والاسم بياخد العرض كامل.
+class SessionLastScanRow extends StatelessWidget {
+  const SessionLastScanRow({super.key, required this.entry});
 
   final AttendanceEntry entry;
 
@@ -349,30 +354,29 @@ class _LastScanRow extends StatelessWidget {
       ),
     };
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                student?.fullName ?? l10n.attendanceUnknownStudent,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              if (scannedAt != null)
-                Text(
-                  formatTime(l10n, toCairoWallTime(scannedAt)),
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-            ],
-          ),
+        Text(
+          student?.fullName ?? l10n.attendanceUnknownStudent,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        StatusBadge(label: statusLabel, tone: statusTone),
-        const SizedBox(width: AppSpacing.sm),
-        // [P1-خطوة4] حالة السداد لحظة التسجيل جنب علامة الحضور.
-        PaymentStatusBadge(status: entry.paymentStatus),
-        const SizedBox(width: AppSpacing.sm),
-        StatusBadge(label: syncLabel, tone: syncTone),
+        if (scannedAt != null)
+          Text(
+            formatTime(l10n, toCairoWallTime(scannedAt)),
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            StatusBadge(label: statusLabel, tone: statusTone),
+            // [P1-خطوة4] حالة السداد لحظة التسجيل جنب علامة الحضور.
+            PaymentStatusBadge(status: entry.paymentStatus),
+            StatusBadge(label: syncLabel, tone: syncTone),
+          ],
+        ),
       ],
     );
   }
