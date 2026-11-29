@@ -662,6 +662,30 @@
       }
     }
   },
+  "linkedAccountsTitle": "الحسابات المربوطة",
+  "linkedAccountsEmpty": "مفيش حسابات مربوطة بالطالب ده.",
+  "linkedAccountStudent": "حساب الطالب",
+  "linkedAccountGuardian": "ولي أمر ({relation})",
+  "@linkedAccountGuardian": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedAccountNoName": "حساب بدون اسم",
+  "linkedAccountUnlinkMessage": "هل تريد فك ربط حساب {account} بالطالب {student}؟ الطالب هيفضل مسجّل في السنتر، والحساب بس هو اللي هيفقد الوصول لبياناته.",
+  "@linkedAccountUnlinkMessage": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedAccountUnlinked": "تم فك ربط الحساب",
   "linkIssueStudentCode": "كود ربط الطالب",
   "linkIssueGuardianCode": "كود ربط ولي الأمر",
   "linkIssueRelationTitle": "صلة القرابة",
