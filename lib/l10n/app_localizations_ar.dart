@@ -1723,4 +1723,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String paymentsPaidOn(String date) {
     return 'اتدفع $date';
   }
+
+  @override
+  String get childPaymentsTitle => 'المدفوعات';
+
+  @override
+  String get childPaymentsRequired => 'المطلوب';
+
+  @override
+  String get childPaymentsPaid => 'المدفوع';
+
+  @override
+  String get childPaymentsRemaining => 'المتبقي';
+
+  @override
+  String get childPaymentsSettled => 'تم السداد';
 }
