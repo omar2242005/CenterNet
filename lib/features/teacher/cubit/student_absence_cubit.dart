@@ -46,7 +46,7 @@ class StudentAbsenceCubit extends Cubit<StudentAbsenceState> {
   StudentAbsenceCubit(this._attendance, this._group, this._student)
       : super(const StudentAbsenceState());
 
-  final GroupAttendanceRepository _attendance;
+  final GroupAttendanceSource _attendance;
   final Group _group;
   final Student _student;
 

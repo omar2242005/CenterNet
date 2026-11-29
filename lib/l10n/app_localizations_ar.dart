@@ -1861,4 +1861,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attendanceTransferOffline =>
       'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع';
+
+  @override
+  String absenceSummary(int absent, int total) {
+    return 'غاب $absent من $total حصة';
+  }
+
+  @override
+  String get absenceNoSessions => 'مفيش حصص فاتت لسه';
+
+  @override
+  String get absenceVoidedLabel => 'غائب (حضور ملغي)';
+
+  @override
+  String absenceWhen(String date, String time) {
+    return '$date - $time';
+  }
 }

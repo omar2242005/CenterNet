@@ -3375,6 +3375,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع'**
   String get attendanceTransferOffline;
+
+  /// No description provided for @absenceSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'غاب {absent} من {total} حصة'**
+  String absenceSummary(int absent, int total);
+
+  /// No description provided for @absenceNoSessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حصص فاتت لسه'**
+  String get absenceNoSessions;
+
+  /// No description provided for @absenceVoidedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب (حضور ملغي)'**
+  String get absenceVoidedLabel;
+
+  /// No description provided for @absenceWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} - {time}'**
+  String absenceWhen(String date, String time);
 }
 
 class _AppLocalizationsDelegate

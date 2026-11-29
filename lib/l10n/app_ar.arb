@@ -1143,5 +1143,29 @@
     }
   },
   "attendanceTransferNoCandidates": "مفيش طالب تاني في المجموعة من غير حضور",
-  "attendanceTransferOffline": "التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع"
+  "attendanceTransferOffline": "التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع",
+  "absenceSummary": "غاب {absent} من {total} حصة",
+  "@absenceSummary": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceNoSessions": "مفيش حصص فاتت لسه",
+  "absenceVoidedLabel": "غائب (حضور ملغي)",
+  "absenceWhen": "{date} - {time}",
+  "@absenceWhen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }
