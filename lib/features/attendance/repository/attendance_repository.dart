@@ -35,4 +35,14 @@ abstract class AttendanceRepository {
     required String attendanceId,
     required String reason,
   });
+
+  /// تحويل حضور من طالب لطالب تاني في نفس الحصة: إلغاء السجل القديم بسبب،
+  /// وإنشاء حضور يدوي للطالب الصح — الاتنين في batch واحد (أونلاين بس).
+  Future<void> transferAttendance({
+    required String centerId,
+    required String sessionId,
+    required String fromStudentId,
+    required String toStudentId,
+    required String reason,
+  });
 }

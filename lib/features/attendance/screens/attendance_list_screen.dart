@@ -18,8 +18,10 @@ import '../cubit/attendance_cubit.dart';
 import '../cubit/attendance_state.dart';
 import '../models/attendance.dart';
 import '../../../core/errors/failure.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/reason_dialog.dart';
 import '../models/attendance_entry.dart';
+import '../../students/models/student.dart';
 import '../repository/attendance_repository.dart';
 import '../widgets/payment_status_badge.dart';
 
@@ -225,11 +227,17 @@ class _ActionsMenu extends StatelessWidget {
 
   static const String _cancel = 'cancel';
   static const String _remove = 'remove';
+  static const String _transferAction = 'transfer';
 
   Future<void> _onSelected(BuildContext context, String value) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<AttendanceCubit>();
     final messenger = ScaffoldMessenger.maybeOf(context);
+
+    if (value == _transferAction) {
+      await _transfer(context);
+      return;
+    }
 
     if (value == _remove) {
       try {
@@ -261,6 +269,65 @@ class _ActionsMenu extends StatelessWidget {
     }
   }
 
+  /// تحويل الحضور: اختيار الطالب الصح، تأكيد، وبعدين batch على السيرفر.
+  /// أونلاين بس (عمليتين مع بعض)؛ أوفلاين بيطلع رسالة واضحة.
+  Future<void> _transfer(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<AttendanceCubit>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final candidates = cubit.transferCandidates;
+
+    if (candidates.isEmpty) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.attendanceTransferNoCandidates)),
+      );
+      return;
+    }
+
+    final target = await showDialog<Student>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(l10n.attendanceTransferPick),
+        children: [
+          for (final student in candidates)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(student),
+              child: Text(student.fullName),
+            ),
+        ],
+      ),
+    );
+    if (target == null || !context.mounted) return;
+
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.attendanceTransferTitle,
+      message: l10n.attendanceTransferConfirm(
+        entry.student?.fullName ?? l10n.attendanceUnknownStudent,
+        target.fullName,
+      ),
+      confirmLabel: l10n.attendanceTransferAction,
+    );
+    if (!confirmed) return;
+
+    try {
+      await cubit.transfer(entry, target);
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.attendanceTransferDone(target.fullName))),
+      );
+    } on Failure catch (failure) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            failure.type == FailureType.network
+                ? l10n.attendanceTransferOffline
+                : failure.message,
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -270,12 +337,20 @@ class _ActionsMenu extends StatelessWidget {
       icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
       onSelected: (value) => _onSelected(context, value),
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: isSynced ? _cancel : _remove,
-          child: Text(
-            isSynced ? l10n.attendanceCancelAction : l10n.attendanceQueueRemove,
+        if (isSynced) ...[
+          PopupMenuItem(
+            value: _cancel,
+            child: Text(l10n.attendanceCancelAction),
           ),
-        ),
+          PopupMenuItem(
+            value: _transferAction,
+            child: Text(l10n.attendanceTransferAction),
+          ),
+        ] else
+          PopupMenuItem(
+            value: _remove,
+            child: Text(l10n.attendanceQueueRemove),
+          ),
       ],
     );
   }

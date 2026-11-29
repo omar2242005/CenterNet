@@ -3267,6 +3267,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتشال من الطابور'**
   String get attendanceQueueRemoveDone;
+
+  /// No description provided for @attendanceTransferAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل لطالب تاني'**
+  String get attendanceTransferAction;
+
+  /// No description provided for @attendanceTransferTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل الحضور'**
+  String get attendanceTransferTitle;
+
+  /// No description provided for @attendanceTransferPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطالب الصح'**
+  String get attendanceTransferPick;
+
+  /// No description provided for @attendanceTransferConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل حضور {from} إلى {to}؟'**
+  String attendanceTransferConfirm(String from, String to);
+
+  /// No description provided for @attendanceTransferDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحوّل الحضور إلى {to}'**
+  String attendanceTransferDone(String to);
+
+  /// No description provided for @attendanceTransferNoCandidates.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طالب تاني في المجموعة من غير حضور'**
+  String get attendanceTransferNoCandidates;
+
+  /// No description provided for @attendanceTransferOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع'**
+  String get attendanceTransferOffline;
 }
 
 class _AppLocalizationsDelegate

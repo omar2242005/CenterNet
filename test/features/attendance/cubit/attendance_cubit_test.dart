@@ -256,6 +256,29 @@ void main() {
       await cubit.close();
     });
 
+    test('التحويل بينادي transfer بسبب تلقائي ومرشحين من غير حضور', () async {
+      final repo = repository(
+        students: [student('s1', 1, 'أحمد'), student('s2', 2, 'سارة')],
+        records: [record('s1')],
+      );
+      final cubit = AttendanceCubit(repo, store, guard, sessionId: sessionId);
+      await cubit.load();
+
+      expect(cubit.transferCandidates.map((s) => s.id), ['s2']);
+      final from = (cubit.state.status as ViewSuccess<List<AttendanceEntry>>)
+          .data
+          .single;
+
+      await cubit.transfer(from, cubit.transferCandidates.single);
+
+      expect(repo.transferCalls, hasLength(1));
+      expect(repo.transferCalls.single.sessionId, sessionId);
+      expect(repo.transferCalls.single.fromStudentId, 's1');
+      expect(repo.transferCalls.single.toStudentId, 's2');
+      expect(repo.transferCalls.single.reason, 'تحويل إلى سارة');
+      await cubit.close();
+    });
+
     test('السجل الملغي مش سطر ومش في العدادات', () async {
       final voided = Attendance.fromMap('${sessionId}_s2', {
         'centerId': 'c1',

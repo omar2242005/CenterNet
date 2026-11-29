@@ -1795,4 +1795,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attendanceQueueRemoveDone => 'اتشال من الطابور';
+
+  @override
+  String get attendanceTransferAction => 'تحويل لطالب تاني';
+
+  @override
+  String get attendanceTransferTitle => 'تحويل الحضور';
+
+  @override
+  String get attendanceTransferPick => 'اختار الطالب الصح';
+
+  @override
+  String attendanceTransferConfirm(String from, String to) {
+    return 'تحويل حضور $from إلى $to؟';
+  }
+
+  @override
+  String attendanceTransferDone(String to) {
+    return 'اتحوّل الحضور إلى $to';
+  }
+
+  @override
+  String get attendanceTransferNoCandidates =>
+      'مفيش طالب تاني في المجموعة من غير حضور';
+
+  @override
+  String get attendanceTransferOffline =>
+      'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع';
 }

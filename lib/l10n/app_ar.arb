@@ -1084,5 +1084,29 @@
   "attendanceCancelConfirm": "إلغاء الحضور",
   "attendanceCancelDone": "اتلغى الحضور",
   "attendanceQueueRemove": "حذف من الطابور",
-  "attendanceQueueRemoveDone": "اتشال من الطابور"
+  "attendanceQueueRemoveDone": "اتشال من الطابور",
+  "attendanceTransferAction": "تحويل لطالب تاني",
+  "attendanceTransferTitle": "تحويل الحضور",
+  "attendanceTransferPick": "اختار الطالب الصح",
+  "attendanceTransferConfirm": "تحويل حضور {from} إلى {to}؟",
+  "@attendanceTransferConfirm": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTransferDone": "اتحوّل الحضور إلى {to}",
+  "@attendanceTransferDone": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTransferNoCandidates": "مفيش طالب تاني في المجموعة من غير حضور",
+  "attendanceTransferOffline": "التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع"
 }

@@ -120,6 +120,46 @@ void main() {
     expect(repo.voidCalls.single.reason, 'دخل بالغلط');
   });
 
+  testWidgets('التحويل بيختار الطالب الصح ويأكد قبل التنفيذ', (tester) async {
+    repo = MockAttendanceRepository(
+      onCurrentCenterId: () async => 'c1',
+      onSessionById: (_) async => Session.create(
+        centerId: 'c1',
+        groupId: 'g1',
+        cairoStart: DateTime(2026, 11, 25, 17),
+        cairoEnd: DateTime(2026, 11, 25, 18),
+        createdBy: 'u1',
+      ),
+      onGroupStudents: (_, _) async => [
+        student('s1', 1, 'أحمد علي'),
+        student('s2', 2, 'منى حسن'),
+      ],
+      onSessionAttendance: (_, _) async => [record('s1')],
+    );
+    await pumpScreen(tester);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(arL10n.attendanceTransferAction));
+    await tester.pumpAndSettle();
+
+    // نافذة اختيار الطالب.
+    expect(find.text(arL10n.attendanceTransferPick), findsOneWidget);
+    await tester.tap(find.text('منى حسن'));
+    await tester.pumpAndSettle();
+
+    // تأكيد.
+    await tester.tap(
+      find.widgetWithText(FilledButton, arL10n.attendanceTransferAction),
+    );
+    await tester.pumpAndSettle();
+
+    expect(repo.transferCalls, hasLength(1));
+    expect(repo.transferCalls.single.fromStudentId, 's1');
+    expect(repo.transferCalls.single.toStudentId, 's2');
+    expect(repo.transferCalls.single.reason, 'تحويل إلى منى حسن');
+  });
+
   testWidgets('مسحة لسه في الطابور بيتشال منها من غير سبب', (tester) async {
     repo = MockAttendanceRepository(
       onCurrentCenterId: () async => 'c1',

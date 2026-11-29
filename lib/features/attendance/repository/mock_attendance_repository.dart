@@ -13,6 +13,7 @@ class MockAttendanceRepository implements AttendanceRepository {
     this.onGroupStudentIds,
     this.onSessionAttendance,
     this.onVoidAttendance,
+    this.onTransferAttendance,
   });
 
   final Future<String> Function()? onCurrentCenterId;
@@ -26,9 +27,30 @@ class MockAttendanceRepository implements AttendanceRepository {
   final Future<void> Function(String centerId, String attendanceId, String reason)?
       onVoidAttendance;
 
+  final Future<void> Function(
+    String centerId,
+    String sessionId,
+    String fromStudentId,
+    String toStudentId,
+    String reason,
+  )?
+  onTransferAttendance;
+
   /// نداءات الإلغاء اللي حصلت (للاختبارات).
   final List<({String centerId, String attendanceId, String reason})>
   voidCalls = [];
+
+  /// نداءات التحويل اللي حصلت (للاختبارات).
+  final List<
+    ({
+      String centerId,
+      String sessionId,
+      String fromStudentId,
+      String toStudentId,
+      String reason,
+    })
+  >
+  transferCalls = [];
 
   @override
   Future<String> currentCenterId() =>
@@ -61,6 +83,30 @@ class MockAttendanceRepository implements AttendanceRepository {
       reason: reason,
     ));
     await onVoidAttendance?.call(centerId, attendanceId, reason);
+  }
+
+  @override
+  Future<void> transferAttendance({
+    required String centerId,
+    required String sessionId,
+    required String fromStudentId,
+    required String toStudentId,
+    required String reason,
+  }) async {
+    transferCalls.add((
+      centerId: centerId,
+      sessionId: sessionId,
+      fromStudentId: fromStudentId,
+      toStudentId: toStudentId,
+      reason: reason,
+    ));
+    await onTransferAttendance?.call(
+      centerId,
+      sessionId,
+      fromStudentId,
+      toStudentId,
+      reason,
+    );
   }
 
   @override
