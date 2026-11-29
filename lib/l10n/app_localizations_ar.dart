@@ -982,6 +982,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionCancelConfirm => 'إلغاء الحصة';
 
   @override
+  String get sessionsScopeUpcoming => 'القادمة';
+
+  @override
+  String get sessionsScopePast => 'السابقة';
+
+  @override
+  String get sessionsPastEmpty => 'لا توجد حصص سابقة لهذه المجموعة.';
+
+  @override
+  String get sessionAttendanceAction => 'حضور الحصة';
+
+  @override
+  String get sessionAttendanceTitle => 'حضور الحصة';
+
+  @override
   String get myAccountTitle => 'حسابي';
 
   @override

@@ -2,6 +2,7 @@ import 'package:center_net/app/route_guard.dart';
 import 'package:center_net/features/assistant/assistant_route_names.dart';
 import 'package:center_net/features/auth/auth_route_names.dart';
 import 'package:center_net/features/centers/center_route_names.dart';
+import 'package:center_net/features/groups/group_route_names.dart';
 import 'package:center_net/features/home/home_route_names.dart';
 import 'package:center_net/features/home/models/home_destination.dart';
 import 'package:center_net/features/staff/staff_route_names.dart';
@@ -120,6 +121,16 @@ void main() {
       expect(g(scanPath, role: HomeDestination.teacher), isNull);
       expect(g(scanPath, role: HomeDestination.admin), HomeRoutes.admin);
       expect(g(scanPath, role: HomeDestination.student), HomeRoutes.student);
+    });
+
+    test('حضور حصة (مسار فيه id) للأدمن بس', () {
+      // matchedLocation بيبقى المسار الفعلي بعد ما الـ id يتحط.
+      final path = GroupRoutes.sessionAttendancePath('g1_20261125_1700');
+      expect(g(path, role: HomeDestination.admin), isNull);
+      expect(g(path, role: HomeDestination.teacher), HomeRoutes.teacher);
+      expect(g(path, role: HomeDestination.assistant), HomeRoutes.assistant);
+      expect(g(path, role: HomeDestination.student), HomeRoutes.student);
+      expect(g(path, role: HomeDestination.guardian), HomeRoutes.guardian);
     });
 
     test('الطالب وولي الأمر مينفعش يفتحوا شاشات الموظفين', () {
