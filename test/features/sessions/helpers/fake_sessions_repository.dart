@@ -4,11 +4,18 @@ import 'package:center_net/features/sessions/models/session.dart';
 import 'package:center_net/features/sessions/repository/sessions_repository.dart';
 
 class FakeSessionsRepository implements SessionsRepository {
-  FakeSessionsRepository({List<Session>? sessions, this.failure})
-      : sessions = sessions ?? <Session>[];
+  FakeSessionsRepository({
+    List<Session>? sessions,
+    List<Session>? pastSessions,
+    this.failure,
+  })  : sessions = sessions ?? <Session>[],
+        pastSessions = pastSessions ?? <Session>[];
 
   /// الحصص اللي [loadGroupSessions] بترجّعها.
   final List<Session> sessions;
+
+  /// الحصص اللي [loadPastGroupSessions] بترجّعها (الأحدث الأول).
+  final List<Session> pastSessions;
 
   /// بيفشّل أي عملية.
   Failure? failure;
@@ -42,6 +49,17 @@ class FakeSessionsRepository implements SessionsRepository {
     calls.add('load');
     _maybeFail();
     return List<Session>.of(sessions);
+  }
+
+  @override
+  Future<List<Session>> loadPastGroupSessions(
+    Group group, {
+    DateTime? now,
+    int limit = SessionsRepository.defaultPastLimit,
+  }) async {
+    calls.add('loadPast');
+    _maybeFail();
+    return List<Session>.of(pastSessions);
   }
 
   @override

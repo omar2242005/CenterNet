@@ -4,8 +4,12 @@ import 'package:center_net/features/groups/models/group.dart';
 import 'package:center_net/features/sessions/models/session.dart';
 import 'package:center_net/features/sessions/repository/sessions_repository.dart';
 import 'package:center_net/features/admin/screens/group_sessions_screen.dart';
-
+import 'package:center_net/core/theme/app_theme.dart';
+import 'package:center_net/features/groups/group_route_names.dart';
+import 'package:center_net/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -45,6 +49,8 @@ void main() {
   setUp(() {
     repo = FakeSessionsRepository(
       sessions: [sessionAt(5), sessionAt(7), sessionAt(12, cancelled: true)],
+      // الحصص السابقة: الأحدث الأول.
+      pastSessions: [sessionAt(1), sessionAt(2, cancelled: true)],
     );
     sl.registerSingleton<SessionsRepository>(repo);
   });
@@ -180,5 +186,89 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('5 ديسمبر 2026'), findsOneWidget);
+  });
+
+  testWidgets('زر حضور الحصة على كل حصة (حتى الملغاة)', (tester) async {
+    await open(tester);
+
+    expect(find.byTooltip(arL10n.sessionAttendanceAction), findsNWidgets(3));
+  });
+
+  testWidgets('زر الحضور بيفتح حضور الحصة بالـ id وبيبعت الحصة', (tester) async {
+    Object? receivedExtra;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => GroupSessionsScreen(group: group),
+        ),
+        GoRoute(
+          path: GroupRoutes.sessionAttendance,
+          builder: (context, state) {
+            receivedExtra = state.extra;
+            return Scaffold(
+              body: Text('attendance:${state.pathParameters['sessionId']}'),
+            );
+          },
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(arL10n.sessionAttendanceAction).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('attendance:${sessionAt(5).id}'), findsOneWidget);
+    expect(receivedExtra, isA<Session>());
+    expect((receivedExtra! as Session).id, sessionAt(5).id);
+  });
+
+  testWidgets('السابقة: بتعرض الحصص الفاتتة وتخفي زر التوليد', (tester) async {
+    await open(tester);
+    expect(find.text(arL10n.sessionsGenerateButton), findsOneWidget);
+
+    await tester.tap(find.text(arL10n.sessionsScopePast));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('loadPast'));
+    expect(find.textContaining('1 ديسمبر 2026'), findsOneWidget);
+    expect(find.textContaining('2 ديسمبر 2026'), findsOneWidget);
+    // حصص القادمة مش ظاهرة.
+    expect(find.textContaining('5 ديسمبر 2026'), findsNothing);
+    expect(find.text(arL10n.sessionsGenerateButton), findsNothing);
+    // الحضور متاح لكل حصة سابقة.
+    expect(find.byTooltip(arL10n.sessionAttendanceAction), findsNWidgets(2));
+  });
+
+  testWidgets('الرجوع للقادمة بيرجّع القايمة وزر التوليد', (tester) async {
+    await open(tester);
+
+    await tester.tap(find.text(arL10n.sessionsScopePast));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(arL10n.sessionsScopeUpcoming));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('5 ديسمبر 2026'), findsOneWidget);
+    expect(find.text(arL10n.sessionsGenerateButton), findsOneWidget);
+  });
+
+  testWidgets('السابقة الفاضية برسالتها هي', (tester) async {
+    repo.pastSessions.clear();
+    await open(tester);
+
+    await tester.tap(find.text(arL10n.sessionsScopePast));
+    await tester.pumpAndSettle();
+
+    expect(find.text(arL10n.sessionsPastEmpty), findsOneWidget);
+    expect(find.text(arL10n.sessionsEmpty), findsNothing);
   });
 }

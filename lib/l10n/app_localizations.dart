@@ -1810,6 +1810,36 @@ abstract class AppLocalizations {
   /// **'إلغاء الحصة'**
   String get sessionCancelConfirm;
 
+  /// No description provided for @sessionsScopeUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get sessionsScopeUpcoming;
+
+  /// No description provided for @sessionsScopePast.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة'**
+  String get sessionsScopePast;
+
+  /// No description provided for @sessionsPastEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حصص سابقة لهذه المجموعة.'**
+  String get sessionsPastEmpty;
+
+  /// No description provided for @sessionAttendanceAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور الحصة'**
+  String get sessionAttendanceAction;
+
+  /// No description provided for @sessionAttendanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور الحصة'**
+  String get sessionAttendanceTitle;
+
   /// No description provided for @myAccountTitle.
   ///
   /// In ar, this message translates to:
