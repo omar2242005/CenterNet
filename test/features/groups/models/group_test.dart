@@ -178,11 +178,29 @@ void main() {
       final m = make().toCreateMap(createdAt: fakeServerTime);
       expect(m.keys.toSet(), {
         'centerId', 'name', 'subject', 'grade', 'teacherId', 'assistantIds',
-        'room', 'capacity', 'monthlyFee', 'slots', 'status', 'createdAt',
-        'createdBy',
+        'room', 'capacity', 'monthlyFee', 'slots', 'studentIds', 'status',
+        'createdAt', 'createdBy',
       });
       expect(m['monthlyFee'], 45000); // بالقروش
       expect(m['status'], 'active');
+    });
+
+    test('المجموعة الجديدة من غير طلاب (الـ Rules بتشترط studentIds فاضية)', () {
+      final m = make().toCreateMap(createdAt: fakeServerTime);
+      expect(m['studentIds'], isEmpty);
+      expect(make().studentIds, isEmpty);
+    });
+
+    test('studentIds بتتقرا من المستند، وغير النصوص بتتشال', () {
+      final m = make().toCreateMap(createdAt: fakeServerTime)
+        ..['studentIds'] = ['s1', 5, 's2'];
+      expect(Group.fromMap('g1', m).studentIds, ['s1', 's2']);
+    });
+
+    test('مستند قديم من غير studentIds = فاضية (لحد الهجرة)', () {
+      final m = make().toCreateMap(createdAt: fakeServerTime)
+        ..remove('studentIds');
+      expect(Group.fromMap('g1', m).studentIds, isEmpty);
     });
 
     test('capacity بتتشال من الـ map لو null', () {
@@ -253,6 +271,8 @@ void main() {
       });
       expect(m['name'], 'رياضة');
       expect(m['assistantIds'], ['a1']);
+      // studentIds بتتحدّث بالتسجيل بس، مش بتعديل المجموعة.
+      expect(m.containsKey('studentIds'), isFalse);
     });
 
     test('toUpdateMap بتمسح السعة لو null', () {

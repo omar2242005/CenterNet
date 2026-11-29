@@ -107,6 +107,10 @@ bool slotsOverlap(GroupSlot a, GroupSlot b) {
 ///   المساعد"): B بيتحقق منهم في الـ Rules عن طريق الجلسة ← المجموعة.
 /// * [room] نص حر (مفيش feature للقاعات في P0). [capacity] اختيارية.
 /// * [monthlyFee] بالقروش (450 ج.م = 45000).
+/// * [studentIds] ids الطلاب المسجلين في المجموعة (نسخة من `student.groupIds`).
+///   المعلم/المساعد مبقاش يعمل list على الطلاب، فبيقرا الـ ids من هنا وبيجيب كل
+///   طالب بـ get. الأدمن بس هو اللي بيحدّثها (مع `groupIds` في نفس الـ Batch)،
+///   فمش بتتحط في [toUpdateMap]. مستند قديم من غير الحقل = فاضية (لحد الهجرة).
 class Group {
   final String id;
   final String centerId;
@@ -119,6 +123,7 @@ class Group {
   final int? capacity;
   final int monthlyFee;
   final List<GroupSlot> slots;
+  final List<String> studentIds;
   final GroupStatus status;
 
   /// null قبل ما السيرفر يكتب الوقت (قراءة من الكاش بعد كتابة محلية).
@@ -139,6 +144,7 @@ class Group {
     required this.slots,
     required this.status,
     required this.createdBy,
+    this.studentIds = const <String>[],
     this.createdAt,
   });
 
@@ -199,6 +205,7 @@ class Group {
     }
     final rawAssistants = map['assistantIds'];
     final rawSlots = map['slots'];
+    final rawStudentIds = map['studentIds'];
     final fee = map['monthlyFee'];
     final cap = map['capacity'];
     return Group._(
@@ -222,6 +229,9 @@ class Group {
                   ),
             )
           : const <GroupSlot>[],
+      studentIds: rawStudentIds is List
+          ? List<String>.unmodifiable(rawStudentIds.whereType<String>())
+          : const <String>[],
       status: GroupStatus.parse(map['status']),
       createdAt: _toDate(map['createdAt']),
       createdBy: createdBy,
@@ -242,6 +252,8 @@ class Group {
       if (capacity != null) 'capacity': capacity,
       'monthlyFee': monthlyFee,
       'slots': slots.map((s) => s.toMap()).toList(),
+      // المجموعة الجديدة من غير طلاب (الـ Rules بتشترط كده).
+      'studentIds': const <String>[],
       'status': status.wire,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
       'createdBy': createdBy,

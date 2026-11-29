@@ -93,11 +93,14 @@ class ExamScoresCubit extends Cubit<ExamScoresState> {
   Future<void> load() async {
     emit(state.copyWith(loading: true, clearFailure: true));
     try {
-      final roster = await _students.loadStudents();
+      final roster = await _students.loadGroupStudents(
+        group.centerId,
+        group.id,
+      );
       final saved = await _scores.loadExamScores(state.exam);
       if (isClosed) return;
       final inGroup = <Student>[
-        for (final s in roster.students)
+        for (final s in roster)
           if (!s.isArchived && s.isInGroup(group.id)) s,
       ]..sort((a, b) => a.studentNo.compareTo(b.studentNo));
       emit(
