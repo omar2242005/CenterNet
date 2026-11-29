@@ -6,4 +6,6 @@ class AssistantRouteNames {
   static const String sync = 'assistant/sync';
   static const String attendance = 'assistant/attendance';
   static const String attendanceList = 'assistant/sessions/:sessionId/attendance';
+  static const String manualAttendance =
+      'assistant/sessions/:sessionId/manual-attendance';
 }

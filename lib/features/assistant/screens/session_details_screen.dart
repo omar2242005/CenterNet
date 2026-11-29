@@ -185,6 +185,17 @@ class _DetailsBody extends StatelessWidget {
             '/${AssistantRouteNames.sessions}/${session.id}/attendance',
           ),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: l10n.manualAttendanceButton,
+          variant: AppButtonVariant.secondary,
+          icon: Icons.playlist_add_check_outlined,
+          onPressed: canScan
+              ? () => context.push(
+                  '/${AssistantRouteNames.sessions}/${session.id}/manual-attendance',
+                )
+              : null,
+        ),
       ],
     );
   }

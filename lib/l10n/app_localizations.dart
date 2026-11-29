@@ -3165,6 +3165,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جديد'**
   String get updatesNew;
+
+  /// No description provided for @manualAttendanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور يدوي'**
+  String get manualAttendanceTitle;
+
+  /// No description provided for @manualAttendanceButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور يدوي'**
+  String get manualAttendanceButton;
+
+  /// No description provided for @manualAttendanceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.'**
+  String get manualAttendanceHint;
+
+  /// No description provided for @manualAttendanceEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل طلاب الحصة اتسجلوا'**
+  String get manualAttendanceEmpty;
+
+  /// No description provided for @manualAttendanceRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور'**
+  String get manualAttendanceRecord;
+
+  /// No description provided for @manualAttendanceAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب ده متسجل بالفعل'**
+  String get manualAttendanceAlready;
+
+  /// No description provided for @manualAttendanceFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نسجل الحضور، حاول تاني'**
+  String get manualAttendanceFailed;
+
+  /// No description provided for @manualAttendanceRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل حضور {name}'**
+  String manualAttendanceRecorded(String name);
 }
 
 class _AppLocalizationsDelegate

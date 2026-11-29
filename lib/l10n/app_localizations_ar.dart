@@ -1741,4 +1741,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updatesNew => 'جديد';
+
+  @override
+  String get manualAttendanceTitle => 'حضور يدوي';
+
+  @override
+  String get manualAttendanceButton => 'حضور يدوي';
+
+  @override
+  String get manualAttendanceHint =>
+      'اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.';
+
+  @override
+  String get manualAttendanceEmpty => 'كل طلاب الحصة اتسجلوا';
+
+  @override
+  String get manualAttendanceRecord => 'حضور';
+
+  @override
+  String get manualAttendanceAlready => 'الطالب ده متسجل بالفعل';
+
+  @override
+  String get manualAttendanceFailed => 'مقدرناش نسجل الحضور، حاول تاني';
+
+  @override
+  String manualAttendanceRecorded(String name) {
+    return 'اتسجل حضور $name';
+  }
 }

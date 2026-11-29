@@ -1060,5 +1060,20 @@
   "childPaymentsPaid": "المدفوع",
   "childPaymentsRemaining": "المتبقي",
   "childPaymentsSettled": "تم السداد",
-  "updatesNew": "جديد"
+  "updatesNew": "جديد",
+  "manualAttendanceTitle": "حضور يدوي",
+  "manualAttendanceButton": "حضور يدوي",
+  "manualAttendanceHint": "اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.",
+  "manualAttendanceEmpty": "كل طلاب الحصة اتسجلوا",
+  "manualAttendanceRecord": "حضور",
+  "manualAttendanceAlready": "الطالب ده متسجل بالفعل",
+  "manualAttendanceFailed": "مقدرناش نسجل الحضور، حاول تاني",
+  "manualAttendanceRecorded": "اتسجل حضور {name}",
+  "@manualAttendanceRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
