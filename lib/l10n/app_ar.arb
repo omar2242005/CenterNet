@@ -1095,5 +1095,53 @@
   "childPaymentsPaid": "المدفوع",
   "childPaymentsRemaining": "المتبقي",
   "childPaymentsSettled": "تم السداد",
-  "updatesNew": "جديد"
+  "updatesNew": "جديد",
+  "manualAttendanceTitle": "حضور يدوي",
+  "manualAttendanceButton": "حضور يدوي",
+  "manualAttendanceHint": "اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.",
+  "manualAttendanceEmpty": "كل طلاب الحصة اتسجلوا",
+  "manualAttendanceRecord": "حضور",
+  "manualAttendanceAlready": "الطالب ده متسجل بالفعل",
+  "manualAttendanceFailed": "مقدرناش نسجل الحضور، حاول تاني",
+  "manualAttendanceRecorded": "اتسجل حضور {name}",
+  "@manualAttendanceRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceActionsMenu": "خيارات السطر",
+  "attendanceCancelAction": "إلغاء الحضور",
+  "attendanceCancelTitle": "إلغاء الحضور",
+  "attendanceCancelReasonLabel": "سبب الإلغاء",
+  "attendanceCancelReasonHint": "اكتب السبب (مطلوب)",
+  "attendanceCancelConfirm": "إلغاء الحضور",
+  "attendanceCancelDone": "اتلغى الحضور",
+  "attendanceQueueRemove": "حذف من الطابور",
+  "attendanceQueueRemoveDone": "اتشال من الطابور",
+  "attendanceTransferAction": "تحويل لطالب تاني",
+  "attendanceTransferTitle": "تحويل الحضور",
+  "attendanceTransferPick": "اختار الطالب الصح",
+  "attendanceTransferConfirm": "تحويل حضور {from} إلى {to}؟",
+  "@attendanceTransferConfirm": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTransferDone": "اتحوّل الحضور إلى {to}",
+  "@attendanceTransferDone": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTransferNoCandidates": "مفيش طالب تاني في المجموعة من غير حضور",
+  "attendanceTransferOffline": "التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع"
 }

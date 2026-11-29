@@ -45,8 +45,9 @@ class FirestoreScanRepository implements ScanRepository {
         PendingAttendanceStatus.present => AttendanceStatus.present,
         PendingAttendanceStatus.late => AttendanceStatus.lateArrival,
       },
-      method: AttendanceMethod.qr,
-      scannedAt: scan.scannedAt,
+      method: scan.method,
+      // الـ Rules بترفض scannedAt مع الإدخال اليدوي، فبنبعته للمسح بس.
+      scannedAt: scan.method == AttendanceMethod.qr ? scan.scannedAt : null,
       recordedBy: uid,
       paymentStatus: scan.paymentStatus,
     );

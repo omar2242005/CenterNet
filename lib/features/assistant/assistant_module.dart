@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/connectivity_monitor.dart';
 import '../../l10n/app_localizations.dart';
 import '../attendance/screens/attendance_list_screen.dart';
+import '../attendance/screens/manual_attendance_screen.dart';
 import '../scan/models/scan_setup.dart';
 import '../scan/repository/scan_repository.dart';
 import '../scan/screens/scan_screen.dart';
@@ -62,6 +63,17 @@ final List<RouteBase> assistantRoutes = <RouteBase>[
                   frame: (context, body) => AssistantShell(
                     current: AssistantTab.attendance,
                     title: AppLocalizations.of(context).assistantAttendanceTitle,
+                    body: body,
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: 'manual-attendance',
+                builder: (context, state) => ManualAttendanceScreen(
+                  sessionId: state.pathParameters['sessionId']!,
+                  frame: (context, body) => AssistantShell(
+                    current: AssistantTab.attendance,
+                    title: AppLocalizations.of(context).manualAttendanceTitle,
                     body: body,
                   ),
                 ),

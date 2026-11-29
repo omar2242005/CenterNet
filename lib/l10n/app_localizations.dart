@@ -3231,6 +3231,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جديد'**
   String get updatesNew;
+
+  /// No description provided for @manualAttendanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور يدوي'**
+  String get manualAttendanceTitle;
+
+  /// No description provided for @manualAttendanceButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور يدوي'**
+  String get manualAttendanceButton;
+
+  /// No description provided for @manualAttendanceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.'**
+  String get manualAttendanceHint;
+
+  /// No description provided for @manualAttendanceEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل طلاب الحصة اتسجلوا'**
+  String get manualAttendanceEmpty;
+
+  /// No description provided for @manualAttendanceRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور'**
+  String get manualAttendanceRecord;
+
+  /// No description provided for @manualAttendanceAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب ده متسجل بالفعل'**
+  String get manualAttendanceAlready;
+
+  /// No description provided for @manualAttendanceFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نسجل الحضور، حاول تاني'**
+  String get manualAttendanceFailed;
+
+  /// No description provided for @manualAttendanceRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل حضور {name}'**
+  String manualAttendanceRecorded(String name);
+
+  /// No description provided for @attendanceActionsMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات السطر'**
+  String get attendanceActionsMenu;
+
+  /// No description provided for @attendanceCancelAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelAction;
+
+  /// No description provided for @attendanceCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelTitle;
+
+  /// No description provided for @attendanceCancelReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get attendanceCancelReasonLabel;
+
+  /// No description provided for @attendanceCancelReasonHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السبب (مطلوب)'**
+  String get attendanceCancelReasonHint;
+
+  /// No description provided for @attendanceCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelConfirm;
+
+  /// No description provided for @attendanceCancelDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى الحضور'**
+  String get attendanceCancelDone;
+
+  /// No description provided for @attendanceQueueRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الطابور'**
+  String get attendanceQueueRemove;
+
+  /// No description provided for @attendanceQueueRemoveDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتشال من الطابور'**
+  String get attendanceQueueRemoveDone;
+
+  /// No description provided for @attendanceTransferAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل لطالب تاني'**
+  String get attendanceTransferAction;
+
+  /// No description provided for @attendanceTransferTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل الحضور'**
+  String get attendanceTransferTitle;
+
+  /// No description provided for @attendanceTransferPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطالب الصح'**
+  String get attendanceTransferPick;
+
+  /// No description provided for @attendanceTransferConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل حضور {from} إلى {to}؟'**
+  String attendanceTransferConfirm(String from, String to);
+
+  /// No description provided for @attendanceTransferDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحوّل الحضور إلى {to}'**
+  String attendanceTransferDone(String to);
+
+  /// No description provided for @attendanceTransferNoCandidates.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طالب تاني في المجموعة من غير حضور'**
+  String get attendanceTransferNoCandidates;
+
+  /// No description provided for @attendanceTransferOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع'**
+  String get attendanceTransferOffline;
 }
 
 class _AppLocalizationsDelegate
