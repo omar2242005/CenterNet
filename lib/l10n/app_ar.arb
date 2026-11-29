@@ -436,6 +436,17 @@
     }
   },
   "adminShortcuts": "الاختصارات",
+  "adminStatsTitle": "أرقام {month}",
+  "@adminStatsTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStatsStudents": "طالب",
+  "adminStatsPaid": "دفعوا",
+  "adminStatsLate": "متأخرين",
   "homeTeacherTitle": "رئيسية المعلم",
   "homeAssistantTitle": "رئيسية المساعد",
   "homeStudentTitle": "رئيسية الطالب",

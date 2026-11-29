@@ -682,6 +682,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminShortcuts => 'الاختصارات';
 
   @override
+  String adminStatsTitle(String month) {
+    return 'أرقام $month';
+  }
+
+  @override
+  String get adminStatsStudents => 'طالب';
+
+  @override
+  String get adminStatsPaid => 'دفعوا';
+
+  @override
+  String get adminStatsLate => 'متأخرين';
+
+  @override
   String get homeTeacherTitle => 'رئيسية المعلم';
 
   @override

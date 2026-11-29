@@ -156,7 +156,7 @@ class PaymentsCubit extends Cubit<PaymentsState> {
       if (isClosed) return;
       emit(
         _copy(
-          rows: _buildRows(_students, groups, payments),
+          rows: buildRows(_students, groups, payments),
           groups: groups,
           loading: false,
           clearFailure: true,
@@ -242,11 +242,12 @@ class PaymentsCubit extends Cubit<PaymentsState> {
       month: state.month,
     );
     if (isClosed) return;
-    emit(_copy(rows: _buildRows(_students, state.groups, payments)));
+    emit(_copy(rows: buildRows(_students, state.groups, payments)));
   }
 
   /// بناء صفوف (طالب × مجموعة): النشطين بس، والدفعة المدفوعة لو موجودة.
-  static List<PaymentRow> _buildRows(
+  /// public عشان أرقام رئيسية الأدمن تتحسب بنفس قاعدة شاشة المدفوعات بالظبط.
+  static List<PaymentRow> buildRows(
     List<Student> students,
     List<Group> groups,
     List<Payment> monthPayments,

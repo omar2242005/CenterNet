@@ -1252,6 +1252,30 @@ abstract class AppLocalizations {
   /// **'الاختصارات'**
   String get adminShortcuts;
 
+  /// No description provided for @adminStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام {month}'**
+  String adminStatsTitle(String month);
+
+  /// No description provided for @adminStatsStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب'**
+  String get adminStatsStudents;
+
+  /// No description provided for @adminStatsPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعوا'**
+  String get adminStatsPaid;
+
+  /// No description provided for @adminStatsLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرين'**
+  String get adminStatsLate;
+
   /// No description provided for @homeTeacherTitle.
   ///
   /// In ar, this message translates to:
