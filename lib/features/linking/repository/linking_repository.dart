@@ -15,7 +15,8 @@ import '../models/student_link.dart';
 ///
 /// * الربط Batch واحد: استهلاك الكود + إنشاء/تفعيل `studentLinks` + عدّادات
 ///   `linkedUsers` و`guardianCounts` (الـ Rules بتتحقق من الأربعة مع بعض).
-/// * فك الربط Batch واحد: status = unlinked + إنقاص العدّادات.
+/// * فك الربط Batch واحد: status = unlinked + إنقاص العدّادات. نفس الدالة
+///   بيستخدمها الأدمن لفك ربط أي حساب (الـ Rules بتسمح له).
 /// * الـ Rules هي الحكم: رفضها بيتحوّل لرسالة مفهومة.
 class LinkingRepository {
   LinkingRepository(
@@ -138,6 +139,10 @@ class LinkingRepository {
           'status': LinkStatus.active.wire,
           'inviteCode': id,
           if (isGuardian) 'relation': code.relation,
+          ...StudentLink.contactFields(
+            name: userData['name'] as String?,
+            phone: userData['phone'] as String?,
+          ),
         });
       } else {
         final StudentLink link;
@@ -149,6 +154,8 @@ class LinkingRepository {
             kind: expected,
             relation: isGuardian ? code.relation : null,
             inviteCode: id,
+            userName: userData['name'] as String?,
+            userPhone: userData['phone'] as String?,
           );
         } on ArgumentError {
           throw const Failure.validation('بيانات الكود ناقصة. اطلب كود جديد.');
@@ -241,7 +248,51 @@ class LinkingRepository {
     });
   }
 
-  /// فك الربط (ولي الأمر أو الطالب لنفسه).
+  /// (أدمن) كل الحسابات المربوطة (ربط نشط) بالطالب ده: حساب الطالب الأول
+  /// وبعده أولياء الأمور بترتيب وقت الربط.
+  ///
+  /// الـ Rules بتسمح للأدمن بس يعمل list على studentLinks بالشكل ده.
+  Future<List<StudentLink>> loadLinksForStudent(Student student) {
+    return ErrorMapper.guard(() async {
+      _requireUid();
+      final snap = await _db
+          .collection(FirestorePaths.studentLinks(student.centerId))
+          .where('studentId', isEqualTo: student.id)
+          .get(const GetOptions(source: Source.server))
+          .timeout(timeout);
+
+      final out = <StudentLink>[];
+      for (final doc in snap.docs) {
+        try {
+          final link = StudentLink.fromMap(doc.id, doc.data());
+          if (link.isActive) out.add(link);
+        } on FormatException {
+          continue; // مستند تالف: بنتخطاه
+        }
+      }
+      out.sort(_compareLinksForAdmin);
+      return out;
+    });
+  }
+
+  /// حساب الطالب قبل أولياء الأمور، وبعدين الأقدم ربطًا (اللي لسه مفيش وقت
+  /// ليه بيروح الآخر)، وآخر حاجة الـ id عشان الترتيب يبقى ثابت.
+  static int _compareLinksForAdmin(StudentLink a, StudentLink b) {
+    if (a.kind != b.kind) return a.kind == LinkKind.student ? -1 : 1;
+    final ta = a.createdAt;
+    final tb = b.createdAt;
+    if (ta != null && tb != null) {
+      final c = ta.compareTo(tb);
+      if (c != 0) return c;
+    } else if (ta != null) {
+      return -1;
+    } else if (tb != null) {
+      return 1;
+    }
+    return a.id.compareTo(b.id);
+  }
+
+  /// فك الربط (ولي الأمر أو الطالب لنفسه، أو الأدمن لأي حساب).
   Future<void> unlink(StudentLink link) {
     return ErrorMapper.guard(() async {
       _requireUid();

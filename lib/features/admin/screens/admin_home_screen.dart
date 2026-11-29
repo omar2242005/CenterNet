@@ -18,6 +18,7 @@ import '../../payments/payment_route_names.dart';
 import '../../staff/staff_route_names.dart';
 import '../../students/student_route_names.dart';
 import '../widgets/admin_shell.dart';
+import '../widgets/admin_stats_section.dart';
 
 /// رئيسية الأدمن: ترحيب + اسم السنتر + كروت اختصار للأقسام (جوه AdminShell).
 /// لو تحميل الاسم أو السنتر فشل بنعرض الكروت من غيرهم (مش بنعطّل الرئيسية).
@@ -134,6 +135,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ],
+              const SizedBox(height: AppSpacing.lg),
+              const AdminStatsSection(),
               const SizedBox(height: AppSpacing.lg),
               Text(l10n.adminShortcuts, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),

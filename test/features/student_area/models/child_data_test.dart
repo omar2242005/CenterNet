@@ -108,6 +108,60 @@ void main() {
     });
   });
 
+  group('buildUpdates', () {
+    ChildSummary summary({
+      required AttendanceHistory attendance,
+      List<SessionEntry> sessions = const [],
+    }) => ChildSummary(
+      attendance: attendance,
+      results: const ResultsData(items: [], average: null),
+      sessions: sessions,
+    );
+
+    final now = DateTime(2026, 11, 30, 12);
+
+    test('الحضور الملغي مش سطر حضور في آخر التحديثات', () {
+      final history = buildAttendanceHistory(
+        [
+          att('g1_20261122_1700', 'present', voided: true),
+          att('g1_20261115_1700', 'present'),
+        ],
+        {'g1': 'جبر'},
+        sessions: const [],
+        now: now,
+      );
+      // الملغي مش سطر ومش في العد، والسليم زي ما هو.
+      expect(history.rows, hasLength(1));
+      expect(history.rows.single.attendance.sessionId, 'g1_20261115_1700');
+      expect(history.total, 1);
+      expect(history.attended, 1);
+
+      final items = buildUpdates(summary(attendance: history), now);
+      final attendanceItems = items
+          .where((i) => i.kind == UpdateKind.attendance)
+          .toList();
+      expect(attendanceItems, hasLength(1));
+      expect(
+        attendanceItems.single.when,
+        parseSessionWhen('g1_20261115_1700'),
+      );
+    });
+
+    test('الحضور السليم بيظهر سطر حضور ومفيش غياب', () {
+      final history = buildAttendanceHistory(
+        [att('g1_20261122_1700', 'present')],
+        {'g1': 'جبر'},
+        sessions: const [],
+        now: now,
+      );
+      expect(history.absences, isEmpty);
+
+      final items = buildUpdates(summary(attendance: history), now);
+      expect(items.where((i) => i.kind == UpdateKind.attendance), hasLength(1));
+      expect(items.where((i) => i.kind == UpdateKind.absence), isEmpty);
+    });
+  });
+
   group('buildResults', () {
     test('المتوسط من الدرجات المحسوبة بس في الامتحانات المنشورة', () {
       final data = buildResults(

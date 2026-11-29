@@ -7,6 +7,7 @@ void main() {
     String? centerId,
     PendingAttendanceStatus? attendanceStatus,
     PendingScanStatus status = PendingScanStatus.pending,
+    AttendanceMethod method = AttendanceMethod.qr,
     ScanPaymentStatus paymentStatus = ScanPaymentStatus.unknown,
   }) => PendingScan(
     id: 'g1_20261119_1700_s1',
@@ -16,6 +17,7 @@ void main() {
     centerId: centerId,
     attendanceStatus: attendanceStatus,
     status: status,
+    method: method,
     paymentStatus: paymentStatus,
   );
 
@@ -33,8 +35,15 @@ void main() {
     expect(result.centerId, isNull);
     expect(result.attendanceStatus, isNull);
     expect(result.paymentStatus, ScanPaymentStatus.unknown);
-    // إعادة الحفظ بتضيف حقل السداد (الـ Rules بتطلبه عند المزامنة).
-    expect(result.toMap(), {...legacy, 'paymentStatus': 'unknown'});
+    // المسحة القديمة مسح QR.
+    expect(result.method, AttendanceMethod.qr);
+    // إعادة الحفظ بتضيف حقل السداد (الـ Rules بتطلبه عند المزامنة)
+    // وطريقة التسجيل.
+    expect(result.toMap(), {
+      ...legacy,
+      'method': 'qr',
+      'paymentStatus': 'unknown',
+    });
   });
 
   test('round-trip يحتفظ بحالة السداد وقت المسح', () {
@@ -76,6 +85,34 @@ void main() {
     expect(
       () => PendingScan.fromMap({...valid, 'attendanceStatus': 1}),
       throwsFormatException,
+    );
+  });
+
+  test('round-trip يحتفظ بالإدخال اليدوي', () {
+    final original = scan(method: AttendanceMethod.manual);
+
+    final result = PendingScan.fromMap(original.toMap());
+    expect(result.method, AttendanceMethod.manual);
+    expect(result.toMap()['method'], 'manual');
+  });
+
+  test('طريقة تسجيل غير معروفة مرفوضة', () {
+    final valid = scan().toMap();
+    expect(
+      () => PendingScan.fromMap({...valid, 'method': 'nfc'}),
+      throwsFormatException,
+    );
+    expect(
+      () => PendingScan.fromMap({...valid, 'method': 1}),
+      throwsFormatException,
+    );
+  });
+
+  test('copyWith يحافظ على طريقة التسجيل', () {
+    final original = scan(method: AttendanceMethod.manual);
+    expect(
+      original.copyWith(status: PendingScanStatus.synced).method,
+      AttendanceMethod.manual,
     );
   });
 

@@ -49,6 +49,12 @@ class PendingScan {
   final String? centerId;
   final PendingAttendanceStatus? attendanceStatus;
 
+  /// طريقة تسجيل الحضور: مسح QR أو إدخال يدوي من قايمة الطلاب.
+  ///
+  /// المسحات المحفوظة قبل الخطوة دي مالهاش الحقل ده، وبتتقرا [AttendanceMethod.qr]
+  /// زي ما كانت، فطابور قديم على تليفون مايتكسرش.
+  final AttendanceMethod method;
+
   /// حالة السداد لحظة المسح (بتتخزن في سجل الحضور عند المزامنة). المسحات
   /// المحفوظة قبل خطوة 4 بتقرا unknown.
   final ScanPaymentStatus paymentStatus;
@@ -62,6 +68,7 @@ class PendingScan {
     this.failReason,
     this.centerId,
     this.attendanceStatus,
+    this.method = AttendanceMethod.qr,
     this.paymentStatus = ScanPaymentStatus.unknown,
   });
 
@@ -70,6 +77,7 @@ class PendingScan {
     String? failReason,
     String? centerId,
     PendingAttendanceStatus? attendanceStatus,
+    AttendanceMethod? method,
     ScanPaymentStatus? paymentStatus,
   }) => PendingScan(
     id: id,
@@ -80,6 +88,7 @@ class PendingScan {
     failReason: failReason,
     centerId: centerId ?? this.centerId,
     attendanceStatus: attendanceStatus ?? this.attendanceStatus,
+    method: method ?? this.method,
     paymentStatus: paymentStatus ?? this.paymentStatus,
   );
 
@@ -92,6 +101,7 @@ class PendingScan {
     'failReason': failReason,
     if (centerId != null) 'centerId': centerId,
     if (attendanceStatus != null) 'attendanceStatus': attendanceStatus!.wire,
+    'method': method.wire,
     'paymentStatus': paymentStatus.wire,
   };
 
@@ -102,6 +112,7 @@ class PendingScan {
     final at = m['scannedAt'];
     final centerId = m['centerId'];
     final attendanceStatus = m['attendanceStatus'];
+    final method = m['method'];
     if (id is! String ||
         sessionId is! String ||
         studentId is! String ||
@@ -114,6 +125,9 @@ class PendingScan {
     if (attendanceStatus != null && attendanceStatus is! String) {
       throw const FormatException('attendanceStatus للمسحة غير صالح');
     }
+    if (method != null && method is! String) {
+      throw const FormatException('طريقة المسحة غير صالحة');
+    }
     return PendingScan(
       id: id,
       sessionId: sessionId,
@@ -125,6 +139,9 @@ class PendingScan {
       attendanceStatus: attendanceStatus == null
           ? null
           : PendingAttendanceStatus.parse(attendanceStatus),
+      method: method == null
+          ? AttendanceMethod.qr
+          : AttendanceMethod.parse(method),
       paymentStatus: ScanPaymentStatus.parse(m['paymentStatus']),
     );
   }

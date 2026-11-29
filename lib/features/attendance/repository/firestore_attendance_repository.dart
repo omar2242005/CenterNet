@@ -123,6 +123,69 @@ class FirestoreAttendanceRepository implements AttendanceRepository {
     });
   }
 
+  @override
+  Future<void> voidAttendance({
+    required String centerId,
+    required String attendanceId,
+    required String reason,
+  }) {
+    return ErrorMapper.guard(() async {
+      final uid = _requireUid();
+      final trimmed = reason.trim();
+      if (trimmed.isEmpty) {
+        throw const Failure.validation('لازم تكتب سبب الإلغاء.');
+      }
+      await _db
+          .doc(FirestorePaths.attendanceDoc(centerId, attendanceId))
+          .update(Attendance.toVoidMap(voidedBy: uid, reason: trimmed))
+          .timeout(timeout);
+    });
+  }
+
+  @override
+  Future<void> transferAttendance({
+    required String centerId,
+    required String sessionId,
+    required String fromStudentId,
+    required String toStudentId,
+    required String reason,
+  }) {
+    return ErrorMapper.guard(() async {
+      final uid = _requireUid();
+      final trimmed = reason.trim();
+      if (trimmed.isEmpty) {
+        throw const Failure.validation('لازم سبب للتحويل.');
+      }
+      if (fromStudentId == toStudentId) {
+        throw const Failure.validation('الطالب هو هو.');
+      }
+
+      final fromRef = _db.doc(
+        FirestorePaths.attendanceDoc(
+          centerId,
+          FirestoreIds.attendance(sessionId, fromStudentId),
+        ),
+      );
+      final created = Attendance.create(
+        centerId: centerId,
+        sessionId: sessionId,
+        studentId: toStudentId,
+        status: AttendanceStatus.present,
+        method: AttendanceMethod.manual,
+        recordedBy: uid,
+      );
+      final toRef = _db.doc(
+        FirestorePaths.attendanceDoc(centerId, created.id),
+      );
+
+      // batch واحد: إما الاتنين ينجحوا أو مفيش حاجة تتكتب.
+      final batch = _db.batch()
+        ..update(fromRef, Attendance.toVoidMap(voidedBy: uid, reason: trimmed))
+        ..set(toRef, created.toCreateMap());
+      await batch.commit().timeout(timeout);
+    });
+  }
+
   String _requireUid() {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw const Failure.permission();

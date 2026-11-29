@@ -390,6 +390,140 @@ describe('قراءة الربط', () => {
   });
 });
 
+describe('اسم وموبايل صاحب الحساب على الربط', () => {
+  const contact = { userName: 'منى حسن', userPhone: '01099998888' };
+
+  it('ولي الأمر يربط ومعاه الاسم والموبايل', async () => {
+    await assertSucceeds(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian', link: contact,
+    }));
+  });
+  it('الطالب كمان ينفع يسجّل اسمه وموبايله', async () => {
+    await assertSucceeds(linkBatch(as('stu1'), {
+      uid: 'stu1', code: 'STUD0001', sid: 's1', kind: 'student', link: contact,
+    }));
+  });
+  it('الحقلين اختياريين: الربط من غيرهم لسه شغال', async () => {
+    await assertSucceeds(linkBatch(as('gu1'), { uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian' }));
+  });
+  it('اسم أطول من 80 أو موبايل أطول من 20 مرفوض', async () => {
+    await assertFails(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian', link: { userName: 'ا'.repeat(81) },
+    }));
+    await assertFails(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian', link: { userPhone: '1'.repeat(21) },
+    }));
+  });
+  it('الحد بالظبط (80 و 20) ينفع', async () => {
+    await assertSucceeds(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian',
+      link: { userName: 'ا'.repeat(80), userPhone: '1'.repeat(20) },
+    }));
+  });
+  it('قيمة مش نص مرفوضة', async () => {
+    await assertFails(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian', link: { userName: 123 },
+    }));
+    await assertFails(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian', link: { userPhone: 1099998888 },
+    }));
+  });
+  it('أي حقل زيادة تاني لسه مرفوض', async () => {
+    await assertFails(linkBatch(as('gu1'), {
+      uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian', link: { ...contact, nickname: 'x' },
+    }));
+  });
+  it('مينفعش تعدّل الاسم على ربط نشط', async () => {
+    await assertSucceeds(linkBatch(as('gu1'), { uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian' }));
+    await assertFails(updateDoc(doc(as('gu1'), `centers/${A}/studentLinks/gu1_s1`), { userName: 'تاني' }));
+    await assertFails(updateDoc(doc(as('adminA'), `centers/${A}/studentLinks/gu1_s1`), { userName: 'تاني' }));
+  });
+  it('إعادة الربط بعد الفك بتحدّث الاسم والموبايل', async () => {
+    await assertSucceeds(linkBatch(as('gu1'), { uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian' }));
+    await assertSucceeds(unlinkBatch(as('gu1'), { uid: 'gu1', sid: 's1', kind: 'guardian' }));
+    const db = as('gu1');
+    const b = writeBatch(db);
+    b.update(doc(db, 'inviteCodes/GUARD003'), { usedBy: 'gu1' });
+    b.update(doc(db, `centers/${A}/studentLinks/gu1_s1`), {
+      status: 'active', inviteCode: 'GUARD003', relation: 'أب', ...contact,
+    });
+    b.set(doc(db, `centers/${A}/linkedUsers/gu1`), { count: increment(1), sid: 's1' }, { merge: true });
+    b.set(doc(db, `centers/${A}/guardianCounts/s1`), { count: increment(1) }, { merge: true });
+    await assertSucceeds(b.commit());
+  });
+  it('إعادة الربط باسم طويل مرفوضة', async () => {
+    await assertSucceeds(linkBatch(as('gu1'), { uid: 'gu1', code: 'GUARD001', sid: 's1', kind: 'guardian' }));
+    await assertSucceeds(unlinkBatch(as('gu1'), { uid: 'gu1', sid: 's1', kind: 'guardian' }));
+    const db = as('gu1');
+    const b = writeBatch(db);
+    b.update(doc(db, 'inviteCodes/GUARD003'), { usedBy: 'gu1' });
+    b.update(doc(db, `centers/${A}/studentLinks/gu1_s1`), {
+      status: 'active', inviteCode: 'GUARD003', relation: 'أب', userName: 'ا'.repeat(81),
+    });
+    b.set(doc(db, `centers/${A}/linkedUsers/gu1`), { count: increment(1), sid: 's1' }, { merge: true });
+    b.set(doc(db, `centers/${A}/guardianCounts/s1`), { count: increment(1) }, { merge: true });
+    await assertFails(b.commit());
+  });
+});
+
+describe('الأدمن بيشوف حسابات الطالب ويفك ربطها', () => {
+  beforeEach(async () => {
+    await presetLink({ uid: 'stu1', sid: 's1', kind: 'student', code: 'PRESET01' });
+    await presetLink({ uid: 'gu1', sid: 's1', kind: 'guardian', code: 'PRESET02' });
+    await presetLink({ uid: 'gu2', sid: 's2', kind: 'guardian', code: 'PRESET03' });
+  });
+
+  const byStudent = (db, sid) =>
+    getDocs(query(collection(db, `centers/${A}/studentLinks`), where('studentId', '==', sid)));
+
+  it('الأدمن يعمل list بالطالب ويجيب حساباته بس', async () => {
+    const snap = await assertSucceeds(byStudent(as('adminA'), 's1'));
+    const uids = snap.docs.map((d) => d.data().uid).sort();
+    if (JSON.stringify(uids) !== JSON.stringify(['gu1', 'stu1'])) {
+      throw new Error(`حسابات غلط: ${uids}`);
+    }
+  });
+
+  it('ولي الأمر مينفعش يعمل list بالطالب (يشوف حسابات غيره)', async () => {
+    await assertFails(byStudent(as('gu1'), 's1'));
+    await assertFails(byStudent(as('stu1'), 's1'));
+  });
+
+  it('حد من برّه السنتر مينفعش', async () => {
+    await assertFails(byStudent(as('evil'), 's1'));
+  });
+
+  it('الأدمن يفك ربط حساب الطالب نفسه والعدّاد بينقص', async () => {
+    await assertSucceeds(unlinkBatch(as('adminA'), { uid: 'stu1', sid: 's1', kind: 'student' }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      const l = await getDoc(doc(db, `centers/${A}/studentLinks/stu1_s1`));
+      const m = await getDoc(doc(db, `centers/${A}/linkedUsers/stu1`));
+      if (l.data().status !== 'unlinked') throw new Error('الربط لازم يبقى unlinked');
+      if (m.data().count !== 0) throw new Error('عدّاد المستخدم لازم يبقى 0');
+      // الطالب نفسه فاضل في السنتر.
+      const st = await getDoc(doc(db, `centers/${A}/students/s1`));
+      if (!st.exists() || st.data().status !== 'active') throw new Error('الطالب لازم يفضل زي ما هو');
+    });
+  });
+
+  it('الأدمن يفك ربط ولي أمر والعدّاد بتاع الأولياء بينقص', async () => {
+    await assertSucceeds(unlinkBatch(as('adminA'), { uid: 'gu1', sid: 's1', kind: 'guardian' }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const c = await getDoc(doc(ctx.firestore(), `centers/${A}/guardianCounts/s1`));
+      if (c.data().count !== 0) throw new Error('عدّاد الأولياء لازم يبقى 0');
+    });
+  });
+
+  it('بعد فك الربط الحساب يفقد القراءة وميظهرش كنشط', async () => {
+    await assertSucceeds(unlinkBatch(as('adminA'), { uid: 'gu1', sid: 's1', kind: 'guardian' }));
+    await assertFails(getDoc(doc(as('gu1'), `centers/${A}/students/s1`)));
+    const snap = await assertSucceeds(byStudent(as('adminA'), 's1'));
+    const active = snap.docs.filter((d) => d.data().status === 'active').map((d) => d.data().uid);
+    if (JSON.stringify(active) !== JSON.stringify(['stu1'])) throw new Error(`النشطين غلط: ${active}`);
+  });
+});
+
 describe('قراءة الطالب/ولي الأمر للبيانات', () => {
   beforeEach(async () => {
     await presetLink({ uid: 'stu1', sid: 's1', kind: 'student' });
