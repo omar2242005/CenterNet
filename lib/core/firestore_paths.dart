@@ -61,6 +61,12 @@ abstract final class FirestorePaths {
   static String studentLink(String centerId, String uid, String studentId) =>
       '${studentLinks(centerId)}/${FirestoreIds.studentLink(uid, studentId)}';
 
+  /// آخر مرة المستخدم فتح تحديثات طالب: `uid_studentId` (زي id الربط).
+  static String updateReads(String centerId) =>
+      '${center(centerId)}/updateReads';
+  static String updateRead(String centerId, String uid, String studentId) =>
+      '${updateReads(centerId)}/${FirestoreIds.studentLink(uid, studentId)}';
+
   /// طلبات الربط (الطالب/ولي الأمر يطلب من الأدمن): `uid_studentNo`.
   static String linkRequests(String centerId) =>
       '${center(centerId)}/linkRequests';
