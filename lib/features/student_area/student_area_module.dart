@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +20,7 @@ import 'screens/updates_screen.dart';
 /// سطر الـ DI بتاع الـ feature.
 void registerStudentArea(GetIt g) {
   g.registerLazySingleton<StudentDataRepository>(
-    () => StudentDataRepository(g<FirebaseFirestore>()),
+    () => StudentDataRepository(g<FirebaseFirestore>(), g<FirebaseAuth>()),
   );
 }
 

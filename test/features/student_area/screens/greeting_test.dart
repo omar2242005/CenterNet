@@ -48,6 +48,12 @@ class _FailingStudentData implements StudentDataRepository {
   @override
   Future<List<MonthlyDue>> loadPayments(Student s) async =>
       throw const Failure.network();
+
+  @override
+  Future<DateTime?> loadUpdatesSeenAt(Student s) async => null;
+
+  @override
+  Future<void> markUpdatesSeen(Student s) async {}
 }
 
 /// التحية في رئيسية الطالب وولي الأمر، زي رئيسية المعلم والمساعد.

@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/errors/error_mapper.dart';
+import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../attendance/models/attendance.dart';
 import '../../grades/models/exam.dart';
@@ -16,9 +18,10 @@ import '../models/monthly_due.dart';
 ///
 /// قراءة فقط. الـ Rules هي الحكم: الطالب المربوط بس، والامتحانات المنشورة بس.
 class StudentDataRepository {
-  StudentDataRepository(this._db);
+  StudentDataRepository(this._db, this._auth);
 
   final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
 
   static const Duration timeout = Duration(seconds: 20);
 
@@ -162,6 +165,30 @@ class StudentDataRepository {
         }
       }
       return buildMonthlyDues(groups, payments, DateTime.now());
+    });
+  }
+
+  DocumentReference<Map<String, dynamic>> _seenRef(Student s) {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw const Failure.permission();
+    return _db.doc(FirestorePaths.updateRead(s.centerId, uid, s.id));
+  }
+
+  /// آخر مرة المستخدم فتح تحديثات الطالب ده، أو null لو عمره ما فتحها.
+  Future<DateTime?> loadUpdatesSeenAt(Student s) {
+    return ErrorMapper.guard(() async {
+      final snap = await _seenRef(s).get().timeout(timeout);
+      final seenAt = snap.data()?['seenAt'];
+      return seenAt is Timestamp ? seenAt.toDate() : null;
+    });
+  }
+
+  /// بيسجّل إن المستخدم شاف تحديثات الطالب دلوقتي.
+  Future<void> markUpdatesSeen(Student s) {
+    return ErrorMapper.guard(() async {
+      await _seenRef(s)
+          .set(<String, dynamic>{'seenAt': FieldValue.serverTimestamp()})
+          .timeout(timeout);
     });
   }
 
