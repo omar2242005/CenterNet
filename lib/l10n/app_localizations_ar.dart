@@ -682,6 +682,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminShortcuts => 'الاختصارات';
 
   @override
+  String adminStatsTitle(String month) {
+    return 'أرقام $month';
+  }
+
+  @override
+  String get adminStatsStudents => 'طالب';
+
+  @override
+  String get adminStatsPaid => 'دفعوا';
+
+  @override
+  String get adminStatsLate => 'متأخرين';
+
+  @override
   String get homeTeacherTitle => 'رئيسية المعلم';
 
   @override
@@ -1766,6 +1780,87 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updatesNew => 'جديد';
+
+  @override
+  String get manualAttendanceTitle => 'حضور يدوي';
+
+  @override
+  String get manualAttendanceButton => 'حضور يدوي';
+
+  @override
+  String get manualAttendanceHint =>
+      'اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.';
+
+  @override
+  String get manualAttendanceEmpty => 'كل طلاب الحصة اتسجلوا';
+
+  @override
+  String get manualAttendanceRecord => 'حضور';
+
+  @override
+  String get manualAttendanceAlready => 'الطالب ده متسجل بالفعل';
+
+  @override
+  String get manualAttendanceFailed => 'مقدرناش نسجل الحضور، حاول تاني';
+
+  @override
+  String manualAttendanceRecorded(String name) {
+    return 'اتسجل حضور $name';
+  }
+
+  @override
+  String get attendanceActionsMenu => 'خيارات السطر';
+
+  @override
+  String get attendanceCancelAction => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelTitle => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelReasonLabel => 'سبب الإلغاء';
+
+  @override
+  String get attendanceCancelReasonHint => 'اكتب السبب (مطلوب)';
+
+  @override
+  String get attendanceCancelConfirm => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelDone => 'اتلغى الحضور';
+
+  @override
+  String get attendanceQueueRemove => 'حذف من الطابور';
+
+  @override
+  String get attendanceQueueRemoveDone => 'اتشال من الطابور';
+
+  @override
+  String get attendanceTransferAction => 'تحويل لطالب تاني';
+
+  @override
+  String get attendanceTransferTitle => 'تحويل الحضور';
+
+  @override
+  String get attendanceTransferPick => 'اختار الطالب الصح';
+
+  @override
+  String attendanceTransferConfirm(String from, String to) {
+    return 'تحويل حضور $from إلى $to؟';
+  }
+
+  @override
+  String attendanceTransferDone(String to) {
+    return 'اتحوّل الحضور إلى $to';
+  }
+
+  @override
+  String get attendanceTransferNoCandidates =>
+      'مفيش طالب تاني في المجموعة من غير حضور';
+
+  @override
+  String get attendanceTransferOffline =>
+      'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع';
 
   @override
   String absenceSummary(int absent, int total) {
