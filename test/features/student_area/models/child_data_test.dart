@@ -191,4 +191,24 @@ void main() {
       expect(history.attended, 1);
     });
   });
+  group('isUnread', () {
+    final now = DateTime(2026, 11, 15, 12);
+    UpdateItem item(DateTime? when) =>
+        UpdateItem(kind: UpdateKind.attendance, title: 'جبر', when: when);
+
+    test('عمره ما فتح الشاشة: كل اللي حصل يعتبر جديد', () {
+      expect(isUnread(item(DateTime(2026, 11, 1)), null, now), isTrue);
+    });
+
+    test('اللي حصل بعد آخر فتح جديد، وقبله مقروء', () {
+      final seen = DateTime(2026, 11, 10);
+      expect(isUnread(item(DateTime(2026, 11, 12)), seen, now), isTrue);
+      expect(isUnread(item(DateTime(2026, 11, 9)), seen, now), isFalse);
+    });
+
+    test('الحصة الجاية وسطر من غير تاريخ مش جديد', () {
+      expect(isUnread(item(DateTime(2026, 11, 20)), null, now), isFalse);
+      expect(isUnread(item(null), null, now), isFalse);
+    });
+  });
 }
