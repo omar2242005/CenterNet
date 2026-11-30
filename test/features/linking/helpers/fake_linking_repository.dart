@@ -30,15 +30,21 @@ class FakeLinkingRepository implements LinkingRepository {
   Failure? unlinkFailure;
 
   final List<String> redeemedCodes = <String>[];
+  final List<String> redeemedGrades = <String>[];
   final List<StudentLink> unlinked = <StudentLink>[];
 
   /// سجل الاستدعاءات.
   final List<String> calls = <String>[];
 
   @override
-  Future<void> redeem(String raw, {required LinkKind expected}) async {
+  Future<void> redeem(
+    String raw, {
+    required LinkKind expected,
+    String grade = '',
+  }) async {
     if (failure != null) throw failure!;
     redeemedCodes.add(raw);
+    redeemedGrades.add(grade);
   }
 
   @override
