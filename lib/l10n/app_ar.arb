@@ -1243,5 +1243,6 @@
   "chooseCenterUnnamed": "سنتر بدون اسم",
   "chooseCenterCurrent": "الحالي",
   "chooseCenterEmpty": "لا توجد سناتر في حسابك.",
-  "switchCenterAction": "تبديل السنتر"
+  "switchCenterAction": "تبديل السنتر",
+  "addCenterAction": "إضافة سنتر بكود"
 }

@@ -13,6 +13,7 @@ import '../../auth/auth_route_names.dart';
 import '../cubit/choose_center_cubit.dart';
 import '../models/user_centers.dart';
 import '../repository/my_centers_repository.dart';
+import '../widgets/add_center_button.dart';
 
 /// اختيار السنتر الحالي لحساب في أكتر من سنتر (معلم أو طالب).
 /// بيظهر بعد تسجيل الدخول، وكمان من "تبديل السنتر" في حسابي.
@@ -82,6 +83,11 @@ class _ChooseCenterView extends StatelessWidget {
                       ],
                     ),
                   ),
+                const SizedBox(height: AppSpacing.sm),
+                AddCenterButton(
+                  accountType: data.accountType,
+                  onReturn: cubit.load,
+                ),
               ],
             ),
           ),

@@ -42,14 +42,23 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   StaffRoutes.list: _admin,
   StaffRoutes.inviteTeacher: _admin,
   StaffRoutes.inviteAssistant: _admin,
-  StaffRoutes.join: {HomeDestination.joinCenter},
+  // المعلم المسجّل يضيف سنتر تاني ("إضافة سنتر"). المساعد والأدمن لأ.
+  StaffRoutes.join: {
+    HomeDestination.joinCenter,
+    HomeDestination.teacher,
+    HomeDestination.chooseCenter,
+  },
   // matchedLocation دايمًا بشرطة مائلة في الأول.
   '/${AssistantRouteNames.scan}': {
     HomeDestination.assistant,
     HomeDestination.teacher,
   },
   // الطالب وولي الأمر (Person 3)
-  LinkRoutes.enter: {HomeDestination.student, HomeDestination.guardian},
+  LinkRoutes.enter: {
+    HomeDestination.student,
+    HomeDestination.guardian,
+    HomeDestination.chooseCenter,
+  },
   ChildRoutes.schedule: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.attendance: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.results: {HomeDestination.student, HomeDestination.guardian},
@@ -99,8 +108,8 @@ String? guardRoute({
   }
 
   if (!emailVerified) {
-    final ok = location == AuthRoutes.verifyEmail ||
-        _publicPaths.contains(location);
+    final ok =
+        location == AuthRoutes.verifyEmail || _publicPaths.contains(location);
     return ok ? null : AuthRoutes.verifyEmail;
   }
 

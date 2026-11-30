@@ -592,5 +592,6 @@
   "chooseCenterUnnamed": "Unnamed center",
   "chooseCenterCurrent": "Current",
   "chooseCenterEmpty": "There are no centers in your account.",
-  "switchCenterAction": "Switch center"
+  "switchCenterAction": "Switch center",
+  "addCenterAction": "Add a center with a code"
 }

@@ -2032,4 +2032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchCenterAction => 'Switch center';
+
+  @override
+  String get addCenterAction => 'Add a center with a code';
 }
