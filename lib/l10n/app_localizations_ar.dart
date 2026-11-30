@@ -2013,4 +2013,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get switchCenterAction => 'تبديل السنتر';
+
+  @override
+  String get addCenterAction => 'إضافة سنتر بكود';
 }

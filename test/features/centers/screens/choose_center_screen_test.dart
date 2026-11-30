@@ -78,4 +78,19 @@ void main() {
     expect(session.centerConfirmed, isTrue);
     expect(find.text('GATE'), findsOneWidget);
   });
+
+  testWidgets('زرار إضافة سنتر بيظهر للمعلم والطالب بس', (tester) async {
+    for (final t in ['teacher', 'student']) {
+      repo.accountType = t;
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(arL10n.addCenterAction), findsOneWidget, reason: t);
+    }
+    for (final t in ['guardian', 'assistant', null]) {
+      repo.accountType = t;
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(arL10n.addCenterAction), findsNothing, reason: '$t');
+    }
+  });
 }

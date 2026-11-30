@@ -29,9 +29,16 @@ class MyCenter {
 
 /// سناتر الحساب والسنتر الحالي.
 class MyCenters {
-  const MyCenters({required this.currentId, required this.centers});
+  const MyCenters({
+    required this.currentId,
+    required this.centers,
+    this.accountType,
+  });
 
   final String? currentId;
+
+  /// `users.accountType` (للتوجيه فقط): بيحدد زرار "إضافة سنتر" المناسب.
+  final String? accountType;
   final List<MyCenter> centers;
 
   bool get hasMany => centers.length > 1;

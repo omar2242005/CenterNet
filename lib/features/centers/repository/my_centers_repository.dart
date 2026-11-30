@@ -60,6 +60,7 @@ class FirestoreMyCentersRepository implements MyCentersRepository {
       return MyCenters(
         currentId: current is String ? current : null,
         centers: centers,
+        accountType: data?['accountType'] as String?,
       );
     });
   }

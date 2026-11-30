@@ -131,7 +131,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
               ),
               if (user.accountType == AccountType.student ||
                   user.accountType == AccountType.teacher)
-                const SwitchCenterButton(),
+                SwitchCenterButton(accountType: user.accountType.wire),
               if (user.accountType == AccountType.student) ...[
                 const SizedBox(height: AppSpacing.sm),
                 const UnlinkStudentSection(),

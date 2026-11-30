@@ -142,14 +142,16 @@ void main() {
           HomeRoutes.guardian);
     });
 
-    test('إنشاء السنتر لمن معندوش سنتر بس، وقبول الكود للموظف بس', () {
+    test('إنشاء السنتر لمن معندوش سنتر بس، وقبول الكود للموظف (المعلم المسجّل كمان)', () {
       expect(g(CenterRoutes.create, role: HomeDestination.createCenter),
           isNull);
       expect(g(CenterRoutes.create, role: HomeDestination.admin),
           HomeRoutes.admin);
       expect(g(StaffRoutes.join, role: HomeDestination.joinCenter), isNull);
-      expect(g(StaffRoutes.join, role: HomeDestination.teacher),
-          HomeRoutes.teacher);
+      // المعلم المسجّل يضيف سنتر تاني، والمساعد لأ.
+      expect(g(StaffRoutes.join, role: HomeDestination.teacher), isNull);
+      expect(g(StaffRoutes.join, role: HomeDestination.assistant),
+          HomeRoutes.assistant);
       // مستخدم من غير سنتر مينفعش يفتح إعدادات السنتر.
       expect(g(CenterRoutes.settings, role: HomeDestination.createCenter),
           CenterRoutes.create);

@@ -3655,6 +3655,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تبديل السنتر'**
   String get switchCenterAction;
+
+  /// No description provided for @addCenterAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سنتر بكود'**
+  String get addCenterAction;
 }
 
 class _AppLocalizationsDelegate
