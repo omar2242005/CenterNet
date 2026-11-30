@@ -1282,12 +1282,6 @@ abstract class AppLocalizations {
   /// **'متأخرين'**
   String get adminStatsLate;
 
-  /// No description provided for @adminGroupRequestsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلبات التسجيل في المجموعات'**
-  String get adminGroupRequestsTitle;
-
   /// No description provided for @homeTeacherTitle.
   ///
   /// In ar, this message translates to:

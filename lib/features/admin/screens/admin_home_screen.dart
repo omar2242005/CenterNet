@@ -11,7 +11,6 @@ import '../../auth/repository/auth_repository.dart';
 import '../../centers/center_route_names.dart';
 import '../../centers/repository/centers_repository.dart';
 import '../../grades/grade_route_names.dart';
-import '../../group_requests/group_request_route_names.dart';
 import '../../groups/group_route_names.dart';
 import '../../groups/models/group.dart';
 import '../../groups/repository/groups_repository.dart';
@@ -56,12 +55,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     final shortcuts = <_Shortcut>[
       _Shortcut(Icons.school_outlined, l10n.studentsListTitle, StudentRoutes.list),
       _Shortcut(Icons.groups_outlined, l10n.groupsListTitle, GroupRoutes.list),
-      _Shortcut(
-        Icons.how_to_reg_outlined,
-        l10n.adminGroupRequestsTitle,
-        GroupRequestRoutes.admin,
-        push: true,
-      ),
       _Shortcut(Icons.badge_outlined, l10n.staffListTitle, StaffRoutes.list),
       _Shortcut(
         Icons.school_outlined,

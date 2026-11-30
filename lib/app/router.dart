@@ -6,7 +6,6 @@ import '../features/assistant/assistant_module.dart';
 import '../features/auth/auth_module.dart';
 import '../features/centers/centers_module.dart';
 import '../features/grades/grades_module.dart';
-import '../features/group_requests/group_requests_module.dart';
 import '../features/groups/groups_module.dart';
 import '../features/home/home_module.dart';
 import '../features/linking/linking_module.dart';
@@ -27,7 +26,6 @@ final List<RouteBase> featureRoutes = <RouteBase>[
   ...centerRoutes,
   ...staffRoutes,
   ...groupRoutes,
-  ...groupRequestRoutes,
   ...gradeRoutes,
   ...assistantRoutes,
   ...teacherRoutes,

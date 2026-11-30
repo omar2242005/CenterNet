@@ -10,7 +10,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../group_requests/group_request_route_names.dart';
 import '../../students/models/student.dart';
 import '../cubit/child_data_cubit.dart';
 import '../models/child_data.dart';
@@ -35,14 +34,6 @@ class ScheduleScreen extends StatelessWidget {
         current: ChildTab.schedule,
         title: l10n.areaScheduleTitle,
         student: student,
-        actions: [
-          IconButton(
-            tooltip: 'التسجيل في مجموعة',
-            icon: const Icon(Icons.group_add_outlined),
-            onPressed: () =>
-                context.push(GroupRequestRoutes.join, extra: student),
-          ),
-        ],
         body: Builder(
           builder: (context) {
             final cubit = context.read<ChildDataCubit<List<SessionEntry>>>();

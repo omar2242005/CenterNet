@@ -699,9 +699,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminStatsLate => 'متأخرين';
 
   @override
-  String get adminGroupRequestsTitle => 'طلبات التسجيل في المجموعات';
-
-  @override
   String get homeTeacherTitle => 'رئيسية المعلم';
 
   @override

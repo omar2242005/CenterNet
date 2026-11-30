@@ -11,7 +11,6 @@ import '../features/linking/link_route_names.dart';
 import '../features/staff/staff_route_names.dart';
 import '../features/student_area/child_route_names.dart';
 import '../features/students/student_route_names.dart';
-import '../features/group_requests/group_request_route_names.dart';
 import '../features/groups/group_route_names.dart';
 import 'di.dart';
 import 'router.dart';
@@ -52,8 +51,6 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   ChildRoutes.exam: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.updates: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.payments: {HomeDestination.student, HomeDestination.guardian},
-  GroupRequestRoutes.admin: _admin,
-  GroupRequestRoutes.join: {HomeDestination.student, HomeDestination.guardian},
 };
 
 /// المسار نفسه وكل اللي تحته (`/students` و`/students/new` ...).
