@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -19,6 +18,7 @@ import '../../sessions/cubit/group_sessions_cubit.dart';
 import '../../sessions/models/session.dart';
 import '../../sessions/repository/sessions_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// حصص مجموعة: القادمة (من النهارده) أو السابقة، توليد الأسابيع الجاية،
 /// إلغاء، وفتح حضور أي حصة لمراجعته وتصحيحه.
@@ -268,7 +268,7 @@ class _SessionTile extends StatelessWidget {
                 Text(
                   '${formatTime(l10n, start)} - ${formatTime(l10n, end)}',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ],

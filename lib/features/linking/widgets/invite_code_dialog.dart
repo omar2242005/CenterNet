@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/invite_code.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// بوكس عرض كود الدعوة (طالب/ولي أمر): الكود + تاريخ الانتهاء + نسخ.
 Future<void> showInviteCodeDialog(BuildContext context, InviteCode invite) {
@@ -33,7 +33,7 @@ Future<void> showInviteCodeDialog(BuildContext context, InviteCode invite) {
           Text(
             l10n.linkIssueExpires(formatDate(l10n, invite.expiresAt)),
             style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
           ),
         ],

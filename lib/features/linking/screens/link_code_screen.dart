@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/link_code_generator.dart';
 import '../../../core/utils/school_grades.dart';
@@ -18,6 +17,7 @@ import '../models/invite_code.dart';
 import '../models/student_link.dart';
 import '../repository/linking_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة إدخال كود الربط: واحدة للطالب ولولي الأمر (حسب [kind]).
 /// فيها نص الموافقة، ولازم المستخدم يوافق قبل الربط. بترجّع `true` لو الربط نجح.
@@ -139,7 +139,7 @@ class _LinkCodeViewState extends State<_LinkCodeView> {
                             )
                           : l10n.linkConsentStudent,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                     ),
                     CheckboxListTile(

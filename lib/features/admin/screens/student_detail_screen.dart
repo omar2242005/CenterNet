@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/firestore_paths.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -20,6 +19,7 @@ import '../../students/models/student.dart';
 import '../../students/repository/students_repository.dart';
 import '../../students/student_route_names.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// ملف الطالب: كارت الـ QR (من غير نت) + البيانات + أكواد الربط + الحسابات
 /// المربوطة (عرض وفك ربط) + تعديل + أرشفة/استرجاع.
@@ -88,7 +88,7 @@ class _StudentDetailView extends StatelessWidget {
                   l10n.studentQrHint,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ),

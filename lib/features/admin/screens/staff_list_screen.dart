@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
@@ -16,6 +15,7 @@ import '../../staff/models/staff_member.dart';
 import '../../staff/models/staff_role_text.dart';
 import '../../staff/repository/staff_repository.dart';
 import '../../staff/staff_route_names.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة "الموظفون" (للأدمن): قائمة الأعضاء، وتغيير الدور، وتعطيل/تفعيل العضو.
 class StaffListScreen extends StatelessWidget {
@@ -193,8 +193,8 @@ class _StaffTile extends StatelessWidget {
                   member.name,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: member.active
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? context.palette.textPrimary
+                        : context.palette.textSecondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),

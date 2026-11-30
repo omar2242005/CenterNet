@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -17,6 +16,7 @@ import '../../grades/grade_route_names.dart';
 import '../../grades/models/exam.dart';
 import '../../grades/repositories/exams_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// امتحانات مجموعة: قايمة + إنشاء + نشر وإلغاء نشر.
 class ExamsListScreen extends StatelessWidget {
@@ -68,7 +68,7 @@ class _ExamsListView extends StatelessWidget {
           Text(
             group.name,
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+                ?.copyWith(color: context.palette.textSecondary),
           ),
         ],
       ),
@@ -154,7 +154,7 @@ class _ExamTile extends StatelessWidget {
             '${fmtDate(l10n, exam.date)} · '
             '${l10n.examMaxLabel(fmtScore(exam.maxScore))}',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
+              color: context.palette.textSecondary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

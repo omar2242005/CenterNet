@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
@@ -17,6 +16,7 @@ import '../models/payment.dart';
 import '../repositories/payments_repository.dart';
 import 'cancel_payment_dialog.dart';
 import 'record_payment_sheet.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// قسم "حساب الرسوم" في ملف الطالب (أدمن): سجل السداد + تسجيل/إلغاء دفعة.
 class StudentPaymentsSection extends StatelessWidget {
@@ -90,7 +90,7 @@ class _SectionView extends StatelessWidget {
                   Text(
                     l10n.paymentsEmpty,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   )
                 else
@@ -115,7 +115,7 @@ class _SectionView extends StatelessWidget {
                   Text(
                     l10n.paymentsNoGroups,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ],
@@ -171,7 +171,7 @@ class _PaymentRow extends StatelessWidget {
                 Text(
                   formatMoney(l10n, payment.amount.round()),
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
                 if (!payment.isPaid && payment.cancelReason != null) ...[
@@ -179,7 +179,7 @@ class _PaymentRow extends StatelessWidget {
                   Text(
                     l10n.paymentsCancelledReason(payment.cancelReason!),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ],

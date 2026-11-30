@@ -16,6 +16,7 @@ import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import '../../../core/utils/cairo_time.dart';
 import '../widgets/assistant_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية المساعد: تحية + حالة الاتصال + عدد حصص النهارده + كارت الحصة
 /// الجارية وزر "ابدأ المسح" (تحضير للأوفلاين).
@@ -92,15 +93,15 @@ class _HomeBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.assistantTodayCount(data.todaySessions.length),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.palette.textSecondary),
         ),
         const SizedBox(height: AppSpacing.lg),
         if (data.currentSession == null)
           AppCard(
             child: Row(
               children: [
-                const Icon(Icons.event_busy_outlined,
-                    color: AppColors.textSecondary),
+                Icon(Icons.event_busy_outlined,
+                    color: context.palette.textSecondary),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(child: Text(l10n.assistantNoCurrentSession)),
               ],
@@ -153,13 +154,13 @@ class _CurrentSessionCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             '${formatTime(l10n, start)} - ${formatTime(l10n, end)}',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
           if (group != null && group.room.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               '${l10n.sessionRoomLabel}: ${group.room}',
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.palette.textSecondary),
             ),
           ],
           const SizedBox(height: AppSpacing.md),

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -14,6 +13,7 @@ import '../cubit/child_data_cubit.dart';
 import '../models/child_data.dart';
 import '../repository/student_data_repository.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// متابعة الابن (ولي الأمر): حضور الشهر الحالي ونتايجه + الحصة الجاية.
 class ChildOverviewScreen extends StatelessWidget {
@@ -67,7 +67,7 @@ class _Overview extends StatelessWidget {
     final theme = Theme.of(context);
     final now = DateTime.now();
     final secondary = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     final att = monthAttendance(summary.attendance, now);
     final average = monthAverage(summary.results, now);

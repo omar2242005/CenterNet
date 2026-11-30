@@ -17,6 +17,7 @@ import '../../students/repository/students_repository.dart';
 import '../../students/student_route_names.dart';
 import '../cubit/admin_home_stats_cubit.dart';
 import '../models/admin_home_stats.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// كروت أرقام رئيسية الأدمن: عدد الطلاب · مدفوع · متأخر (الشهر الحالي).
 /// الضغط على كارت الطلاب بيفتح قايمة الطلاب، وعلى المدفوع/المتأخر بيفتح
@@ -152,7 +153,7 @@ class _StatCard extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
+              color: context.palette.textSecondary,
             ),
           ),
         ],

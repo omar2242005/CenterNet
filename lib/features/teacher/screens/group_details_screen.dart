@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
@@ -16,6 +15,7 @@ import '../repository/group_attendance_repository.dart';
 import '../../../core/widgets/app_page.dart';
 import 'package:go_router/go_router.dart';
 import '../student_absence_args.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تفاصيل مجموعة: الطلبة وغياب كل واحد + زرار الامتحانات.
 class GroupDetailsScreen extends StatelessWidget {
@@ -62,7 +62,7 @@ class _GroupDetailsView extends StatelessWidget {
                         state.sessionsCount,
                       ),
                       style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.textSecondary),
+                          ?.copyWith(color: context.palette.textSecondary),
                     ),
                   ),
                 ),
@@ -133,7 +133,7 @@ class _StudentRow extends StatelessWidget {
                   Text(
                     l10n.studentNumber(student.studentNo),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ],

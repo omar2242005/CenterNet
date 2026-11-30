@@ -17,6 +17,7 @@ import '../cubit/staff_join_cubit.dart';
 import '../models/staff_join_result.dart';
 import '../models/staff_role_text.dart';
 import '../repository/staff_join_repository.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة إدخال كود الدعوة (للموظف): كود 8 رموز ← يبقى عضو بالدور المحدد.
 class StaffJoinScreen extends StatelessWidget {
@@ -89,7 +90,7 @@ class _StaffJoinViewState extends State<_StaffJoinView> {
           Text(
             l10n.staffJoinIntro,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.textSecondary),
+                ?.copyWith(color: context.palette.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           AppTextField(
@@ -141,7 +142,7 @@ class _StaffJoinViewState extends State<_StaffJoinView> {
         Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.primaryContainer,
+            color: context.palette.primaryContainer,
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           child: Column(
@@ -160,7 +161,7 @@ class _StaffJoinViewState extends State<_StaffJoinView> {
               Text(
                 l10n.staffJoinConfirmNote,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
               ),
             ],

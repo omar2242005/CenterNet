@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di.dart';
 import '../../auth/repository/auth_repository.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -21,6 +20,7 @@ import '../../student_area/child_route_names.dart';
 import '../../student_area/models/updates_args.dart';
 import '../../student_area/widgets/child_shell.dart';
 import '../../student_area/widgets/summary_cards.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية ولي الأمر: اختيار الابن (لو أكتر من واحد) + كروت الابن المختار
 /// + ربط طالب آخر (بكود أو بطلب للسنتر). فك الربط في "حسابي".
@@ -181,21 +181,21 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                         Text(
                           l10n.studentNumber(s.studentNo),
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.palette.textSecondary,
                           ),
                         ),
                         if (s.grade.isNotEmpty)
                           Text(
                             l10n.studentGradeLabel(s.grade),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.palette.textSecondary,
                             ),
                           ),
                         if ((item.link.relation ?? '').isNotEmpty)
                           Text(
                             l10n.guardianRelation(item.link.relation!),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.palette.textSecondary,
                             ),
                           ),
                       ],

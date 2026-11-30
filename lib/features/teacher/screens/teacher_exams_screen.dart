@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -17,6 +16,7 @@ import '../models/exam_summary.dart';
 import '../rules/teacher_exams_builder.dart';
 import '../teacher_route_names.dart';
 import '../widgets/teacher_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تبويب "الامتحانات": امتحانات كل مجموعات المعلم، مقسومة حسب المادة.
 class TeacherExamsScreen extends StatelessWidget {
@@ -153,7 +153,7 @@ class _ExamCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             '${item.group.name} · ${fmtDate(l10n, toCairoWallTime(item.exam.date))}',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
@@ -162,7 +162,7 @@ class _ExamCard extends StatelessWidget {
               item.studentCount,
               fmtScore(item.exam.maxScore),
             ),
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
         ],
       ),

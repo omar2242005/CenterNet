@@ -21,6 +21,7 @@ import '../models/group.dart';
 import '../models/group_input.dart';
 import '../repository/groups_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// إنشاء مجموعة جديدة، أو تعديل [editing]. بيرجّع المجموعة المحفوظة بـ pop.
 /// المعلم والمساعدين بيتجابوا من قائمة فريق السنتر (النشطين بس).
@@ -424,7 +425,7 @@ class _GroupFormViewState extends State<_GroupFormView> {
           Text(
             l10n.groupFieldAssistants,
             style: theme.textTheme.bodyMedium
-                ?.copyWith(color: AppColors.textSecondary),
+                ?.copyWith(color: context.palette.textSecondary),
           ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
