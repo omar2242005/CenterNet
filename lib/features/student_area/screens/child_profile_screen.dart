@@ -54,6 +54,7 @@ class ChildProfileScreen extends StatelessWidget {
                     emptyMessage: l10n.childProfileNoGroups,
                     emptyIcon: Icons.groups_outlined,
                     builder: (context, groups) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final g in groups)
                           Padding(
