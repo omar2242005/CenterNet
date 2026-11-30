@@ -34,6 +34,10 @@ Future<void> _pumpLinkCode(WidgetTester tester) {
     ],
   );
   addTearDown(router.dispose);
+  // شاشة طويلة عشان قايمة الصفوف كلها تظهر وتتضغط من غير سكرول.
+  tester.view.physicalSize = const Size(800, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   // الشاشة بتتفتح بـ push في التطبيق، ونجاح الربط بيعمل pop، فلازم يبقى تحتها صفحة.
   return tester.pumpWidget(
     MaterialApp.router(
