@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
+import '../../../app/settings/preferences_card.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/validation_text.dart';
 import '../../../core/utils/validators.dart';
@@ -121,6 +122,8 @@ class _LoginViewState extends State<_LoginView> {
                   variant: AppButtonVariant.secondary,
                   onPressed: () => context.push(AuthRoutes.register),
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                const PreferencesCard(),
               ],
             ),
           ),
