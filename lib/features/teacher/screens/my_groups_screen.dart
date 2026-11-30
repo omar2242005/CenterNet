@@ -66,6 +66,7 @@ class _MyGroupsView extends StatelessWidget {
                 return AsyncView<List<Group>>(
                   state: state.view,
                   onRetry: context.read<GroupsListCubit>().load,
+                  onRefresh: context.read<GroupsListCubit>().load,
                   emptyMessage: l10n.myGroupsEmpty,
                   emptyIcon: Icons.groups_outlined,
                   builder: (context, groups) => ListView.separated(

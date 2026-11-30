@@ -44,6 +44,7 @@ class ChildPaymentsScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<List<MonthlyDue>>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 builder: (context, dues) => ListView(
                   padding: AppSpacing.screenPadding,
                   children: [for (final d in dues) _MonthCard(due: d)],

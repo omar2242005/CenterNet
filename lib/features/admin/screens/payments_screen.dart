@@ -222,6 +222,7 @@ class _PaymentsView extends StatelessWidget {
                   return AsyncView<List<PaymentRow>>(
                     state: state.view,
                     onRetry: context.read<PaymentsCubit>().load,
+                    onRefresh: context.read<PaymentsCubit>().load,
                     emptyMessage: state.rows.isEmpty
                         ? l10n.paymentsEmptyMonth
                         : l10n.paymentsNoResults,

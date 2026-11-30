@@ -52,6 +52,9 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
   /// الابن المختار (بالـ id). لو اختفى بعد فك ربط بنرجع لأول واحد.
   late String? _selectedId = widget.initialStudentId;
 
+  /// بيزيد مع كل سحب للتحديث عشان كروت الابن تتحمّل من جديد.
+  int _refreshTick = 0;
+
   /// اسم صاحب الحساب للتحية. لو التحميل فشل بنعرض الشاشة من غير تحية.
   late final Future<String?> _myName = _loadName();
 
@@ -110,6 +113,10 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
           body: AsyncView<List<LinkedStudent>>(
             state: view,
             onRetry: cubit.load,
+            onRefresh: () {
+              setState(() => _refreshTick++);
+              return cubit.load();
+            },
             emptyMessage: l10n.guardianNoChildren,
             emptyIcon: Icons.family_restroom,
             emptyAction: Column(
@@ -195,7 +202,10 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  SummaryCards(key: ValueKey(s.id), student: s),
+                  SummaryCards(
+                    key: ValueKey('${s.id}-$_refreshTick'),
+                    student: s,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   AppButton(
                     label: l10n.childOverviewTitle,

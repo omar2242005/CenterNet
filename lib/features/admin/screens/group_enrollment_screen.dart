@@ -102,6 +102,7 @@ class _GroupEnrollmentView extends StatelessWidget {
                 return AsyncView<List<Student>>(
                   state: state.view,
                   onRetry: cubit.load,
+                  onRefresh: cubit.load,
                   emptyMessage: l10n.groupStudentsEmpty,
                   emptyIcon: Icons.school_outlined,
                   builder: (context, students) => ListView.separated(

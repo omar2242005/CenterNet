@@ -136,6 +136,7 @@ class _StudentsListView extends StatelessWidget {
                   return AsyncView<List<Student>>(
                     state: state.view,
                     onRetry: context.read<StudentsListCubit>().load,
+                    onRefresh: context.read<StudentsListCubit>().load,
                     emptyMessage: state.query.trim().isNotEmpty
                         ? l10n.studentsNoResults
                         : state.tab == StudentsTab.pending

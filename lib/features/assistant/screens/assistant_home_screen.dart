@@ -44,6 +44,7 @@ class AssistantHomeScreen extends StatelessWidget {
             builder: (context, state) => AsyncView<AssistantHomeData>(
               state: state.status,
               onRetry: () => context.read<AssistantHomeCubit>().load(),
+              onRefresh: () => context.read<AssistantHomeCubit>().load(),
               emptyMessage: l10n.assistantNoSessionsToday,
               emptyAction: AppButton(
                 label: l10n.retry,

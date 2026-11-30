@@ -47,6 +47,7 @@ class ResultsScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<ResultsData>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 emptyMessage: l10n.areaResultsEmpty,
                 emptyIcon: Icons.grading_outlined,
                 builder: (context, data) =>

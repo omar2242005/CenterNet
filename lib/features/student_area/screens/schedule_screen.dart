@@ -51,6 +51,7 @@ class ScheduleScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<List<SessionEntry>>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 builder: (context, entries) =>
                     _ScheduleList(entries: entries),
               ),

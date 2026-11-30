@@ -46,6 +46,7 @@ class _ExamsBody extends StatelessWidget {
       builder: (context, state) => AsyncView<List<ExamSummary>>(
         state: state.status,
         onRetry: () => context.read<TeacherExamsCubit>().load(),
+        onRefresh: () => context.read<TeacherExamsCubit>().load(),
         emptyMessage: l10n.teacherExamsEmpty,
         emptyIcon: Icons.school_outlined,
         emptyAction: AppButton(

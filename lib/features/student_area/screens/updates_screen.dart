@@ -86,6 +86,7 @@ class UpdatesScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<List<_ChildUpdates>>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 emptyMessage: l10n.updatesEmpty,
                 emptyIcon: Icons.notifications_none,
                 builder: (context, children) => ListView(

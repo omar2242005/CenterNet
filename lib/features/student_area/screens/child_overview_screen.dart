@@ -43,6 +43,7 @@ class ChildOverviewScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<ChildSummary>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 builder: (context, summary) =>
                     _Overview(student: student, summary: summary),
               ),

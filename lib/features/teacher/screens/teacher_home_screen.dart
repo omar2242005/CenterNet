@@ -34,6 +34,7 @@ class TeacherHomeScreen extends StatelessWidget {
           builder: (context, state) => AsyncView<TeacherHomeData>(
             state: state.status,
             onRetry: () => context.read<TeacherHomeCubit>().load(),
+            onRefresh: () => context.read<TeacherHomeCubit>().load(),
             emptyMessage: l10n.myGroupsEmpty,
             emptyIcon: Icons.groups_outlined,
             builder: (context, data) => _HomeBody(data: data),
