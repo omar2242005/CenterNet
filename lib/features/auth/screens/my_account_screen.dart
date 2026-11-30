@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../linking/widgets/unlink_guardian_section.dart';
 import '../../linking/widgets/unlink_student_section.dart';
 import '../auth_route_names.dart';
 import '../models/account_type.dart';
@@ -31,8 +32,8 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
   late Future<AppUser?> _profile = sl<AuthRepository>().loadProfile();
 
   /// الاسم المعتمد من السنتر (عضوية الموظف أو سجل الطالب) وبيتحدّث لايف.
-  late final Stream<String?> _linkedName =
-      sl<AuthRepository>().watchLinkedName();
+  late final Stream<String?> _linkedName = sl<AuthRepository>()
+      .watchLinkedName();
 
   /// بيفتح شاشة التعديل، ولو اتحفظ بيعيد تحميل البيانات.
   Future<void> _edit(AppUser user) async {
@@ -130,6 +131,10 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
               if (user.accountType == AccountType.student) ...[
                 const SizedBox(height: AppSpacing.sm),
                 const UnlinkStudentSection(),
+              ],
+              if (user.accountType == AccountType.guardian) ...[
+                const SizedBox(height: AppSpacing.sm),
+                const UnlinkGuardianSection(),
               ],
               const SizedBox(height: AppSpacing.sm),
               AppButton(

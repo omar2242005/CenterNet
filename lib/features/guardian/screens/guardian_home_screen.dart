@@ -10,7 +10,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/filter_chips.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../linking/cubit/my_students_cubit.dart';
@@ -24,7 +23,7 @@ import '../../student_area/widgets/child_shell.dart';
 import '../../student_area/widgets/summary_cards.dart';
 
 /// رئيسية ولي الأمر: اختيار الابن (لو أكتر من واحد) + كروت الابن المختار
-/// + ربط طالب آخر (بكود أو بطلب للسنتر) + فك الربط.
+/// + ربط طالب آخر (بكود أو بطلب للسنتر). فك الربط في "حسابي".
 /// [initialStudentId] هو الابن المفتوح لما نرجع للرئيسية من تبويب تاني.
 class GuardianHomeScreen extends StatelessWidget {
   const GuardianHomeScreen({super.key, this.initialStudentId});
@@ -70,19 +69,6 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
     if (ok == true && !cubit.isClosed) await cubit.load();
   }
 
-  Future<void> _unlink(BuildContext context, LinkedStudent item) async {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<MyStudentsCubit>();
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.linkUnlinkTitle,
-      message: l10n.linkUnlinkMessage(item.student.fullName),
-      confirmLabel: l10n.linkUnlink,
-      destructive: true,
-    );
-    if (ok) await cubit.unlink(item);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -91,9 +77,8 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
     return BlocConsumer<MyStudentsCubit, MyStudentsState>(
       listenWhen: (a, b) => b.failure != null && b.failure != a.failure,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.failure!.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(state.failure!.message)));
       },
       builder: (context, state) {
         final cubit = context.read<MyStudentsCubit>();
@@ -233,14 +218,6 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                     icon: Icons.add_link,
                     variant: AppButtonVariant.secondary,
                     onPressed: () => _link(context, LinkRoutes.enter),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton(
-                    label: l10n.linkUnlink,
-                    icon: Icons.link_off,
-                    variant: AppButtonVariant.destructive,
-                    isLoading: state.busy,
-                    onPressed: () => _unlink(context, item),
                   ),
                 ],
               );

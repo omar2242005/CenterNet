@@ -13,7 +13,7 @@ const {
   assertFails,
 } = require('@firebase/rules-unit-testing');
 const {
-  doc, setDoc, updateDoc, writeBatch, arrayUnion, arrayRemove, Timestamp,
+  doc, collection, getDocs, getDoc, query, where, setDoc, updateDoc, writeBatch, arrayUnion, arrayRemove, Timestamp,
 } = require('firebase/firestore');
 
 const A = 'centerA';
@@ -212,5 +212,32 @@ describe('الأدمن', () => {
     await assertSucceeds(updateDoc(grRef(db, 'g1'), { teacherName: 'أ. علي' }));
     await assertFails(updateDoc(grRef(db, 'g1'), { teacherName: 'ا'.repeat(121) }));
     await assertFails(updateDoc(grRef(db, 'g1'), { teacherName: 5 }));
+  });
+});
+
+describe('قراءة قائمة المجموعات (تضييق list)', () => {
+  const col = (db) => collection(db, `centers/${A}/groups`);
+  const classQ = (db, grade) => query(col(db), where('status', '==', 'active'), where('grade', '==', grade));
+
+  it('الطالب يعمل list لمجموعات صفه النشطة', async () => {
+    await assertSucceeds(getDocs(classQ(as('stu1'), G1)));
+  });
+  it('الطالب مايقراش مجموعات صف تاني', async () => {
+    await assertFails(getDocs(classQ(as('stu1'), G2)));
+  });
+  it('الطالب مايعملش list من غير فلتر الصف والحالة', async () => {
+    await assertFails(getDocs(col(as('stu1'))));
+    await assertFails(getDocs(query(col(as('stu1')), where('grade', '==', G1))));
+  });
+  it('ولي الأمر مايعملش list', async () => {
+    await assertFails(getDocs(classQ(as('gu1'), G1)));
+    await assertFails(getDocs(col(as('gu1'))));
+  });
+  it('الـ get بالـ id لسه مسموح للمربوط', async () => {
+    await assertSucceeds(getDoc(grRef(as('stu1'), 'g2')));
+    await assertSucceeds(getDoc(grRef(as('gu1'), 'g2')));
+  });
+  it('الأدمن لسه يقرا القايمة كلها', async () => {
+    await assertSucceeds(getDocs(col(as('adminA'))));
   });
 });

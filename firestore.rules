@@ -763,6 +763,15 @@ service cloud.firestore {
         && get(linkPath(c, request.auth.uid, sid)).data.kind == 'student';
     }
 
+    // الطالب المربوط (kind student) بيقرا مجموعات صفه النشطة بس.
+    function studentListsOwnClass(c) {
+      return isLinkedUser(c)
+        && isOwnStudent(c, get(linkedUserPath(c, request.auth.uid)).data.get('sid', ''))
+        && resource.data.status == 'active'
+        && resource.data.get('grade', '')
+             == get(studentPath(c, get(linkedUserPath(c, request.auth.uid)).data.sid)).data.grade;
+    }
+
     // student.groupIds: إضافة مجموعة واحدة في الآخر (arrayUnion بيضيف في الآخر)
     // لازم المجموعة دي تتسجّل الطالب فيها في نفس الـ Batch، أو شيل مجموعة واحدة.
     function changesOwnGroupIds(c, sid, before, after) {
@@ -962,7 +971,9 @@ service cloud.firestore {
         || isLinkedUser(c);
 
       // list: أي موظف نشط يقرا قوائم مجموعات السنتر (الكتابة للأدمن بس).
-      allow list: if isAdmin(c) || isStaff(c) || isLinkedUser(c);
+      // الطالب (ربط student) يعمل list لمجموعات صفه النشطة بس (status + grade
+      // في الـ query). ولي الأمر ما يعملش list (بيقرا بالـ id من student.groupIds).
+      allow list: if isAdmin(c) || isStaff(c) || studentListsOwnClass(c);
 
       // [v8] المعلم النشط ينشئ مجموعة لنفسه بس (teacherId == uid). كل فحوصات
       // validGroup / validStaffAssignment (المساعدين نشطين وبدور مساعد) زي ما هي.
