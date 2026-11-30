@@ -7,6 +7,7 @@ import '../../../core/firestore_paths.dart';
 import '../../../core/utils/arabic_normalizer.dart';
 import '../../../core/utils/link_code_generator.dart';
 import '../../../core/utils/school_grades.dart';
+import '../../centers/models/user_centers.dart';
 import '../../students/models/student.dart';
 import '../models/invite_code.dart';
 import '../models/linked_student.dart';
@@ -97,10 +98,6 @@ class LinkingRepository {
       final userRef = _db.doc(FirestorePaths.user(uid));
       final userSnap = await userRef.get().timeout(timeout);
       final userData = userSnap.data() ?? const <String, dynamic>{};
-      final currentCenter = userData['centerId'];
-      if (currentCenter is String && currentCenter != code.centerId) {
-        throw const Failure.validation('حسابك مربوط بسنتر آخر.');
-      }
 
       final selfStudent = isGuardian
           ? null
@@ -183,12 +180,16 @@ class LinkingRepository {
           SetOptions(merge: true),
         );
       }
-      if (currentCenter == null) {
-        batch.update(userRef, <String, dynamic>{
-          'centerId': code.centerId,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
+      // الحساب ممكن يكون في أكتر من سنتر: بنضيف السنتر الجديد للقايمة وبيبقى
+      // هو الحالي، وسناتر الحساب القديمة بتفضل.
+      batch.update(userRef, <String, dynamic>{
+        'centerId': code.centerId,
+        'centerIds': FieldValue.arrayUnion(<String>[
+          ...userCenterIds(userData),
+          code.centerId,
+        ]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
       try {
         await batch.commit().timeout(timeout);
@@ -207,53 +208,60 @@ class LinkingRepository {
     });
   }
 
-  /// الطلاب المربوطين (ربط نشط) بالحساب الحالي، مرتبين بالرقم.
+  /// الطلاب المربوطين (ربط نشط) بالحساب الحالي في كل سناتره. طلاب السنتر
+  /// الحالي أولًا (شاشة الطالب بتعرض أول واحد)، ومرتبين بالرقم جوه كل سنتر.
   Future<List<LinkedStudent>> loadMyStudents() {
     return ErrorMapper.guard(() async {
       final uid = _requireUid();
       final userSnap =
           await _db.doc(FirestorePaths.user(uid)).get().timeout(timeout);
-      final centerId = userSnap.data()?['centerId'];
-      if (centerId is! String) return const <LinkedStudent>[];
+      final centerIds = userCenterIds(userSnap.data());
+      if (centerIds.isEmpty) return const <LinkedStudent>[];
 
-      final snap = await _db
-          .collection(FirestorePaths.studentLinks(centerId))
-          .where('uid', isEqualTo: uid)
-          .get(const GetOptions(source: Source.server))
-          .timeout(timeout);
-
-      final links = <StudentLink>[];
-      for (final doc in snap.docs) {
-        try {
-          final link = StudentLink.fromMap(doc.id, doc.data());
-          if (link.isActive) links.add(link);
-        } on FormatException {
-          continue; // مستند تالف: بنتخطاه
-        }
-      }
-
-      final loaded = await Future.wait(
-        links.map((link) async {
-          final s = await _db
-              .doc(FirestorePaths.student(centerId, link.studentId))
-              .get()
-              .timeout(timeout);
-          final data = s.data();
-          if (data == null) return null;
-          try {
-            return LinkedStudent(
-              link: link,
-              student: Student.fromMap(s.id, data),
-            );
-          } on FormatException {
-            return null;
-          }
-        }),
+      final perCenter = await Future.wait(
+        centerIds.map((centerId) => _loadCenterStudents(uid, centerId)),
       );
-      final out = loaded.whereType<LinkedStudent>().toList()
-        ..sort((a, b) => a.student.studentNo.compareTo(b.student.studentNo));
-      return out;
+      return <LinkedStudent>[for (final list in perCenter) ...list];
     });
+  }
+
+  Future<List<LinkedStudent>> _loadCenterStudents(
+    String uid,
+    String centerId,
+  ) async {
+    final snap = await _db
+        .collection(FirestorePaths.studentLinks(centerId))
+        .where('uid', isEqualTo: uid)
+        .get(const GetOptions(source: Source.server))
+        .timeout(timeout);
+
+    final links = <StudentLink>[];
+    for (final doc in snap.docs) {
+      try {
+        final link = StudentLink.fromMap(doc.id, doc.data());
+        if (link.isActive) links.add(link);
+      } on FormatException {
+        continue; // مستند تالف: بنتخطاه
+      }
+    }
+
+    final loaded = await Future.wait(
+      links.map((link) async {
+        final s = await _db
+            .doc(FirestorePaths.student(centerId, link.studentId))
+            .get()
+            .timeout(timeout);
+        final data = s.data();
+        if (data == null) return null;
+        try {
+          return LinkedStudent(link: link, student: Student.fromMap(s.id, data));
+        } on FormatException {
+          return null;
+        }
+      }),
+    );
+    return loaded.whereType<LinkedStudent>().toList()
+      ..sort((a, b) => a.student.studentNo.compareTo(b.student.studentNo));
   }
 
   /// (أدمن) كل الحسابات المربوطة (ربط نشط) بالطالب ده: حساب الطالب الأول
@@ -327,7 +335,37 @@ class LinkingRepository {
         );
       }
       await batch.commit().timeout(timeout);
+      await _dropCenterIfUnlinked(link);
     });
+  }
+
+  /// بعد فك ربط حسابي: لو مفضلش ربط نشط في السنتر ده، بنشيله من سناتر الحساب
+  /// (ولو كان هو الحالي، بنحوّل الحالي لسنتر تاني من اللي فاضلين). تنظيف بس،
+  /// فلو فشل مبنوقفش فك الربط (السنتر الزيادة مبيضرش، والاختيار بيتجاهله).
+  Future<void> _dropCenterIfUnlinked(StudentLink link) async {
+    if (link.uid != _auth.currentUser?.uid) return;
+    try {
+      final remaining = await _db
+          .collection(FirestorePaths.studentLinks(link.centerId))
+          .where('uid', isEqualTo: link.uid)
+          .get(const GetOptions(source: Source.server))
+          .timeout(timeout);
+      final stillLinked = remaining.docs.any(
+        (d) => d.data()['status'] == LinkStatus.active.wire,
+      );
+      if (stillLinked) return;
+      final userRef = _db.doc(FirestorePaths.user(link.uid));
+      final data = (await userRef.get().timeout(timeout)).data();
+      final left = userCenterIds(data)..remove(link.centerId);
+      await userRef.update(<String, dynamic>{
+        'centerIds': FieldValue.arrayRemove(<String>[link.centerId]),
+        if (data?['centerId'] == link.centerId && left.isNotEmpty)
+          'centerId': left.first,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }).timeout(timeout);
+    } on FirebaseException {
+      return;
+    }
   }
 
   /// (أدمن) كود طالب فاضي: بيحجز رقم الطالب في نفس العملية اللي بيكتب فيها

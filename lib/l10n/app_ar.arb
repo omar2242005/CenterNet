@@ -1237,5 +1237,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chooseCenterTitle": "اختر السنتر",
+  "chooseCenterHint": "حسابك في أكثر من سنتر. اختر السنتر الذي تريد فتحه.",
+  "chooseCenterUnnamed": "سنتر بدون اسم",
+  "chooseCenterCurrent": "الحالي",
+  "chooseCenterEmpty": "لا توجد سناتر في حسابك.",
+  "switchCenterAction": "تبديل السنتر"
 }

@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../centers/widgets/switch_center_button.dart';
 import '../../linking/widgets/unlink_guardian_section.dart';
 import '../../linking/widgets/unlink_student_section.dart';
 import '../auth_route_names.dart';
@@ -128,6 +129,9 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 icon: Icons.edit_outlined,
                 onPressed: () => _edit(user),
               ),
+              if (user.accountType == AccountType.student ||
+                  user.accountType == AccountType.teacher)
+                const SwitchCenterButton(),
               if (user.accountType == AccountType.student) ...[
                 const SizedBox(height: AppSpacing.sm),
                 const UnlinkStudentSection(),

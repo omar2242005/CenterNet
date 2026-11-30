@@ -6,6 +6,7 @@ import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/utils/digits.dart';
 import '../../../core/utils/link_code_generator.dart';
+import '../../centers/models/user_centers.dart';
 import '../../linking/models/invite_code.dart';
 import '../models/staff_invite_preview.dart';
 import '../models/staff_join_result.dart';
@@ -91,6 +92,10 @@ class StaffJoinRepository {
       batch.update(codeRef, <String, dynamic>{'usedBy': uid});
       batch.update(userRef, <String, dynamic>{
         'centerId': invite.centerId,
+        'centerIds': FieldValue.arrayUnion(<String>[
+          ...userCenterIds(userData),
+          invite.centerId,
+        ]),
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
@@ -136,7 +141,8 @@ class StaffJoinRepository {
     final userRef = _db.doc(FirestorePaths.user(uid));
     final userData = (await userRef.get()).data();
     if (userData == null) throw const Failure.notFound();
-    if (userData['centerId'] is String) {
+    // المعلم ممكن يكون في أكتر من سنتر. المساعد (وأي حساب تاني) سنتر واحد.
+    if (userData['centerId'] is String && userData['accountType'] != 'teacher') {
       throw const Failure.alreadyExists(message: 'أنت عضو في سنتر بالفعل.');
     }
 
@@ -165,6 +171,11 @@ class StaffJoinRepository {
 
     final role = invite.role;
     if (role == null) throw const Failure.validation('هذا الكود غير صالح.');
+    if (userCenterIds(userData).contains(invite.centerId)) {
+      throw const Failure.alreadyExists(
+        message: 'أنت عضو في هذا السنتر بالفعل.',
+      );
+    }
 
     final mismatch = roleMismatch(
       expectedRoleFor(userData['accountType']),

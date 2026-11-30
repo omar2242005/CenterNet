@@ -144,9 +144,10 @@ service cloud.firestore {
 
     function validUser(d) {
       return d.keys().hasOnly(['name', 'email', 'phone', 'accountType', 'centerId',
-                               'createdAt', 'createdBy', 'updatedAt'])
+                               'centerIds', 'createdAt', 'createdBy', 'updatedAt'])
         && d.get('name', null) is string
-        && d.get('accountType', null) is string;
+        && d.get('accountType', null) is string
+        && (d.get('centerIds', []) is list && d.get('centerIds', []).size() <= 30);
     }
 
     function validCenter(d) {
@@ -551,6 +552,13 @@ service cloud.firestore {
       return /databases/$(database)/documents/centers/$(c)/linkedUsers/$(u);
     }
 
+    // المستخدم عنده ربط نشط واحد على الأقل في السنتر ده (linkedUsers.count > 0).
+    function hasActiveLink(c) {
+      return signedIn()
+        && exists(linkedUserPath(c, request.auth.uid))
+        && get(linkedUserPath(c, request.auth.uid)).data.count > 0;
+    }
+
     // [updateReads] الـ id = uid_studentId للمستخدم الحالي، وربطه بالطالب نشط.
     function ownsUpdateRead(c, rid) {
       return signedIn()
@@ -840,7 +848,8 @@ service cloud.firestore {
     // centers/{c}  و  centers/{c}/members/{uid}
     // ------------------------------------------------------------------
     match /centers/{c} {
-      allow get: if isActiveMember(c);
+      // الطالب وولي الأمر بيقروا اسم السنتر (لاختيار السنتر) لو عندهم ربط نشط فيه.
+      allow get: if isActiveMember(c) || hasActiveLink(c);
 
       // الإنشاء ذري: السنتر + عضوية الأدمن في Batch واحد.
       allow create: if signedIn()

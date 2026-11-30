@@ -21,6 +21,9 @@ enum HomeDestination {
 
   /// users.centerId موجود بس مفيش عضوية (حالة غير متوقعة).
   noAccess,
+
+  /// معلم أو طالب في أكتر من سنتر لسه ما اختارش سنتر في الجلسة دي.
+  chooseCenter,
 }
 
 typedef MembershipInfo = ({StaffMemberRole role, bool active});
@@ -33,7 +36,15 @@ HomeDestination decideHome({
   required AccountType accountType,
   required String? centerId,
   MembershipInfo? membership,
+  int centerCount = 1,
+  bool centerConfirmed = true,
 }) {
+  // المعلم والطالب ممكن يكونوا في أكتر من سنتر: يختاروا مرة في كل جلسة.
+  final pickable =
+      accountType == AccountType.student || accountType == AccountType.teacher;
+  if (pickable && centerCount > 1 && !centerConfirmed) {
+    return HomeDestination.chooseCenter;
+  }
   if (accountType == AccountType.student) return HomeDestination.student;
   if (accountType == AccountType.guardian) return HomeDestination.guardian;
 

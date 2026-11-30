@@ -3619,6 +3619,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{date} - {time}'**
   String absenceWhen(String date, String time);
+
+  /// No description provided for @chooseCenterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السنتر'**
+  String get chooseCenterTitle;
+
+  /// No description provided for @chooseCenterHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك في أكثر من سنتر. اختر السنتر الذي تريد فتحه.'**
+  String get chooseCenterHint;
+
+  /// No description provided for @chooseCenterUnnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنتر بدون اسم'**
+  String get chooseCenterUnnamed;
+
+  /// No description provided for @chooseCenterCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get chooseCenterCurrent;
+
+  /// No description provided for @chooseCenterEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سناتر في حسابك.'**
+  String get chooseCenterEmpty;
+
+  /// No description provided for @switchCenterAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل السنتر'**
+  String get switchCenterAction;
 }
 
 class _AppLocalizationsDelegate

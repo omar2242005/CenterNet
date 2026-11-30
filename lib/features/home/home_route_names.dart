@@ -25,5 +25,6 @@ abstract final class HomeRoutes {
         HomeDestination.guardian => guardian,
         HomeDestination.inactive => inactive,
         HomeDestination.noAccess => noAccess,
+        HomeDestination.chooseCenter => CenterRoutes.choose,
       };
 }
