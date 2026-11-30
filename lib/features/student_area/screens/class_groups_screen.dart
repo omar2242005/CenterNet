@@ -34,6 +34,7 @@ class ClassGroupsScreen extends StatelessWidget {
         sl<StudentDataRepository>(),
         sl<GroupsRepository>(),
         student,
+        asGuardian: !canJoin,
       )..load(),
       child: ChildShell(
         current: ChildTab.schedule,
@@ -112,14 +113,13 @@ class _GroupCard extends StatelessWidget {
             Text(l10n.classGroupTeacher(group.teacherName), style: muted),
           for (final s in group.slots)
             Text(
-              '${l10n.weekdayName('d${s.weekday}')} ${l10n.scheduleTimeRange(
-                formatMinutesOfDay(l10n, s.startMinutes),
-                formatMinutesOfDay(l10n, s.startMinutes + s.durationMinutes),
-              )}',
+              '${l10n.weekdayName('d${s.weekday}')} ${l10n.scheduleTimeRange(formatMinutesOfDay(l10n, s.startMinutes), formatMinutesOfDay(l10n, s.startMinutes + s.durationMinutes))}',
               style: theme.textTheme.bodyLarge,
             ),
-          Text(l10n.classGroupPrice(formatMoney(l10n, group.monthlyFee)),
-              style: muted),
+          Text(
+            l10n.classGroupPrice(formatMoney(l10n, group.monthlyFee)),
+            style: muted,
+          ),
           Text(
             capacity == null
                 ? l10n.classGroupEnrolled(taken)

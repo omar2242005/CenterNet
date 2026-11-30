@@ -34,9 +34,12 @@ class _HomeGateScreenState extends State<HomeGateScreen> {
   Future<void> _resolve() async {
     if (_failure != null) setState(() => _failure = null);
     try {
-      final destination = await sl<RoleRepository>().resolve();
+      final session = sl<SessionRole>();
+      final destination = await sl<RoleRepository>().resolve(
+        centerConfirmed: session.centerConfirmed,
+      );
       if (!mounted) return;
-      sl<SessionRole>().set(destination);
+      session.set(destination);
       context.go(HomeRoutes.forDestination(destination));
     } on Failure catch (f) {
       if (!mounted) return;

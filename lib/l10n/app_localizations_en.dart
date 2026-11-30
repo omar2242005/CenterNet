@@ -2013,4 +2013,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String absenceWhen(String date, String time) {
     return '$date - $time';
   }
+
+  @override
+  String get chooseCenterTitle => 'Choose a center';
+
+  @override
+  String get chooseCenterHint =>
+      'Your account is in more than one center. Choose the one to open.';
+
+  @override
+  String get chooseCenterUnnamed => 'Unnamed center';
+
+  @override
+  String get chooseCenterCurrent => 'Current';
+
+  @override
+  String get chooseCenterEmpty => 'There are no centers in your account.';
+
+  @override
+  String get switchCenterAction => 'Switch center';
 }

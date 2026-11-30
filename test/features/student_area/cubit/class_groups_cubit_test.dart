@@ -14,10 +14,15 @@ class _FakeData implements StudentDataRepository {
 
   List<Group> groups;
   int loads = 0;
+  bool? lastAsGuardian;
 
   @override
-  Future<List<Group>> loadClassGroups(Student s) async {
+  Future<List<Group>> loadClassGroups(
+    Student s, {
+    bool asGuardian = false,
+  }) async {
     loads++;
+    lastAsGuardian = asGuardian;
     return groups;
   }
 
@@ -49,10 +54,33 @@ void main() {
   }
 
   setUp(() {
-    data = _FakeData([_group('g1'), _group('g2', capacity: 1, studentIds: ['x'])]);
+    data = _FakeData([
+      _group('g1'),
+      _group('g2', capacity: 1, studentIds: ['x']),
+    ]);
     groups = FakeGroupsRepository();
-    student = makeStudent(1, 'أحمد', grade: 'الصف الأول الثانوي')
-        .withGroupIds(['g9']);
+    student = makeStudent(
+      1,
+      'أحمد',
+      grade: 'الصف الأول الثانوي',
+    ).withGroupIds(['g9']);
+  });
+
+  test('الطالب بيحمّل من غير وضع ولي الأمر، وولي الأمر بيمرّره', () async {
+    final studentCubit = make();
+    await studentCubit.load();
+    expect(data.lastAsGuardian, isFalse);
+
+    final guardianCubit = ClassGroupsCubit(
+      data,
+      groups,
+      student,
+      asGuardian: true,
+    );
+    addTearDown(guardianCubit.close);
+    await guardianCubit.load();
+    expect(data.lastAsGuardian, isTrue);
+    expect(guardianCubit.state.view, isA<ViewSuccess<List<Group>>>());
   });
 
   test('بيحمّل مجموعات الصف والمسجّل فيه', () async {

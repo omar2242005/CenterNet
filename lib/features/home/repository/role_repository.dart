@@ -5,6 +5,7 @@ import '../../../core/errors/error_mapper.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../auth/models/app_user.dart';
+import '../../centers/models/user_centers.dart';
 import '../../staff/models/staff_member.dart';
 import '../models/home_destination.dart';
 
@@ -55,11 +56,12 @@ class RoleRepository {
     }
   }
 
-  Future<HomeDestination> resolve() {
-    return retryTransient(_resolveOnce);
+  /// [centerConfirmed]: المستخدم اختار سنتره في الجلسة دي (SessionRole).
+  Future<HomeDestination> resolve({bool centerConfirmed = true}) {
+    return retryTransient(() => _resolveOnce(centerConfirmed));
   }
 
-  Future<HomeDestination> _resolveOnce() {
+  Future<HomeDestination> _resolveOnce(bool centerConfirmed) {
     return ErrorMapper.guard(() async {
       final uid = _auth.currentUser?.uid;
       if (uid == null) throw const Failure.permission();
@@ -95,6 +97,8 @@ class RoleRepository {
         accountType: user.accountType,
         centerId: centerId,
         membership: membership,
+        centerCount: userCenterIds(data).length,
+        centerConfirmed: centerConfirmed,
       );
     });
   }

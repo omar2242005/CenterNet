@@ -144,9 +144,10 @@ service cloud.firestore {
 
     function validUser(d) {
       return d.keys().hasOnly(['name', 'email', 'phone', 'accountType', 'centerId',
-                               'createdAt', 'createdBy', 'updatedAt'])
+                               'centerIds', 'createdAt', 'createdBy', 'updatedAt'])
         && d.get('name', null) is string
-        && d.get('accountType', null) is string;
+        && d.get('accountType', null) is string
+        && (d.get('centerIds', []) is list && d.get('centerIds', []).size() <= 30);
     }
 
     function validCenter(d) {
@@ -551,6 +552,13 @@ service cloud.firestore {
       return /databases/$(database)/documents/centers/$(c)/linkedUsers/$(u);
     }
 
+    // المستخدم عنده ربط نشط واحد على الأقل في السنتر ده (linkedUsers.count > 0).
+    function hasActiveLink(c) {
+      return signedIn()
+        && exists(linkedUserPath(c, request.auth.uid))
+        && get(linkedUserPath(c, request.auth.uid)).data.count > 0;
+    }
+
     // [updateReads] الـ id = uid_studentId للمستخدم الحالي، وربطه بالطالب نشط.
     function ownsUpdateRead(c, rid) {
       return signedIn()
@@ -772,6 +780,35 @@ service cloud.firestore {
              == get(studentPath(c, get(linkedUserPath(c, request.auth.uid)).data.sid)).data.grade;
     }
 
+    // ولي الأمر بيختار الطفل اللي بيتفرج عليه: sid بس بيتغيّر لطفل مربوط بيه (guardian)
+    // نشط، والعدّاد زي ما هو. ده اللي بيحدد صف مجموعات الصف لولي الأمر.
+    function selectsGuardianChild(c, u) {
+      let d = request.resource.data;
+      return signedIn()
+        && request.auth.uid == u
+        && resource != null
+        && d.keys().hasOnly(['count', 'sid'])
+        && d.count == resource.data.count
+        && d.sid is string
+        && d.sid.matches('[A-Za-z0-9]+')
+        && d.sid != resource.data.get('sid', '')
+        && hasLink(c, d.sid)
+        && get(linkPath(c, u, d.sid)).data.kind == 'guardian';
+    }
+
+    // ولي الأمر (ربط guardian نشط بالطفل المختار في linkedUsers.sid) بيقرا
+    // مجموعات صف الطفل ده النشطة بس، في سنتر الطفل ده بس.
+    function guardianListsChildClass(c) {
+      let sid = get(linkedUserPath(c, request.auth.uid)).data.get('sid', '');
+      return isLinkedUser(c)
+        && sid != ''
+        && hasLink(c, sid)
+        && get(linkPath(c, request.auth.uid, sid)).data.kind == 'guardian'
+        && resource.data.status == 'active'
+        && get(studentPath(c, sid)).data.get('grade', '') != ''
+        && resource.data.get('grade', '') == get(studentPath(c, sid)).data.grade;
+    }
+
     // student.groupIds: إضافة مجموعة واحدة في الآخر (arrayUnion بيضيف في الآخر)
     // لازم المجموعة دي تتسجّل الطالب فيها في نفس الـ Batch، أو شيل مجموعة واحدة.
     function changesOwnGroupIds(c, sid, before, after) {
@@ -840,7 +877,8 @@ service cloud.firestore {
     // centers/{c}  و  centers/{c}/members/{uid}
     // ------------------------------------------------------------------
     match /centers/{c} {
-      allow get: if isActiveMember(c);
+      // الطالب وولي الأمر بيقروا اسم السنتر (لاختيار السنتر) لو عندهم ربط نشط فيه.
+      allow get: if isActiveMember(c) || hasActiveLink(c);
 
       // الإنشاء ذري: السنتر + عضوية الأدمن في Batch واحد.
       allow create: if signedIn()
@@ -972,8 +1010,9 @@ service cloud.firestore {
 
       // list: أي موظف نشط يقرا قوائم مجموعات السنتر (الكتابة للأدمن بس).
       // الطالب (ربط student) يعمل list لمجموعات صفه النشطة بس (status + grade
-      // في الـ query). ولي الأمر ما يعملش list (بيقرا بالـ id من student.groupIds).
-      allow list: if isAdmin(c) || isStaff(c) || studentListsOwnClass(c);
+      // في الـ query). ولي الأمر يعمل list لصف الطفل المختار (linkedUsers.sid) بس.
+      allow list: if isAdmin(c) || isStaff(c) || studentListsOwnClass(c)
+        || guardianListsChildClass(c);
 
       // [v8] المعلم النشط ينشئ مجموعة لنفسه بس (teacherId == uid). كل فحوصات
       // validGroup / validStaffAssignment (المساعدين نشطين وبدور مساعد) زي ما هي.
@@ -1219,7 +1258,7 @@ service cloud.firestore {
     // [Person 3] عدّاد ربط المستخدم النشط (بيدّي قراءة الجدول والامتحانات المنشورة).
     match /centers/{c}/linkedUsers/{u} {
       allow get: if signedIn() && request.auth.uid == u;
-      allow create, update: if validLinkedUserWrite(c, u);
+      allow create, update: if validLinkedUserWrite(c, u) || selectsGuardianChild(c, u);
       allow delete: if false;
     }
 

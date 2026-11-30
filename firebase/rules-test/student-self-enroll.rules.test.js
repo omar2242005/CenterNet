@@ -229,8 +229,9 @@ describe('قراءة قائمة المجموعات (تضييق list)', () => {
     await assertFails(getDocs(col(as('stu1'))));
     await assertFails(getDocs(query(col(as('stu1')), where('grade', '==', G1))));
   });
-  it('ولي الأمر مايعملش list', async () => {
-    await assertFails(getDocs(classQ(as('gu1'), G1)));
+  it('ولي الأمر مايعملش list غير لصف طفله (تفاصيل في guardian-class-groups)', async () => {
+    await assertSucceeds(getDocs(classQ(as('gu1'), G1)));
+    await assertFails(getDocs(classQ(as('gu1'), G2)));
     await assertFails(getDocs(col(as('gu1'))));
   });
   it('الـ get بالـ id لسه مسموح للمربوط', async () => {

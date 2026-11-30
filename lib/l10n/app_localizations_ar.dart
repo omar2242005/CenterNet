@@ -1994,4 +1994,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String absenceWhen(String date, String time) {
     return '$date - $time';
   }
+
+  @override
+  String get chooseCenterTitle => 'اختر السنتر';
+
+  @override
+  String get chooseCenterHint =>
+      'حسابك في أكثر من سنتر. اختر السنتر الذي تريد فتحه.';
+
+  @override
+  String get chooseCenterUnnamed => 'سنتر بدون اسم';
+
+  @override
+  String get chooseCenterCurrent => 'الحالي';
+
+  @override
+  String get chooseCenterEmpty => 'لا توجد سناتر في حسابك.';
+
+  @override
+  String get switchCenterAction => 'تبديل السنتر';
 }

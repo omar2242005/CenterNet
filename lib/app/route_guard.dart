@@ -32,6 +32,13 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   HomeRoutes.noAccess: {HomeDestination.noAccess},
   CenterRoutes.create: {HomeDestination.createCenter},
   CenterRoutes.settings: _admin,
+  CenterRoutes.choose: {
+    HomeDestination.chooseCenter,
+    HomeDestination.teacher,
+    HomeDestination.student,
+    HomeDestination.inactive,
+    HomeDestination.noAccess,
+  },
   StaffRoutes.list: _admin,
   StaffRoutes.inviteTeacher: _admin,
   StaffRoutes.inviteAssistant: _admin,
@@ -106,7 +113,7 @@ String? guardRoute({
   // معطّل أو من غير عضوية: شاشته بس.
   if (role == HomeDestination.inactive || role == HomeDestination.noAccess) {
     final home = HomeRoutes.forDestination(role!);
-    return location == home ? null : home;
+    return location == home || location == CenterRoutes.choose ? null : home;
   }
 
   final allowed = _rolesFor(location);

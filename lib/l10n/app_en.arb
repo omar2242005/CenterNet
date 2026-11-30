@@ -586,5 +586,11 @@
   "absenceSummary": "Absent {absent} of {total} sessions",
   "absenceNoSessions": "No past sessions yet",
   "absenceVoidedLabel": "Absent (attendance cancelled)",
-  "absenceWhen": "{date} - {time}"
+  "absenceWhen": "{date} - {time}",
+  "chooseCenterTitle": "Choose a center",
+  "chooseCenterHint": "Your account is in more than one center. Choose the one to open.",
+  "chooseCenterUnnamed": "Unnamed center",
+  "chooseCenterCurrent": "Current",
+  "chooseCenterEmpty": "There are no centers in your account.",
+  "switchCenterAction": "Switch center"
 }
