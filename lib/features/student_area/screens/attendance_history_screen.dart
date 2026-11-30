@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -17,6 +16,7 @@ import '../models/child_data.dart';
 import '../repository/student_data_repository.dart';
 import '../../../core/widgets/filter_chips.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// سجل حضور الطالب (الأحدث أولًا) مع ملخص "حضر X من Y" وفلتر (الكل / حضر / غاب).
 class AttendanceHistoryScreen extends StatelessWidget {
@@ -175,7 +175,7 @@ class _AttendanceListState extends State<_AttendanceList> {
                               formatTime(l10n, line.when!),
                             ),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.palette.textSecondary,
                             ),
                           ),
                       ],

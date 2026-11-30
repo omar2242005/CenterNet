@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
 import '../../../app/session_role.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
@@ -17,6 +16,7 @@ import '../../students/models/student.dart';
 import '../cubit/class_groups_cubit.dart';
 import '../repository/student_data_repository.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// "مجموعات صفي": المجموعات النشطة لصف الطالب. الطالب بيدخل ويخرج بنفسه،
 /// وولي الأمر بيشوف بس.
@@ -98,7 +98,7 @@ class _GroupCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cubit = context.read<ClassGroupsCubit>();
     final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     final taken = group.studentIds.length;
     final capacity = group.capacity;

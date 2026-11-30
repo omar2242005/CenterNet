@@ -13,6 +13,7 @@ import '../models/account_type.dart';
 import '../models/register_draft.dart';
 import '../repository/auth_repository.dart';
 import 'auth_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 extension AccountTypeText on AccountType {
   String label(AppLocalizations l10n) => switch (this) {
@@ -142,11 +143,13 @@ class _TypeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Material(
-      color: selected ? AppColors.primaryContainer : AppColors.surface,
+      color: selected
+          ? context.palette.primaryContainer
+          : context.palette.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.border,
+          color: selected ? AppColors.primary : context.palette.border,
           width: selected ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),

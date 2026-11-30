@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/arabic_normalizer.dart';
 import '../../../core/widgets/app_button.dart';
@@ -20,6 +19,7 @@ import '../../students/repository/students_repository.dart';
 import '../cubit/exam_scores_cubit.dart';
 import '../models/exam_summary.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رصد الدرجات: بحث + خانة درجة لكل طالب + زر "حفظ الدرجات" واحد.
 /// الخانة الفاضية بتتخطى (مش صفر).
@@ -126,7 +126,7 @@ class _ScoresViewState extends State<_ScoresView> {
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         l10n.teacherScoresFinal(fmtScore(state.exam.maxScore)),
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.palette.textSecondary),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       SearchField(
@@ -164,8 +164,8 @@ class _ScoresViewState extends State<_ScoresView> {
                                       existing.state == ScoreState.absent
                                           ? l10n.scoreStateAbsent
                                           : l10n.scoreStateExcused,
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
+                                      style: TextStyle(
+                                        color: context.palette.textSecondary,
                                       ),
                                     ),
                                   const SizedBox(height: AppSpacing.sm),
@@ -192,8 +192,8 @@ class _ScoresViewState extends State<_ScoresView> {
                     children: [
                       Text(
                         l10n.teacherScoresNote,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: context.palette.textSecondary,
                           fontSize: 12,
                         ),
                       ),

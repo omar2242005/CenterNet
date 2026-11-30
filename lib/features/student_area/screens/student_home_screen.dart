@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_view.dart';
@@ -20,6 +19,7 @@ import '../child_route_names.dart';
 import '../models/updates_args.dart';
 import '../widgets/child_shell.dart';
 import '../widgets/summary_cards.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية الطالب: كارت الـ QR + الحصة الجاية + الحضور + آخر نتيجة.
 /// فك الربط بقى في شاشة "حسابي".
@@ -127,7 +127,7 @@ class _StudentHomeViewState extends State<_StudentHomeView> {
                       l10n.studentQrHint,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                     ),
                   ),

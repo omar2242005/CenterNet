@@ -22,6 +22,7 @@ import '../models/exam_summary.dart';
 import '../rules/teacher_exams_builder.dart';
 import '../teacher_route_names.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تفاصيل اختبار: كارت ملخص + درجات الطلاب، وزر رصد الدرجات.
 class TeacherExamDetailsScreen extends StatelessWidget {
@@ -118,7 +119,7 @@ class _Body extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 fmtDate(l10n, toCairoWallTime(exam.date)),
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: context.palette.textSecondary),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -133,7 +134,7 @@ class _Body extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '${l10n.teacherExamAverage} · ${l10n.teacherExamRecordedCount(state.recordedCount, students.length)}',
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: context.palette.textSecondary),
               ),
             ],
           ),
@@ -217,14 +218,14 @@ class _StudentCard extends StatelessWidget {
           Text(
             headline,
             style: theme.textTheme.headlineSmall?.copyWith(
-              color: s == null ? AppColors.textSecondary : AppColors.primary,
+              color: s == null ? context.palette.textSecondary : AppColors.primary,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             '${l10n.teacherStudentNo(student.studentNo.toString())} · $caption',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
         ],
       ),

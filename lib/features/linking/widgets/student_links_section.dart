@@ -12,6 +12,7 @@ import '../../students/models/student.dart';
 import '../cubit/student_links_cubit.dart';
 import '../models/student_link.dart';
 import '../repository/linking_repository.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// (أدمن) قسم "الحسابات المربوطة" في ملف الطالب: مين الحسابات (الطالب وأولياء
 /// الأمور) المربوطة بيه، وزرار فك ربط لكل حساب. الطالب نفسه بيفضل في السنتر.
@@ -92,7 +93,7 @@ class _StudentLinksView extends StatelessWidget {
                 ViewEmpty() => Text(
                     l10n.linkedAccountsEmpty,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ViewFailed(:final failure) => Column(
@@ -162,7 +163,7 @@ class _LinkRow extends StatelessWidget {
         children: [
           Icon(
             isGuardian ? Icons.family_restroom : Icons.school_outlined,
-            color: AppColors.textSecondary,
+            color: context.palette.textSecondary,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -176,7 +177,7 @@ class _LinkRow extends StatelessWidget {
                 Text(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ],

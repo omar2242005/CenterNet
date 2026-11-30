@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
@@ -13,6 +12,7 @@ import '../../students/models/student.dart';
 import '../cubit/manual_attendance_cubit.dart';
 import '../cubit/manual_attendance_state.dart';
 import '../repository/attendance_repository.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// الحضور اليدوي: قايمة طلاب مجموعة الحصة اللي لسه ملهمش حضور، والدوسة على
 /// الطالب بتسجّله. التسجيل محلي زي المسح، فشغال من غير نت وبيتزامن بعدين.
@@ -64,7 +64,7 @@ class _ManualBody extends StatelessWidget {
               ),
               child: Text(
                 l10n.manualAttendanceHint,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: context.palette.textSecondary),
               ),
             ),
             Padding(
@@ -149,7 +149,7 @@ class _StudentRow extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.attendanceStudentCode(student.studentNo),
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.palette.textSecondary),
                 ),
               ],
             ),

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
 import '../../../core/services/pending_ops_guard.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/cairo_time.dart';
 import '../../../core/utils/formatters.dart';
@@ -24,6 +23,7 @@ import '../models/attendance_entry.dart';
 import '../../students/models/student.dart';
 import '../repository/attendance_repository.dart';
 import '../widgets/payment_status_badge.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// قائمة حضور جلسة: سجلات Firestore + المسحات المحلية غير المتزامنة،
 /// مع بحث بالاسم/الكود وفلترة بالحالة.
@@ -117,7 +117,7 @@ class _DataBody extends StatelessWidget {
               ? Center(
                   child: Text(
                     l10n.attendanceNoResults,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: context.palette.textSecondary),
                   ),
                 )
               : ListView.separated(
@@ -193,7 +193,7 @@ class _AttendanceRow extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '$codeText$timeText',
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: context.palette.textSecondary),
                   ),
                 ],
               ],
@@ -335,7 +335,7 @@ class _ActionsMenu extends StatelessWidget {
     final isSynced = entry.syncState == AttendanceSyncState.synced;
     return PopupMenuButton<String>(
       tooltip: l10n.attendanceActionsMenu,
-      icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
+      icon: Icon(Icons.more_vert, color: context.palette.textSecondary),
       onSelected: (value) => _onSelected(context, value),
       itemBuilder: (context) => [
         if (isSynced) ...[

@@ -22,6 +22,7 @@ import '../../grades/models/exam.dart';
 import '../../grades/models/score.dart';
 import '../../grades/repositories/scores_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// إدخال درجات امتحان لطلاب المجموعة.
 class ScoresEntryScreen extends StatelessWidget {
@@ -161,7 +162,7 @@ class _StudentScoreTile extends StatelessWidget {
       trailing = Text(
         l10n.scoreNotYet,
         style: theme.textTheme.bodyMedium?.copyWith(
-          color: AppColors.textSecondary,
+          color: context.palette.textSecondary,
         ),
       );
     } else if (s.state == ScoreState.scored) {
@@ -191,7 +192,7 @@ class _StudentScoreTile extends StatelessWidget {
                 Text(
                   l10n.studentNumber(student.studentNo),
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ],

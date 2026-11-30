@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/cairo_time.dart';
 import '../../../core/utils/formatters.dart';
@@ -9,6 +8,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../attendance/screens/attendance_list_screen.dart';
 import '../../sessions/models/session.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// حضور أي حصة عند الأدمن (قادمة أو فاتت): نفس قايمة الحضور المشتركة
 /// (بحث وفلاتر وإلغاء حضور بسبب إجباري وتحويل لطالب تاني)، في صفحة عادية
@@ -69,7 +69,7 @@ class _SessionHeader extends StatelessWidget {
               '${l10n.weekdayName('d${start.weekday}')} '
               '${formatDate(l10n, start)} · '
               '${formatTime(l10n, start)} - ${formatTime(l10n, end)}',
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.palette.textSecondary),
             ),
           ),
           if (session.isCancelled)

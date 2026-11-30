@@ -25,6 +25,7 @@ import '../../../core/utils/cairo_time.dart';
 import '../../scan/services/pending_scan_store.dart';
 import '../widgets/assistant_shell.dart';
 import '../../attendance/widgets/payment_status_badge.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تفاصيل الحصة: المجموعة والوقت والقاعة + ملخص الحضور المدموج + آخر
 /// عمليات المسح + زرا "مسح كود الطالب" (تحضير للأوفلاين) و"قائمة الحضور".
@@ -365,7 +366,7 @@ class SessionLastScanRow extends StatelessWidget {
         if (scannedAt != null)
           Text(
             formatTime(l10n, toCairoWallTime(scannedAt)),
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
         const SizedBox(height: AppSpacing.xs),
         Wrap(
@@ -398,11 +399,11 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
+        Icon(icon, size: 20, color: context.palette.textSecondary),
         const SizedBox(width: AppSpacing.sm),
         Text(
           '$label: ',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.palette.textSecondary),
         ),
         Expanded(
           child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),

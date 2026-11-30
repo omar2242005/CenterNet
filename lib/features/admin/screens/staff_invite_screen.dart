@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../app/di.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/services/whatsapp_launcher.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validation_text.dart';
@@ -20,6 +19,7 @@ import '../../staff/cubit/staff_invite_cubit.dart';
 import '../../staff/models/staff_invite_issued.dart';
 import '../../staff/models/staff_role_text.dart';
 import '../../staff/repository/staff_repository.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة "إضافة معلم" أو "إضافة مساعد" (للأدمن): الاسم ← كود دعوة يتبعت واتساب
 /// أو يتنسخ. الدور ثابت من المسار ومفيش اختيار دور: كل دور له شاشة دعوة
@@ -180,7 +180,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
                 l10n.staffInviteCodeLabel,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -198,7 +198,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
                 l10n.staffInviteValidUntil(formatDate(l10n, invite.expiresAt)),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
               ),
             ],
@@ -209,7 +209,7 @@ class _StaffInviteViewState extends State<_StaffInviteView> {
           l10n.staffInviteNote,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.textSecondary,
+            color: context.palette.textSecondary,
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

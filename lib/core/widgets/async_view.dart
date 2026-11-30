@@ -5,6 +5,7 @@ import '../state/view_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_button.dart';
+import '../theme/app_palette.dart';
 
 /// صندوق الحالات الأربع لأي شاشة بيانات: تحميل · فارغ · خطأ مع إعادة محاولة · نجاح.
 ///
@@ -127,13 +128,13 @@ class _MessageView extends StatelessWidget {
   const _MessageView({
     required this.icon,
     required this.message,
-    this.iconColor = AppColors.textSecondary,
+    this.iconColor,
     this.action,
     this.scrollable = false,
   });
 
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
   final String message;
   final Widget? action;
 
@@ -146,7 +147,11 @@ class _MessageView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: iconColor),
+          Icon(
+            icon,
+            size: 56,
+            color: iconColor ?? context.palette.textSecondary,
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(
             message,

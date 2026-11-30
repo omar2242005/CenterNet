@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
@@ -19,6 +18,7 @@ import '../cubit/sessions_state.dart';
 import '../models/session_time_status.dart';
 import '../../../core/utils/cairo_time.dart';
 import '../widgets/assistant_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// حصص النهارده، متعلّم عليها: جارية / قادمة / انتهت / ملغاة.
 class SessionsScreen extends StatelessWidget {
@@ -107,13 +107,13 @@ class _SessionTile extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${formatTime(l10n, start)} - ${formatTime(l10n, end)}',
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.palette.textSecondary),
                 ),
                 if (group != null && group!.room.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '${l10n.sessionRoomLabel}: ${group!.room}',
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: context.palette.textSecondary),
                   ),
                 ],
               ],

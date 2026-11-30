@@ -16,6 +16,7 @@ import '../services/scan_recorder.dart';
 import '../../attendance/widgets/payment_status_badge.dart';
 import '../widgets/scan_camera.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة المسح بالكاميرا (نموذج أولي).
 ///
@@ -99,8 +100,8 @@ class _ScanView extends StatelessWidget {
                     if (cubit.setup.isDemo) ...[
                       Text(
                         l10n.scanDemoBanner,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: context.palette.textSecondary,
                           fontSize: 12,
                         ),
                       ),

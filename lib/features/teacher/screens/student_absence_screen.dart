@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_page.dart';
@@ -14,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../cubit/student_absence_cubit.dart';
 import '../repository/group_attendance_repository.dart';
 import '../student_absence_args.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تفاصيل غياب طالب جوه مجموعته: كل حصة فاتت وحالته فيها (عرض بس).
 class StudentAbsenceScreen extends StatelessWidget {
@@ -61,7 +61,7 @@ class _View extends StatelessWidget {
                         state.rows.length,
                       ),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                     ),
                   ),
