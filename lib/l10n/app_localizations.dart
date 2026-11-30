@@ -2002,6 +2002,12 @@ abstract class AppLocalizations {
   /// **'ربط'**
   String get linkSubmit;
 
+  /// No description provided for @linkGradeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفك الدراسي'**
+  String get linkGradeLabel;
+
   /// No description provided for @linkSuccess.
   ///
   /// In ar, this message translates to:
@@ -2175,6 +2181,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد مواعيد مسجلة'**
   String get areaScheduleEmpty;
+
+  /// No description provided for @classGroupsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموعات صفي'**
+  String get classGroupsTitle;
+
+  /// No description provided for @classGroupsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مجموعات متاحة لصفك حاليًا'**
+  String get classGroupsEmpty;
+
+  /// No description provided for @classGroupsNoGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.'**
+  String get classGroupsNoGrade;
+
+  /// No description provided for @classGroupTeacher.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلم: {name}'**
+  String classGroupTeacher(String name);
+
+  /// No description provided for @classGroupPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الشهري: {price}'**
+  String classGroupPrice(String price);
+
+  /// No description provided for @classGroupSeats.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاعد: {taken} من {capacity}'**
+  String classGroupSeats(int taken, int capacity);
+
+  /// No description provided for @classGroupEnrolled.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المسجلين: {count}'**
+  String classGroupEnrolled(int count);
+
+  /// No description provided for @classGroupJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم للمجموعة'**
+  String get classGroupJoin;
+
+  /// No description provided for @classGroupLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الانضمام'**
+  String get classGroupLeave;
+
+  /// No description provided for @classGroupFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت'**
+  String get classGroupFull;
 
   /// No description provided for @areaAttendanceEmpty.
   ///

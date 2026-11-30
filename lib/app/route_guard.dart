@@ -51,6 +51,7 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   ChildRoutes.exam: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.updates: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.payments: {HomeDestination.student, HomeDestination.guardian},
+  ChildRoutes.classGroups: {HomeDestination.student, HomeDestination.guardian},
 };
 
 /// المسار نفسه وكل اللي تحته (`/students` و`/students/new` ...).

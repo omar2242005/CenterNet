@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../students/models/student.dart';
+import '../child_route_names.dart';
 import '../cubit/child_data_cubit.dart';
 import '../models/child_data.dart';
 import '../repository/student_data_repository.dart';
@@ -34,6 +36,14 @@ class ScheduleScreen extends StatelessWidget {
         current: ChildTab.schedule,
         title: l10n.areaScheduleTitle,
         student: student,
+        actions: [
+          IconButton(
+            tooltip: l10n.classGroupsTitle,
+            icon: const Icon(Icons.group_add_outlined),
+            onPressed: () =>
+                context.push(ChildRoutes.classGroups, extra: student),
+          ),
+        ],
         body: Builder(
           builder: (context) {
             final cubit = context.read<ChildDataCubit<List<SessionEntry>>>();

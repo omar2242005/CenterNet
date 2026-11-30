@@ -1091,6 +1091,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get linkSubmit => 'ربط';
 
   @override
+  String get linkGradeLabel => 'صفك الدراسي';
+
+  @override
   String get linkSuccess => 'تم الربط بنجاح';
 
   @override
@@ -1184,6 +1187,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get areaScheduleEmpty => 'لا توجد مواعيد مسجلة';
+
+  @override
+  String get classGroupsTitle => 'مجموعات صفي';
+
+  @override
+  String get classGroupsEmpty => 'لا توجد مجموعات متاحة لصفك حاليًا';
+
+  @override
+  String get classGroupsNoGrade => 'لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.';
+
+  @override
+  String classGroupTeacher(String name) {
+    return 'المعلم: $name';
+  }
+
+  @override
+  String classGroupPrice(String price) {
+    return 'السعر الشهري: $price';
+  }
+
+  @override
+  String classGroupSeats(int taken, int capacity) {
+    return 'المقاعد: $taken من $capacity';
+  }
+
+  @override
+  String classGroupEnrolled(int count) {
+    return 'عدد المسجلين: $count';
+  }
+
+  @override
+  String get classGroupJoin => 'انضم للمجموعة';
+
+  @override
+  String get classGroupLeave => 'إلغاء الانضمام';
+
+  @override
+  String get classGroupFull => 'اكتملت';
 
   @override
   String get areaAttendanceEmpty => 'لا يوجد حضور مسجل بعد';
