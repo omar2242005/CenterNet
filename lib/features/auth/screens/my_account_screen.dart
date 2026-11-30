@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../app/settings/preferences_card.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -117,6 +119,8 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              const PreferencesCard(),
+              const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: l10n.editContactAction,
                 variant: AppButtonVariant.secondary,
@@ -167,7 +171,7 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.textSecondary),
+          Icon(icon, color: context.palette.textSecondary),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -176,7 +180,7 @@ class _InfoRow extends StatelessWidget {
                 Text(
                   label,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
                 Text(value, style: theme.textTheme.titleMedium),

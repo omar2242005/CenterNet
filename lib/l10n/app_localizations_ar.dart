@@ -1195,7 +1195,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classGroupsEmpty => 'لا توجد مجموعات متاحة لصفك حاليًا';
 
   @override
-  String get classGroupsNoGrade => 'لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.';
+  String get classGroupsNoGrade =>
+      'لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.';
 
   @override
   String classGroupTeacher(String name) {
@@ -1313,6 +1314,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appName => 'CenterNet';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsTheme => 'المظهر';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get themeSystem => 'حسب الجهاز';
 
   @override
   String get assistantHomeTitle => 'لوحة المساعد';

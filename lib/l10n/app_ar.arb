@@ -862,6 +862,12 @@
   },
   "guardianChooseChild": "اختر الطالب",
   "appName": "CenterNet",
+  "settingsTitle": "الإعدادات",
+  "settingsLanguage": "اللغة",
+  "settingsTheme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "themeSystem": "حسب الجهاز",
   "assistantHomeTitle": "لوحة المساعد",
   "assistantGreeting": "أهلاً، {name}",
   "@assistantGreeting": {
