@@ -120,12 +120,12 @@ function linkBatch(db, { uid, code, sid, kind, relation, link = {}, skip = {} })
 }
 
 /** الطالب بيسجّل نفسه بكود فاضي: الطالب + الربط + العدّاد في Batch واحد. */
-function selfEnrollBatch(db, { uid, code, studentNo = 3, name = 'طالب جديد', skip = {} }) {
+function selfEnrollBatch(db, { uid, code, studentNo = 3, name = 'طالب جديد', grade = 'الصف الأول الثانوي', skip = {} }) {
   const b = writeBatch(db);
   const sid = code;
   b.set(doc(db, `centers/${A}/students/${sid}`), {
     centerId: A, studentNo, fullName: name, searchKey: name, phone: '01000000000',
-    grade: '', groupIds: [], status: 'active', inviteCode: code,
+    grade, groupIds: [], status: 'active', inviteCode: code,
     createdAt: serverTimestamp(), createdBy: uid,
   });
   b.set(doc(db, `centers/${A}/studentLinks/${uid}_${sid}`), {
@@ -250,6 +250,11 @@ describe('كود طالب فاضي (v2): الطالب بيسجّل نفسه', ()
       const code = await getDoc(doc(db, 'inviteCodes/BLANK001'));
       if (code.data().usedBy !== 'stu1') throw new Error('الكود لازم يتعلّم مستخدم');
     });
+  });
+
+  it('الطالب لازم يختار صفه من القايمة وقت التسجيل', async () => {
+    await assertFails(selfEnrollBatch(as('stu1'), { uid: 'stu1', code: 'BLANK001', grade: '' }));
+    await assertFails(selfEnrollBatch(as('stu1'), { uid: 'stu1', code: 'BLANK001', grade: 'تالتة ثانوي' }));
   });
 
   it('رقم الطالب لازم يطابق اللي في الكود', async () => {
