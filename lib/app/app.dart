@@ -50,6 +50,9 @@ class _CenterNetAppState extends State<CenterNetApp> {
             theme: _lightTheme,
             darkTheme: _darkTheme,
             themeMode: settings.themeMode,
+            // تبديل فاتح/داكن فوري: من غير lerp للثيم كله على كل فريم
+            // (كان بيبان كلاج بسيط على الشاشات التقيلة).
+            themeAnimationDuration: Duration.zero,
             locale: settings.locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
