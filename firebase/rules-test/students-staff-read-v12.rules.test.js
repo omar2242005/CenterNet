@@ -2,7 +2,7 @@
 //  - المعلم/المساعد مبقاش يعمل list على الطلاب، وبيعمل get للطالب بس لو هو
 //    معلم/مساعد في مجموعة من student.groupIds.
 //  - group.studentIds: الأدمن بس بيكتبها، مع student.groupIds في نفس الـ Batch.
-//  - الطالب مينفعش يتسجل في أكتر من 6 مجموعات (الـ Rules بتفحص أول 6 بس).
+//  - مفيش حد أقصى لمجموعات الطالب؛ الموظف بيتفحص أول 6 مجموعات بس (محدودية معروفة).
 // التشغيل:  cd firebase/rules-test && npm test   (محتاج Java للـ Emulator)
 
 const { describe, it, before, after, beforeEach } = require('node:test');
@@ -160,7 +160,7 @@ describe('[v12] students — list للأدمن بس', () => {
   });
 });
 
-describe('[v12] الحد الأقصى 6 مجموعات للطالب', () => {
+describe('[v12] قراءة الموظف للطالب اللي في 6 مجموعات', () => {
   async function seedSixGroups(staffGroupIndex) {
     // 6 مجموعات؛ المعلم A بيدرّس واحدة منهم بس (في الترتيب اللي بنحدده).
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -193,11 +193,21 @@ describe('[v12] الحد الأقصى 6 مجموعات للطالب', () => {
     await assertFails(getDoc(studentRef(as('assistantA'), 's6')));
   });
 
-  it('الأدمن يسجّل الطالب في 6 مجموعات، والسابعة مرفوضة', async () => {
+  it('الأدمن يسجّل الطالب في أكتر من 6 مجموعات (مفيش حد أقصى)', async () => {
     const db = as('adminA');
-    const six = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'];
-    await assertSucceeds(updateDoc(studentRef(db, 's4'), { groupIds: six }));
-    await assertFails(updateDoc(studentRef(db, 's4'), { groupIds: [...six, 'g7'] }));
+    const seven = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7'];
+    await assertSucceeds(updateDoc(studentRef(db, 's4'), { groupIds: seven }));
+  });
+
+  it('معلم المجموعة السابعة مبيقراش الطالب (محدودية معروفة)', async () => {
+    await seedSixGroups(5);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, `centers/${A}/groups/seven`), groupData({ teacherId: 'teacherC', studentIds: ['s6'] }));
+      await setDoc(doc(db, `centers/${A}/members/teacherC`), { role: 'teacher', name: 'C', active: true, createdBy: 'teacherC' });
+      await updateDoc(doc(db, `centers/${A}/students/s6`), { groupIds: arrayUnion('seven') });
+    });
+    await assertFails(getDoc(studentRef(as('teacherC'), 's6')));
   });
 });
 

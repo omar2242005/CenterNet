@@ -6,6 +6,7 @@ import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/utils/arabic_normalizer.dart';
 import '../../../core/utils/link_code_generator.dart';
+import '../../../core/utils/school_grades.dart';
 import '../../students/models/student.dart';
 import '../models/invite_code.dart';
 import '../models/linked_student.dart';
@@ -36,7 +37,13 @@ class LinkingRepository {
   static const int maxCodeAttempts = 5;
 
   /// بيربط الحساب الحالي بالطالب اللي في الكود. [expected] نوع الحساب (طالب/ولي أمر).
-  Future<void> redeem(String raw, {required LinkKind expected}) {
+  /// [grade] صف الطالب من قايمة الصفوف: مطلوب لما الكود فاضي (الطالب بيسجّل
+  /// نفسه)، ومتجاهل لو الكود لطالب موجود.
+  Future<void> redeem(
+    String raw, {
+    required LinkKind expected,
+    String grade = '',
+  }) {
     return ErrorMapper.guard(() async {
       final uid = _requireUid();
       final id = LinkCodeGenerator.normalize(raw);
@@ -104,6 +111,7 @@ class LinkingRepository {
               studentNo: studentNo!,
               name: (userData['name'] as String?) ?? '',
               phone: (userData['phone'] as String?) ?? '',
+              grade: grade,
             );
 
       final linkRef = _db.doc(
@@ -386,8 +394,8 @@ class LinkingRepository {
     });
   }
 
-  /// سجل الطالب اللي بيتعمل بكود فاضي: الاسم والموبايل من الحساب، والصف
-  /// والمجموعات فاضية لحد ما الأدمن يكمّلها.
+  /// سجل الطالب اللي بيتعمل بكود فاضي: الاسم والموبايل من الحساب، والصف اللي
+  /// اختاره، والمجموعات فاضية (بيدخلها بنفسه بعد كده).
   Student _selfEnrolledStudent({
     required String uid,
     required InviteCode code,
@@ -395,7 +403,11 @@ class LinkingRepository {
     required int studentNo,
     required String name,
     required String phone,
+    required String grade,
   }) {
+    if (!SchoolGrades.isValid(grade)) {
+      throw const Failure.validation('اختر صفك الدراسي.');
+    }
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
       throw const Failure.validation(
@@ -410,7 +422,7 @@ class LinkingRepository {
         fullName: trimmed,
         searchKey: buildSearchKey(trimmed),
         phone: phone,
-        grade: '',
+        grade: grade,
         createdBy: uid,
         inviteCode: code.id,
       );

@@ -451,7 +451,6 @@
   "adminStatsStudents": "طالب",
   "adminStatsPaid": "دفعوا",
   "adminStatsLate": "متأخرين",
-  "adminGroupRequestsTitle": "طلبات التسجيل في المجموعات",
   "homeTeacherTitle": "رئيسية المعلم",
   "homeAssistantTitle": "رئيسية المساعد",
   "homeStudentTitle": "رئيسية الطالب",
@@ -672,6 +671,7 @@
   },
   "linkConsentAgree": "أوافق",
   "linkSubmit": "ربط",
+  "linkGradeLabel": "صفك الدراسي",
   "linkSuccess": "تم الربط بنجاح",
   "linkUnlink": "فك الربط",
   "linkUnlinkTitle": "فك الربط",
@@ -732,6 +732,47 @@
   "areaAttendanceTitle": "سجل الحضور",
   "areaResultsTitle": "النتائج",
   "areaScheduleEmpty": "لا توجد مواعيد مسجلة",
+  "classGroupsTitle": "مجموعات صفي",
+  "classGroupsEmpty": "لا توجد مجموعات متاحة لصفك حاليًا",
+  "classGroupsNoGrade": "لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.",
+  "classGroupTeacher": "المعلم: {name}",
+  "@classGroupTeacher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classGroupPrice": "السعر الشهري: {price}",
+  "@classGroupPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "classGroupSeats": "المقاعد: {taken} من {capacity}",
+  "@classGroupSeats": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "classGroupEnrolled": "عدد المسجلين: {count}",
+  "@classGroupEnrolled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classGroupJoin": "انضم للمجموعة",
+  "classGroupLeave": "إلغاء الانضمام",
+  "classGroupFull": "اكتملت",
   "areaAttendanceEmpty": "لا يوجد حضور مسجل بعد",
   "areaResultsEmpty": "لا توجد نتائج منشورة بعد",
   "weekdayName": "{day, select, d1{الاثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} other{الأحد}}",

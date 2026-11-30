@@ -122,8 +122,10 @@ service cloud.firestore {
     // student.groupIds). الـ Rules مفيهاش loop، فبنفحص أول 6 مجموعات بس، وعدد
     // أقصى 6 مضمون بـ validStudent. الحد الأقصى للقراءات في get واحدة 10:
     // عضو (exists+get = 2) + ربط (exists = 1) + 6 مجموعات = 9.
-    // الأمان هنا بيعتمد على student.groupIds (الأدمن بس بيكتبها) مش على
+    // الأمان هنا بيعتمد على student.groupIds (الأدمن أو الطالب نفسه بيكتبها) مش على
     // group.studentIds.
+    // تنبيه: مفيش حد أقصى لمجموعات الطالب، فلو سجّل في أكتر من 6 مجموعات
+    // معلم المجموعة السابعة وما بعدها مش هيقدر يقرا سجل الطالب (get).
     function isStaffOfStudent(c, gids) {
       return isStaff(c)
         && gids is list
@@ -190,8 +192,6 @@ service cloud.firestore {
         && d.get('phone', null) is string && d.phone.size() <= 20
         && validGrade(d.get('grade', null))
         && d.get('groupIds', null) is list
-        // [v12] حد أقصى 6 مجموعات للطالب: isStaffOfStudent بيفحص أول 6 بس.
-        && d.groupIds.size() <= 6
         && d.get('status', null) in ['active', 'archived'];
     }
 
@@ -204,6 +204,8 @@ service cloud.firestore {
         && sid == d.inviteCode
         && d.createdBy == request.auth.uid
         && d.status == 'active'
+        // الطالب لازم يختار صفه وقت التسجيل (من القايمة الموحدة).
+        && d.grade != ''
         && d.createdAt == request.time
         && exists(code)
         && get(code).data.kind == 'student'
@@ -261,8 +263,9 @@ service cloud.firestore {
     // الـ Batch). مفيهاش أي صلاحية: الصلاحية من student.groupIds.
     function validGroup(d, c) {
       return d.keys().hasOnly(['centerId', 'name', 'subject', 'grade', 'teacherId',
-                               'assistantIds', 'room', 'capacity', 'monthlyFee',
+                               'teacherName', 'assistantIds', 'room', 'capacity', 'monthlyFee',
                                'slots', 'studentIds', 'status', 'createdAt', 'createdBy'])
+        && d.get('teacherName', '') is string && d.get('teacherName', '').size() <= 120
         && d.get('studentIds', []) is list
         && d.get('studentIds', []).size() <= 2000
         && d.get('studentIds', []).toSet().size() == d.get('studentIds', []).size()
@@ -749,63 +752,58 @@ service cloud.firestore {
                         && get(linkPath(c, request.auth.uid, s)).data.kind == 'guardian'))));
     }
 
+
     // ------------------------------------------------------------------
-    // [بند 7] طلبات التسجيل في المجموعات: centers/{c}/groupRequests/{rid}
-    // rid = studentId_groupId (حتمي: طلب واحد لكل طالب ومجموعة).
-    // الطالب/ولي الأمر المربوط (ربط نشط) يطلب، والأدمن بس يقبل أو يرفض.
-    // القبول لازم يتزامن (نفس الـ Batch) مع تسجيل الطالب فعلًا في المجموعة.
+    // تسجيل الطالب نفسه في مجموعات صفه (من غير موافقة ولا حد أقصى للعدد).
+    // الطالب (ربط من نوع student، مش ولي أمر) بيغيّر student.groupIds، ويغيّر
+    // group.studentIds في نفس الـ Batch. السعة بتتفحص من حجم studentIds.
     // ------------------------------------------------------------------
-    function validNewGroupRequest(d, c, rid) {
-      return d.keys().hasOnly(['centerId', 'studentId', 'groupId', 'studentName',
-                               'groupName', 'requestedBy', 'status', 'createdAt'])
-        && d.keys().hasAll(['centerId', 'studentId', 'groupId', 'studentName',
-                            'groupName', 'requestedBy', 'status', 'createdAt'])
-        && d.centerId == c
-        && d.studentId is string && d.studentId.matches('[A-Za-z0-9]+')
-        && d.groupId is string && d.groupId.matches('[A-Za-z0-9]+')
-        && rid == d.studentId + '_' + d.groupId
-        && d.requestedBy == request.auth.uid
-        && d.status == 'pending'
-        && d.createdAt == request.time
-        && hasLink(c, d.studentId)
-        && exists(studentPath(c, d.studentId))
-        && exists(groupPath(c, d.groupId))
-        && get(studentPath(c, d.studentId)).data.status == 'active'
-        && get(groupPath(c, d.groupId)).data.status == 'active'
-        // الصف لازم يتطابق (وفاضي مش مقبول): الطالب بيطلب مجموعات صفه بس.
-        && get(studentPath(c, d.studentId)).data.grade != ''
-        && get(studentPath(c, d.studentId)).data.grade
-             == get(groupPath(c, d.groupId)).data.get('grade', '')
-        && !(d.groupId in get(studentPath(c, d.studentId)).data.groupIds)
-        // الاسمين منسوخين للعرض في شاشة الأدمن، فلازم يطابقوا الأصل.
-        && d.studentName == get(studentPath(c, d.studentId)).data.fullName
-        && d.groupName == get(groupPath(c, d.groupId)).data.name;
+    function isOwnStudent(c, sid) {
+      return hasLink(c, sid)
+        && get(linkPath(c, request.auth.uid, sid)).data.kind == 'student';
     }
 
-    // طلب جديد بعد رفض/إلغاء/قبول قديم (قبول قديم وبعدها الأدمن شال الطالب).
-    function rerequestsGroup(c, rid) {
-      return resource.data.status in ['cancelled', 'rejected', 'approved']
-        && validNewGroupRequest(request.resource.data, c, rid);
+    // student.groupIds: إضافة مجموعة واحدة في الآخر (arrayUnion بيضيف في الآخر)
+    // لازم المجموعة دي تتسجّل الطالب فيها في نفس الـ Batch، أو شيل مجموعة واحدة.
+    function changesOwnGroupIds(c, sid, before, after) {
+      return (after.size() == before.size() + 1
+              && after.hasAll(before)
+              && !(after[after.size() - 1] in before)
+              && !(sid in get(groupPath(c, after[after.size() - 1])).data.get('studentIds', []))
+              && sid in getAfter(groupPath(c, after[after.size() - 1])).data.studentIds)
+        || (after.size() + 1 == before.size() && before.hasAll(after));
     }
 
-    function cancelsGroupRequest(c) {
-      return resource.data.status == 'pending'
-        && request.resource.data.status == 'cancelled'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && hasLink(c, resource.data.studentId);
-    }
-
-    function decidesGroupRequest(c) {
-      let d = request.resource.data;
-      return isAdmin(c)
-        && resource.data.status == 'pending'
-        && d.status in ['approved', 'rejected']
-        && d.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedBy', 'decidedAt'])
-        && d.decidedBy == request.auth.uid
-        && d.decidedAt == request.time
-        && (d.status == 'rejected'
-            || (resource.data.groupId in getAfter(studentPath(c, resource.data.studentId)).data.groupIds
-                && resource.data.studentId in getAfter(groupPath(c, resource.data.groupId)).data.studentIds));
+    // group.studentIds من حساب الطالب: دخول (مجموعة نشطة من نفس صفه والسعة
+    // مش مليانة) أو خروج. الطالب هو sid المسجل في linkedUsers (حساب الطالب
+    // مربوط بسجل واحد). سجل الطالب لازم يتغيّر في نفس الـ Batch بنفس الاتجاه.
+    function changesGroupStudentIds(c, gid) {
+      let sid = get(linkedUserPath(c, request.auth.uid)).data.sid;
+      let before = resource.data.get('studentIds', []);
+      let after = request.resource.data.studentIds;
+      let st = get(studentPath(c, sid)).data;
+      let stAfter = getAfter(studentPath(c, sid)).data;
+      return isLinkedUser(c)
+        && isOwnStudent(c, sid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentIds'])
+        && ((!(sid in before)
+             && after.size() == before.size() + 1
+             && after.hasAll(before)
+             && sid in after
+             && resource.data.status == 'active'
+             && st.status == 'active'
+             && st.grade != ''
+             && st.grade == resource.data.get('grade', '')
+             && (resource.data.get('capacity', null) == null
+                 || after.size() <= resource.data.capacity)
+             && !(gid in st.groupIds)
+             && gid in stAfter.groupIds)
+            || (sid in before
+                && !(sid in after)
+                && after.size() + 1 == before.size()
+                && before.hasAll(after)
+                && gid in st.groupIds
+                && !(gid in stAfter.groupIds)));
     }
 
     // ------------------------------------------------------------------
@@ -927,6 +925,13 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['fullName', 'searchKey']);
 
+      // الطالب بيسجّل نفسه في مجموعة أو بيشيل نفسه: groupIds بس (changesOwnGroupIds).
+      allow update: if isOwnStudent(c, sid)
+        && resource.data.status == 'active'
+        && validStudent(request.resource.data, c)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupIds'])
+        && changesOwnGroupIds(c, sid, resource.data.groupIds, request.resource.data.groupIds);
+
       allow delete: if false;
     }
 
@@ -947,7 +952,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // centers/{c}/groups/{gid}
     // الأدمن يكتب ويقرا. المعلم/المساعد يقرا المجموعات اللي هو فيها بس.
-    // [v12] studentIds بيتحدّث من الأدمن بس (مع student.groupIds في نفس الـ Batch).
+    // [v12] studentIds بيتحدّث من الأدمن أو من الطالب نفسه (مع student.groupIds في نفس الـ Batch).
     // ------------------------------------------------------------------
     match /centers/{c}/groups/{gid} {
       // [Person 3] isLinkedUser: الطالب/ولي الأمر المربوط يقرا مجموعات السنتر (للجدول).
@@ -981,9 +986,12 @@ service cloud.firestore {
                .hasAny(['teacherId', 'assistantIds'])
             || validStaffAssignment(request.resource.data, c))
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'subject', 'grade', 'teacherId', 'assistantIds',
-                       'room', 'capacity', 'monthlyFee', 'slots', 'studentIds',
+             .hasOnly(['name', 'subject', 'grade', 'teacherId', 'teacherName',
+                       'assistantIds', 'room', 'capacity', 'monthlyFee', 'slots', 'studentIds',
                        'status']);
+
+      // الطالب بيدخل/يخرج من مجموعة صفه: studentIds بس.
+      allow update: if changesGroupStudentIds(c, gid);
 
       // الحذف النهائي للأدمن بس. الواجهة بتمنع حذف مجموعة ليها حصص أو طلاب
       // (الحصص والحضور نفسها مفيش حذف ليها، فهيبقوا يتامى).
@@ -1201,24 +1209,6 @@ service cloud.firestore {
     match /centers/{c}/linkedUsers/{u} {
       allow get: if signedIn() && request.auth.uid == u;
       allow create, update: if validLinkedUserWrite(c, u);
-      allow delete: if false;
-    }
-
-    // ------------------------------------------------------------------
-    // [بند 7] centers/{c}/groupRequests/{rid}   (rid = studentId_groupId)
-    // القراءة: الأدمن أو المربوط بالطالب. الإنشاء: المربوط. القبول/الرفض: الأدمن.
-    // الإلغاء: المربوط (طلب معلّق بس). مفيش delete.
-    // ------------------------------------------------------------------
-    match /centers/{c}/groupRequests/{rid} {
-      allow get, list: if isAdmin(c)
-        || (signedIn() && hasLink(c, resource.data.studentId));
-
-      allow create: if validNewGroupRequest(request.resource.data, c, rid);
-
-      allow update: if decidesGroupRequest(c)
-        || cancelsGroupRequest(c)
-        || rerequestsGroup(c, rid);
-
       allow delete: if false;
     }
 

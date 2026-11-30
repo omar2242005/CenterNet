@@ -10,8 +10,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../group_requests/group_request_route_names.dart';
 import '../../students/models/student.dart';
+import '../child_route_names.dart';
 import '../cubit/child_data_cubit.dart';
 import '../models/child_data.dart';
 import '../repository/student_data_repository.dart';
@@ -37,10 +37,10 @@ class ScheduleScreen extends StatelessWidget {
         student: student,
         actions: [
           IconButton(
-            tooltip: 'التسجيل في مجموعة',
+            tooltip: l10n.classGroupsTitle,
             icon: const Icon(Icons.group_add_outlined),
             onPressed: () =>
-                context.push(GroupRequestRoutes.join, extra: student),
+                context.push(ChildRoutes.classGroups, extra: student),
           ),
         ],
         body: Builder(

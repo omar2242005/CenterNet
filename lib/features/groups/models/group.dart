@@ -111,6 +111,9 @@ bool slotsOverlap(GroupSlot a, GroupSlot b) {
 ///   المعلم/المساعد مبقاش يعمل list على الطلاب، فبيقرا الـ ids من هنا وبيجيب كل
 ///   طالب بـ get. الأدمن بس هو اللي بيحدّثها (مع `groupIds` في نفس الـ Batch)،
 ///   فمش بتتحط في [toUpdateMap]. مستند قديم من غير الحقل = فاضية (لحد الهجرة).
+/// * [teacherName] نسخة من اسم المعلم للعرض للطالب (الطالب مبيقراش members).
+///   الـ Repository بيملاها من مستند العضو؛ فاضي في المجموعات القديمة لحد
+///   ما الأدمن يحفظها تاني.
 class Group {
   final String id;
   final String centerId;
@@ -118,6 +121,7 @@ class Group {
   final String subject;
   final String grade;
   final String teacherId;
+  final String teacherName;
   final List<String> assistantIds;
   final String room;
   final int? capacity;
@@ -137,6 +141,7 @@ class Group {
     required this.subject,
     required this.grade,
     required this.teacherId,
+    required this.teacherName,
     required this.assistantIds,
     required this.room,
     required this.capacity,
@@ -157,6 +162,7 @@ class Group {
     required String grade,
     required String teacherId,
     required String createdBy,
+    String teacherName = '',
     List<String> assistantIds = const [],
     String room = '',
     int? capacity,
@@ -179,6 +185,7 @@ class Group {
       subject: subject.trim(),
       grade: grade,
       teacherId: teacherId,
+      teacherName: teacherName.trim(),
       assistantIds: _cleanAssistants(assistantIds, teacherId),
       room: room.trim(),
       capacity: capacity,
@@ -215,6 +222,7 @@ class Group {
       subject: (map['subject'] as String?) ?? '',
       grade: (map['grade'] as String?) ?? '',
       teacherId: teacherId,
+      teacherName: (map['teacherName'] as String?) ?? '',
       // مستندات قديمة من غير الحقل = مفيش مساعدين.
       assistantIds: rawAssistants is List
           ? List<String>.unmodifiable(rawAssistants.whereType<String>())
@@ -247,6 +255,7 @@ class Group {
       'subject': subject,
       'grade': grade,
       'teacherId': teacherId,
+      'teacherName': teacherName,
       'assistantIds': assistantIds,
       'room': room,
       if (capacity != null) 'capacity': capacity,
@@ -267,6 +276,7 @@ class Group {
     required String subject,
     required String grade,
     required String teacherId,
+    String teacherName = '',
     required List<String> assistantIds,
     required String room,
     required int? capacity,
@@ -284,6 +294,7 @@ class Group {
       'subject': subject.trim(),
       'grade': grade,
       'teacherId': teacherId,
+      'teacherName': teacherName.trim(),
       'assistantIds': _cleanAssistants(assistantIds, teacherId),
       'room': room.trim(),
       'capacity': capacity ?? FieldValue.delete(),

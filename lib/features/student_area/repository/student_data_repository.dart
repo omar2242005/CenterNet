@@ -47,6 +47,30 @@ class StudentDataRepository {
     return out;
   }
 
+  /// مجموعات صف الطالب النشطة (للتسجيل فيها)، مرتبة بالاسم. من غير صف = فاضي.
+  /// فلتر بالتساوي بس (status + grade) فمفيش index مركّب مطلوب.
+  Future<List<Group>> loadClassGroups(Student s) {
+    return ErrorMapper.guard(() async {
+      if (s.grade.isEmpty) return const <Group>[];
+      final snap = await _db
+          .collection(FirestorePaths.groups(s.centerId))
+          .where('status', isEqualTo: GroupStatus.active.wire)
+          .where('grade', isEqualTo: s.grade)
+          .get()
+          .timeout(timeout);
+      final out = <Group>[];
+      for (final doc in snap.docs) {
+        try {
+          out.add(Group.fromMap(doc.id, doc.data()));
+        } on FormatException {
+          continue; // مستند تالف: بنتخطاه
+        }
+      }
+      out.sort((a, b) => a.name.compareTo(b.name));
+      return out;
+    });
+  }
+
   /// مجموعات الطالب (للبروفايل).
   Future<List<Group>> loadGroups(Student s) {
     return ErrorMapper.guard(() => _loadGroups(s));

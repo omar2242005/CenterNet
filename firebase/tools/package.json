@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "test": "node --test",
-    "migrate-grades": "node migrate-grades.js"
+    "migrate-grades": "node migrate-grades.js",
+    "backfill-teacher-names": "node backfill-teacher-names.js"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"
