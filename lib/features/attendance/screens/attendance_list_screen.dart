@@ -65,6 +65,7 @@ class _AttendanceBody extends StatelessWidget {
       builder: (context, state) => AsyncView<List<AttendanceEntry>>(
         state: state.status,
         onRetry: () => context.read<AttendanceCubit>().load(),
+        onRefresh: () => context.read<AttendanceCubit>().load(),
         emptyMessage: l10n.attendanceEmpty,
         builder: (context, entries) =>
             _DataBody(state: state, entries: entries),

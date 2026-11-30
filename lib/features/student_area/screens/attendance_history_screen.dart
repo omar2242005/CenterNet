@@ -47,6 +47,7 @@ class AttendanceHistoryScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<AttendanceHistory>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 emptyMessage: l10n.areaAttendanceEmpty,
                 emptyIcon: Icons.fact_check_outlined,
                 builder: (context, history) =>

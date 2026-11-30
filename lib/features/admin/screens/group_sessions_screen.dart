@@ -180,6 +180,7 @@ class _GroupSessionsView extends StatelessWidget {
                 return AsyncView<List<Session>>(
                   state: state.view,
                   onRetry: cubit.load,
+                  onRefresh: cubit.load,
                   emptyMessage: state.scope == SessionsScope.past
                       ? l10n.sessionsPastEmpty
                       : l10n.sessionsEmpty,

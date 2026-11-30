@@ -36,6 +36,7 @@ class SessionsScreen extends StatelessWidget {
           builder: (context, state) => AsyncView<SessionsData>(
             state: state.status,
             onRetry: () => context.read<SessionsCubit>().load(),
+            onRefresh: () => context.read<SessionsCubit>().load(),
             emptyMessage: l10n.assistantNoSessionsToday,
             emptyAction: AppButton(
               label: l10n.retry,

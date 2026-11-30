@@ -145,6 +145,7 @@ class _GroupsListViewState extends State<_GroupsListView> {
                   return AsyncView<List<Group>>(
                     state: state.view,
                     onRetry: context.read<GroupsListCubit>().load,
+                    onRefresh: context.read<GroupsListCubit>().load,
                     emptyMessage: l10n.groupsEmpty,
                     emptyIcon: Icons.groups_2_outlined,
                     builder: (context, groups) {

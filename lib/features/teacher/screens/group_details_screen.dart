@@ -70,6 +70,7 @@ class _GroupDetailsView extends StatelessWidget {
                 child: AsyncView<List<Student>>(
                   state: state.view,
                   onRetry: context.read<GroupDetailsCubit>().load,
+                  onRefresh: context.read<GroupDetailsCubit>().load,
                   emptyMessage: l10n.groupNoStudents,
                   emptyIcon: Icons.school_outlined,
                   builder: (context, students) => ListView.separated(

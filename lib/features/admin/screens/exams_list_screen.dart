@@ -82,6 +82,7 @@ class _ExamsListView extends StatelessWidget {
           return AsyncView<List<Exam>>(
             state: state.view,
             onRetry: context.read<ExamsListCubit>().load,
+            onRefresh: context.read<ExamsListCubit>().load,
             emptyMessage: l10n.examsEmpty,
             emptyIcon: Icons.quiz_outlined,
             builder: (context, exams) => ListView.separated(

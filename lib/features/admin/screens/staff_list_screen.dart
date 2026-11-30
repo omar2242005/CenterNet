@@ -66,6 +66,7 @@ class _StaffListView extends StatelessWidget {
             return AsyncView<List<StaffMember>>(
               state: state.view,
               onRetry: context.read<StaffListCubit>().load,
+              onRefresh: context.read<StaffListCubit>().load,
               emptyMessage: l10n.staffListEmpty,
               emptyIcon: Icons.group_outlined,
               builder: (context, members) => ListView.separated(

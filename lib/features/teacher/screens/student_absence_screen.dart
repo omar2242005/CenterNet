@@ -70,6 +70,7 @@ class _View extends StatelessWidget {
                 child: AsyncView<List<StudentSessionRow>>(
                   state: state.view,
                   onRetry: context.read<StudentAbsenceCubit>().load,
+                  onRefresh: context.read<StudentAbsenceCubit>().load,
                   emptyMessage: l10n.absenceNoSessions,
                   emptyIcon: Icons.event_busy_outlined,
                   builder: (context, rows) => ListView.separated(

@@ -62,6 +62,7 @@ class SessionDetailsScreen extends StatelessWidget {
             builder: (context, state) => AsyncView<SessionDetailsData>(
               state: state.status,
               onRetry: () => context.read<SessionDetailsCubit>().load(),
+              onRefresh: () => context.read<SessionDetailsCubit>().load(),
               builder: (context, data) =>
                   _DetailsBody(state: state, data: data),
             ),

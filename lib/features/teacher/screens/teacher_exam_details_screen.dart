@@ -58,6 +58,7 @@ class _DetailsView extends StatelessWidget {
         builder: (context, state) => AsyncView<List<Student>>(
           state: state.view,
           onRetry: () => context.read<ExamScoresCubit>().load(),
+          onRefresh: () => context.read<ExamScoresCubit>().load(),
           emptyMessage: l10n.scoresEmpty,
           emptyIcon: Icons.school_outlined,
           builder: (context, students) =>

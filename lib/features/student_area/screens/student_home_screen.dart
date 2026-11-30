@@ -36,8 +36,16 @@ class StudentHomeScreen extends StatelessWidget {
   }
 }
 
-class _StudentHomeView extends StatelessWidget {
+class _StudentHomeView extends StatefulWidget {
   const _StudentHomeView();
+
+  @override
+  State<_StudentHomeView> createState() => _StudentHomeViewState();
+}
+
+class _StudentHomeViewState extends State<_StudentHomeView> {
+  /// بيزيد مع كل سحب للتحديث عشان كروت الرئيسية تتحمّل من جديد.
+  int _refreshTick = 0;
 
   Future<void> _link(BuildContext context) async {
     final cubit = context.read<MyStudentsCubit>();
@@ -56,9 +64,8 @@ class _StudentHomeView extends StatelessWidget {
     return BlocConsumer<MyStudentsCubit, MyStudentsState>(
       listenWhen: (a, b) => b.failure != null && b.failure != a.failure,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.failure!.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(state.failure!.message)));
       },
       builder: (context, state) {
         final cubit = context.read<MyStudentsCubit>();
@@ -84,6 +91,10 @@ class _StudentHomeView extends StatelessWidget {
           body: AsyncView<List<LinkedStudent>>(
             state: view,
             onRetry: cubit.load,
+            onRefresh: () {
+              setState(() => _refreshTick++);
+              return cubit.load();
+            },
             emptyMessage: l10n.areaNotLinked,
             emptyIcon: Icons.link_off,
             emptyAction: Column(
@@ -121,7 +132,10 @@ class _StudentHomeView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  SummaryCards(key: ValueKey(s.id), student: s),
+                  SummaryCards(
+                    key: ValueKey('${s.id}-$_refreshTick'),
+                    student: s,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   AppButton(
                     label: l10n.childPaymentsTitle,
