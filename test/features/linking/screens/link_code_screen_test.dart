@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:center_net/app/di.dart';
 import 'package:center_net/app/session_role.dart';
 import 'package:center_net/core/services/pending_ops_guard.dart';
@@ -18,8 +20,9 @@ import '../helpers/fake_linking_repository.dart';
 
 Future<void> _pumpLinkCode(WidgetTester tester) {
   final router = GoRouter(
-    initialLocation: '/link',
+    initialLocation: '/',
     routes: [
+      GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('HOME'))),
       GoRoute(
         path: '/link',
         builder: (_, _) => const LinkCodeScreen(kind: LinkKind.student),
@@ -31,6 +34,7 @@ Future<void> _pumpLinkCode(WidgetTester tester) {
     ],
   );
   addTearDown(router.dispose);
+  // الشاشة بتتفتح بـ push في التطبيق، ونجاح الربط بيعمل pop، فلازم يبقى تحتها صفحة.
   return tester.pumpWidget(
     MaterialApp.router(
       theme: AppTheme.light(),
@@ -39,7 +43,7 @@ Future<void> _pumpLinkCode(WidgetTester tester) {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
     ),
-  );
+  ).then((_) => unawaited(router.push<bool>('/link')));
 }
 
 void main() {
