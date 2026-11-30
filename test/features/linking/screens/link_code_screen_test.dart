@@ -45,11 +45,13 @@ Future<void> _pumpLinkCode(WidgetTester tester) {
 void main() {
   late FakeAuthRepository auth;
   late PendingOpsGuard guard;
+  late FakeLinkingRepository linking;
 
   setUp(() {
     auth = FakeAuthRepository();
     guard = PendingOpsGuard();
-    sl.registerSingleton<LinkingRepository>(FakeLinkingRepository());
+    linking = FakeLinkingRepository();
+    sl.registerSingleton<LinkingRepository>(linking);
     sl.registerSingleton<AuthRepository>(auth);
     sl.registerSingleton<PendingOpsGuard>(guard);
     sl.registerSingleton<SessionRole>(SessionRole());
@@ -57,6 +59,30 @@ void main() {
 
   tearDown(() async {
     await sl.reset();
+  });
+
+  testWidgets('الطالب لازم يختار صفه قبل الربط، والصف بيتبعت مع الكود',
+      (tester) async {
+    await _pumpLinkCode(tester);
+    await tester.pumpAndSettle();
+    final submit = find.widgetWithText(FilledButton, arL10n.linkSubmit);
+
+    await tester.enterText(find.byType(TextField), 'AB3CD4EF');
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('grade-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الصف الأول الثانوي').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(linking.redeemedGrades, ['الصف الأول الثانوي']);
   });
 
   testWidgets('فيها زرار تسجيل خروج ظاهر في الـ app bar', (tester) async {
