@@ -265,7 +265,7 @@ describe('كود طالب فاضي (v2): الطالب بيسجّل نفسه', ()
     const db = as('stu1');
     const b = writeBatch(db);
     b.set(doc(db, `centers/${A}/students/other01`), {
-      centerId: A, studentNo: 3, fullName: 'x', searchKey: 'x', phone: '', grade: '',
+      centerId: A, studentNo: 3, fullName: 'x', searchKey: 'x', phone: '', grade: 'الصف الأول الثانوي',
       groupIds: [], status: 'active', inviteCode: 'BLANK001',
       createdAt: serverTimestamp(), createdBy: 'stu1',
     });
