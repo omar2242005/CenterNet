@@ -807,6 +807,86 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
+    // users/{uid}  — للتوجيه في الشاشات فقط، مفيش صلاحية بتيجي منه
+    // ------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && validUser(request.resource.data)
+        && request.resource.data.createdBy == uid
+        && request.resource.data.get('centerId', null) == null;
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && validUser(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy;
+
+      // حذف حسابي: صاحب الحساب بس (التطبيق بيمسح حساب Auth بعدها).
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ------------------------------------------------------------------
+    // centers/{c}  و  centers/{c}/members/{uid}
+    // ------------------------------------------------------------------
+    match /centers/{c} {
+      allow get: if isActiveMember(c);
+
+      // الإنشاء ذري: السنتر + عضوية الأدمن في Batch واحد.
+      allow create: if signedIn()
+        && validCenter(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && existsAfter(memberPath(c, request.auth.uid))
+        && getAfter(memberPath(c, request.auth.uid)).data.role == 'admin';
+
+      allow update: if isAdmin(c)
+        && validCenter(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'year', 'lateAfterMinutes']);
+
+      allow delete: if false;
+
+      match /members/{uid} {
+        // العضو يقرا مستنده هو حتى لو اتعطّل (عشان التطبيق يعرف يوجّهه)، وباقي القائمة لأعضاء السنتر.
+        allow get: if signedIn() && (request.auth.uid == uid || isActiveMember(c));
+        allow list: if isActiveMember(c);
+
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && validMember(request.resource.data)
+          && request.resource.data.createdBy == uid
+          && (bootstrapsCenter(c) || acceptsStaffInvite(c));
+
+        // الأدمن بيغيّر اسم/تفعيل الموظفين (معلم/مساعد فقط). مفيش تعديل على
+        // الأدمن نفسه، ومفيش تغيير دور.
+        // [v6] الدور ثابت من وقت إنشاء الحساب: الأدمن يغيّر الاسم والتفعيل بس.
+        allow update: if isAdmin(c)
+          && resource.data.role in ['teacher', 'assistant']
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.active is bool
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'active']);
+
+        // [v9] العضو (معلم/مساعد) بيعدّل اسمه هو بس، عشان اسمه في السنتر
+        // يفضل متزامن مع اللي بيكتبه في حسابه. مفيش تفعيل ولا دور.
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && resource.data.role in ['teacher', 'assistant']
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.active == resource.data.active
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name']);
+
+        // العضو يمسح عضويته هو (حذف حسابي). الأدمن لأ: السنتر ملوش حذف
+        // فهيفضل من غير أدمن.
+        allow delete: if signedIn()
+          && request.auth.uid == uid
+          && resource.data.role in ['teacher', 'assistant'];
+      }
+    }
+
+    // ------------------------------------------------------------------
     // centers/{c}/students/{sid}  و  centers/{c}/counters/students
     // الكتابة للأدمن فقط. القراءة: الأدمن (get + list)، والمعلم/المساعد (get بس)
     // لطلاب مجموعاتهم، والطالب/ولي الأمر (get بس) للطالب المربوط بيه.
