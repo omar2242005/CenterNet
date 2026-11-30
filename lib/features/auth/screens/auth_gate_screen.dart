@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
+import '../../../core/theme/app_palette.dart';
 import '../auth_route_names.dart';
 import '../repository/auth_repository.dart';
 
@@ -34,6 +35,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    // فاضية بنفس لون السبلاش (مش spinner) عشان ما يبانش وميض بين السبلاش
+    // والدخول. بتتعرض فريم أو اتنين بس.
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    return Scaffold(
+      backgroundColor: (dark ? AppPalette.dark : AppPalette.light).background,
+    );
   }
 }
