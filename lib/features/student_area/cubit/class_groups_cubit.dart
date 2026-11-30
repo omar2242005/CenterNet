@@ -31,30 +31,39 @@ class ClassGroupsState {
     Set<String>? joinedIds,
     String? Function()? busyId,
     Failure? Function()? failure,
-  }) =>
-      ClassGroupsState(
-        view: view ?? this.view,
-        joinedIds: joinedIds ?? this.joinedIds,
-        busyId: busyId != null ? busyId() : this.busyId,
-        failure: failure != null ? failure() : this.failure,
-      );
+  }) => ClassGroupsState(
+    view: view ?? this.view,
+    joinedIds: joinedIds ?? this.joinedIds,
+    busyId: busyId != null ? busyId() : this.busyId,
+    failure: failure != null ? failure() : this.failure,
+  );
 }
 
 /// "مجموعات صفي": المجموعات النشطة لصف الطالب، وتسجيله فيها وإلغاؤه بنفسه.
 /// بيستخدم نفس `GroupsRepository.enrollStudent/unenrollStudent` بتاعة الأدمن
 /// (Batch واحد للطالب والمجموعة)، والـ Rules هي اللي بتمنع الصف الغلط والسعة.
 class ClassGroupsCubit extends Cubit<ClassGroupsState> {
-  ClassGroupsCubit(this._data, this._groups, this._student)
-      : super(ClassGroupsState(joinedIds: _student.groupIds.toSet()));
+  ClassGroupsCubit(
+    this._data,
+    this._groups,
+    this._student, {
+    this.asGuardian = false,
+  }) : super(ClassGroupsState(joinedIds: _student.groupIds.toSet()));
 
   final StudentDataRepository _data;
   final GroupsRepository _groups;
   Student _student;
 
+  /// حساب ولي أمر: بيتفرج بس، والقراءة بتختار الطفل الأول.
+  final bool asGuardian;
+
   Future<void> load() async {
     emit(state.copyWith(view: const ViewLoading<List<Group>>()));
     try {
-      final groups = await _data.loadClassGroups(_student);
+      final groups = await _data.loadClassGroups(
+        _student,
+        asGuardian: asGuardian,
+      );
       if (isClosed) return;
       emit(state.copyWith(view: listViewState(groups)));
     } on Failure catch (f) {
@@ -65,26 +74,24 @@ class ClassGroupsCubit extends Cubit<ClassGroupsState> {
 
   Future<void> join(Group group) {
     if (group.isFull(group.studentIds.length)) {
-      emit(state.copyWith(
-        failure: () => const Failure.validation('المجموعة اكتملت.'),
-      ));
+      emit(
+        state.copyWith(
+          failure: () => const Failure.validation('المجموعة اكتملت.'),
+        ),
+      );
       return Future.value();
     }
-    return _change(
-      group,
-      () => _groups.enrollStudent(group, _student),
-      [..._student.groupIds, group.id],
-    );
+    return _change(group, () => _groups.enrollStudent(group, _student), [
+      ..._student.groupIds,
+      group.id,
+    ]);
   }
 
-  Future<void> leave(Group group) => _change(
-        group,
-        () => _groups.unenrollStudent(group, _student),
-        [
-          for (final id in _student.groupIds)
-            if (id != group.id) id,
-        ],
-      );
+  Future<void> leave(Group group) =>
+      _change(group, () => _groups.unenrollStudent(group, _student), [
+        for (final id in _student.groupIds)
+          if (id != group.id) id,
+      ]);
 
   Future<void> _change(
     Group group,
@@ -97,10 +104,7 @@ class ClassGroupsCubit extends Cubit<ClassGroupsState> {
       await action();
       if (isClosed) return;
       _student = _student.withGroupIds(newIds);
-      emit(state.copyWith(
-        joinedIds: newIds.toSet(),
-        busyId: () => null,
-      ));
+      emit(state.copyWith(joinedIds: newIds.toSet(), busyId: () => null));
       await load(); // أعداد الأماكن المتاحة اتغيّرت
     } on Failure catch (f) {
       if (isClosed) return;

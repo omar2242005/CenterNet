@@ -18,7 +18,10 @@ class _FakeData implements StudentDataRepository {
   final List<Group> groups;
 
   @override
-  Future<List<Group>> loadClassGroups(Student s) async => groups;
+  Future<List<Group>> loadClassGroups(
+    Student s, {
+    bool asGuardian = false,
+  }) async => groups;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -46,10 +49,12 @@ void main() {
 
   Future<void> pump(WidgetTester tester, HomeDestination role) async {
     sl.registerSingleton<SessionRole>(SessionRole()..set(role));
-    sl.registerSingleton<StudentDataRepository>(_FakeData([
-      _group('g1', capacity: 10, studentIds: ['a']),
-      _group('g2', capacity: 1, studentIds: ['x']),
-    ]));
+    sl.registerSingleton<StudentDataRepository>(
+      _FakeData([
+        _group('g1', capacity: 10, studentIds: ['a']),
+        _group('g2', capacity: 1, studentIds: ['x']),
+      ]),
+    );
     groups = FakeGroupsRepository();
     sl.registerSingleton<GroupsRepository>(groups);
     final student = makeStudent(1, 'أحمد', grade: 'الصف الأول الثانوي');

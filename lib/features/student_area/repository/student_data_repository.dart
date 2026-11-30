@@ -49,9 +49,14 @@ class StudentDataRepository {
 
   /// مجموعات صف الطالب النشطة (للتسجيل فيها)، مرتبة بالاسم. من غير صف = فاضي.
   /// فلتر بالتساوي بس (status + grade) فمفيش index مركّب مطلوب.
-  Future<List<Group>> loadClassGroups(Student s) {
+  ///
+  /// ولي الأمر ([asGuardian]): الـ Rules بتحدد الصف من الطفل المختار في
+  /// `linkedUsers.sid`، فبنختار الطفل ده الأول (لو مش هو المختار) وبعدها
+  /// بنقرا. كده كل طفل بصفه، حتى لو ولي الأمر عنده أطفال بصفوف مختلفة.
+  Future<List<Group>> loadClassGroups(Student s, {bool asGuardian = false}) {
     return ErrorMapper.guard(() async {
       if (s.grade.isEmpty) return const <Group>[];
+      if (asGuardian) await _selectGuardianChild(s);
       final snap = await _db
           .collection(FirestorePaths.groups(s.centerId))
           .where('status', isEqualTo: GroupStatus.active.wire)
@@ -69,6 +74,17 @@ class StudentDataRepository {
       out.sort((a, b) => a.name.compareTo(b.name));
       return out;
     });
+  }
+
+  Future<void> _selectGuardianChild(Student s) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw const Failure.permission();
+    final ref = _db.doc(FirestorePaths.linkedUser(s.centerId, uid));
+    final snap = await ref.get().timeout(timeout);
+    if (snap.data()?['sid'] == s.id) return;
+    await ref
+        .set(<String, dynamic>{'sid': s.id}, SetOptions(merge: true))
+        .timeout(timeout);
   }
 
   /// مجموعات الطالب (للبروفايل).
@@ -253,12 +269,7 @@ class StudentDataRepository {
   Future<Score?> _score(Student s, Exam e) async {
     try {
       final snap = await _db
-          .doc(
-            FirestorePaths.score(
-              s.centerId,
-              FirestoreIds.score(e.id, s.id),
-            ),
-          )
+          .doc(FirestorePaths.score(s.centerId, FirestoreIds.score(e.id, s.id)))
           .get()
           .timeout(timeout);
       final data = snap.data();

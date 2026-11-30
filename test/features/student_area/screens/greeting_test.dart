@@ -38,8 +38,10 @@ class _FailingStudentData implements StudentDataRepository {
       throw const Failure.network();
 
   @override
-  Future<List<Group>> loadClassGroups(Student s) async =>
-      throw const Failure.network();
+  Future<List<Group>> loadClassGroups(
+    Student s, {
+    bool asGuardian = false,
+  }) async => throw const Failure.network();
 
   @override
   Future<List<SessionEntry>> loadSchedule(Student s) async =>
