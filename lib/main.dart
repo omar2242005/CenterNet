@@ -9,6 +9,7 @@ import 'app/di.dart';
 import 'app/route_guard.dart';
 import 'app/router.dart';
 import 'features/auth/screens/auth_gate_screen.dart';
+import 'features/splash/splash_gate.dart';
 import 'core/services/local_store.dart';
 import 'firebase_options.dart';
 
@@ -37,7 +38,8 @@ Future<void> main() async {
   runApp(
     CenterNetApp(
       router: buildRouter(
-        splashBuilder: (_) => const AuthGateScreen(),
+       splashBuilder: (_) =>
+       SplashGate(next: (_) => const AuthGateScreen()),
         redirect: appRedirect,
       ),
     ),
