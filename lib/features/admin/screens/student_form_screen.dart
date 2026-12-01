@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utils/school_grades.dart';
 import '../../../core/utils/validation_text.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
@@ -51,7 +52,9 @@ class _StudentFormViewState extends State<_StudentFormView> {
   late final TextEditingController _phone = TextEditingController(
     text: widget.editing.phone,
   );
-  late String _grade = widget.editing.grade;
+  // نص حر قديم مش من القايمة بيتعامل كأنه مش محدد (الـ Dropdown بيعرضه كده).
+  late String _grade =
+      SchoolGrades.selectable(widget.editing.grade) ?? SchoolGrades.none;
 
   @override
   void dispose() {

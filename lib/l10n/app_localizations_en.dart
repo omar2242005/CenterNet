@@ -612,7 +612,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentFieldPhone => 'Mobile number';
 
   @override
-  String get studentFieldGrade => 'Grade (optional)';
+  String get studentFieldGrade => 'Grade';
 
   @override
   String get gradeNone => 'Not specified';

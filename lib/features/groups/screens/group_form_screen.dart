@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/utils/digits.dart';
+import '../../../core/utils/school_grades.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -91,7 +92,9 @@ class _GroupFormViewState extends State<_GroupFormView> {
       TextEditingController(text: widget.editing?.name ?? '');
   late final TextEditingController _subject =
       TextEditingController(text: widget.editing?.subject ?? '');
-  late String _grade = widget.editing?.grade ?? '';
+  // نص حر قديم مش من القايمة بيتعامل كأنه مش محدد (الصف اختياري للمجموعة).
+  late String _grade =
+      SchoolGrades.selectable(widget.editing?.grade ?? '') ?? SchoolGrades.none;
   late final TextEditingController _room =
       TextEditingController(text: widget.editing?.room ?? '');
   late final TextEditingController _capacity = TextEditingController(

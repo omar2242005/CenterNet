@@ -366,7 +366,7 @@
   "studentsHideArchived": "إخفاء المؤرشفين",
   "studentFieldName": "اسم الطالب",
   "studentFieldPhone": "رقم الموبايل",
-  "studentFieldGrade": "الصف الدراسي (اختياري)",
+  "studentFieldGrade": "الصف الدراسي",
   "gradeNone": "بدون تحديد",
   "@gradeNone": {
     "description": "أول اختيار في قايمة الصفوف: الصف لسه مش محدد."
