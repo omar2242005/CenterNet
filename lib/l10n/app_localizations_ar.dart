@@ -605,7 +605,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentFieldPhone => 'رقم الموبايل';
 
   @override
-  String get studentFieldGrade => 'الصف الدراسي (اختياري)';
+  String get studentFieldGrade => 'الصف الدراسي';
 
   @override
   String get gradeNone => 'بدون تحديد';

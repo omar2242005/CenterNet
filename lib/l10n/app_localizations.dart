@@ -1133,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentFieldGrade.
   ///
   /// In ar, this message translates to:
-  /// **'الصف الدراسي (اختياري)'**
+  /// **'الصف الدراسي'**
   String get studentFieldGrade;
 
   /// أول اختيار في قايمة الصفوف: الصف لسه مش محدد.

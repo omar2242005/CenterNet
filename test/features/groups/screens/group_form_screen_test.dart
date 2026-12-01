@@ -226,6 +226,34 @@ void main() {
     expect(groupsRepo.calls, contains('update:g1:مجموعة الأحد'));
   });
 
+  testWidgets('صف نص حر قديم في المجموعة بيتحفظ بدون تحديد', (tester) async {
+    final existing = Group.fromMap('g1', <String, dynamic>{
+      'centerId': 'c1',
+      'name': 'مجموعة الأحد',
+      'grade': 'الصف الأول',
+      'teacherId': 't1',
+      'createdBy': 'u1',
+      'assistantIds': <String>[],
+      'monthlyFee': 45000,
+      'status': 'active',
+      'slots': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'weekday': 7,
+          'startMinutes': 1080,
+          'durationMinutes': 60,
+        },
+      ],
+    });
+    await openForm(tester, editing: existing);
+
+    // النص الحر القديم بيظهر "بدون تحديد" بدل ما الـ Dropdown يرمي assertion.
+    expect(find.text(arL10n.gradeNone), findsOneWidget);
+    await tapSave(tester);
+
+    expect(groupsRepo.calls, contains('update:g1:مجموعة الأحد'));
+    expect(groupsRepo.lastInput?.grade, isEmpty);
+  });
+
   testWidgets('فشل الحفظ بيظهر رسالته', (tester) async {
     groupsRepo.writeFailure = const Failure.permission();
     await openForm(tester);

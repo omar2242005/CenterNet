@@ -172,7 +172,7 @@
   "studentsHideArchived": "Hide archived",
   "studentFieldName": "Student name",
   "studentFieldPhone": "Mobile number",
-  "studentFieldGrade": "Grade (optional)",
+  "studentFieldGrade": "Grade",
   "gradeNone": "Not specified",
   "studentSave": "Save",
   "studentNumber": "Student no.: {no}",
