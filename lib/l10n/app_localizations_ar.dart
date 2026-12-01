@@ -503,13 +503,40 @@ class AppLocalizationsAr extends AppLocalizations {
       'نموذج أولي: بيانات تجريبية، والمسحات لا تُحفظ على الجهاز';
 
   @override
-  String get scanManualTitle => 'إدخال يدوي للتجربة';
+  String get scanDemoCasesTitle => 'جرّب كل نتيجة';
 
   @override
-  String get scanManualHint => 'مثال: demo:s1';
+  String get scanDemoCasePresentPaid => 'حاضر ودافع';
 
   @override
-  String get scanManualSubmit => 'تجربة الرمز';
+  String get scanDemoCasePresentUnpaid => 'حاضر ومش دافع';
+
+  @override
+  String get scanDemoCaseLatePaid => 'متأخر ودافع';
+
+  @override
+  String get scanDemoCaseLateUnpaid => 'متأخر ومش دافع';
+
+  @override
+  String get scanDemoCaseAlready => 'مسجّل بالفعل';
+
+  @override
+  String get scanDemoCaseOtherCenter => 'تابع لسنتر آخر';
+
+  @override
+  String get scanDemoCaseNotRegistered => 'غير مسجّل في المجموعة';
+
+  @override
+  String get scanDemoCaseInvalid => 'رمز غير صالح';
+
+  @override
+  String get scanDemoOtherCenterNote =>
+      'الرمز ده كارت من سنتر تاني: الطالب ممكن يكون مسجّل في أكتر من سنتر، وكل سنتر ليه كارت لوحده. الحل إنه يفتح كارت السنتر الصح من التطبيق وامسحه.';
+
+  @override
+  String scanDemoStudentName(int n) {
+    return 'طالب تجريبي $n';
+  }
 
   @override
   String get syncTitle => 'مزامنة المسحات';

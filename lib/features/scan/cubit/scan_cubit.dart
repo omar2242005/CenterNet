@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/firestore_paths.dart';
 import '../../payments/models/payment.dart';
+import '../../attendance/cubit/manual_attendance_state.dart';
 import '../../attendance/models/attendance.dart';
 import '../models/pending_scan.dart';
 import '../models/scan_setup.dart';
@@ -26,12 +27,17 @@ class ScanFeedback {
     required this.seq,
     required this.kind,
     this.studentId,
+    this.label,
     this.paymentStatus = ScanPaymentStatus.unknown,
   });
 
   final int seq;
   final ScanFeedbackKind kind;
   final String? studentId;
+
+  /// اسم للعرض بدل اسم الطالب الحقيقي. بيتحدد في وضع العرض بس (أزرار
+  /// التجربة)، والمسح الحقيقي بيسبه null فبيظهر اسم الطالب من [ScanSetup].
+  final String? label;
 
   /// [P1-خطوة4] حالة السداد لحظة المسح (بتظهر جنب نتيجة المسحة).
   final ScanPaymentStatus paymentStatus;
@@ -107,25 +113,41 @@ class ScanCubit extends Cubit<ScanState> {
   final DateTime Function() _clock;
   final ScanValidator _validator;
 
-  final Set<String> _scanned = <String>{};
+  /// حالة سجل كل طالب في الجلسة دي: من السيرفر (وقت التحضير) ومن المسحات
+  /// المحلية اللي على الجهاز. بتتحدّث مع كل مسحة ناجحة.
+  final Map<String, ExistingAttendance> _existing =
+      <String, ExistingAttendance>{};
+
+  /// اللي اتعرض في وضع العرض بس (من غير أي تسجيل)، عشان «مسجّل بالفعل»
+  /// يبان شكله من غير ما نكتب حاجة.
+  final Set<String> _previewed = <String>{};
   String? _lastRaw;
   DateTime? _lastAt;
   bool _busy = false;
   int _seq = 0;
 
-  /// بيحمّل اللي اتسجل قبل كده في الجلسة دي (لمنع التكرار).
+  /// بيحمّل اللي اتسجل قبل كده في الجلسة دي (لمنع التكرار): السجلات اللي
+  /// كانت على السيرفر وقت التحضير + المسحات المحلية على الجهاز.
   void load() {
     try {
-      _scanned
+      _existing
         ..clear()
-        ..addAll(_recorder.loadStudentIds(setup.sessionId));
+        ..addAll(<String, ExistingAttendance>{
+          for (final sid in setup.voidedStudentIds)
+            sid: ExistingAttendance.voided,
+          for (final sid in setup.alreadyRecordedStudentIds)
+            sid: ExistingAttendance.active,
+        });
+      for (final sid in _recorder.loadStudentIds(setup.sessionId)) {
+        _existing[sid] = ExistingAttendance.active;
+      }
       emit(state.copyWith(pendingCount: _recorder.pendingCount));
     } on FormatException {
       emit(state.copyWith(loadFailed: true));
     }
   }
 
-  /// بتتنادى مع كل نص QR بتقراه الكاميرا (أو الإدخال اليدوي للتجربة).
+  /// بتتنادى مع كل نص QR بتقراه الكاميرا.
   Future<void> onCode(String raw) async {
     if (isClosed || state.loadFailed || _busy) return;
 
@@ -144,9 +166,7 @@ class ScanCubit extends Cubit<ScanState> {
       final result = _validator.validate(
         raw,
         now: now,
-        existingOf: (sid) => _scanned.contains(sid)
-            ? ExistingAttendance.active
-            : ExistingAttendance.none,
+        existingOf: (sid) => _existing[sid] ?? ExistingAttendance.none,
       );
 
       if (!result.shouldWrite) {
@@ -170,7 +190,7 @@ class ScanCubit extends Cubit<ScanState> {
         ),
       );
       if (isClosed) return;
-      _scanned.add(sid);
+      _existing[sid] = ExistingAttendance.active;
 
       if (!added) {
         _push(
@@ -197,7 +217,125 @@ class ScanCubit extends Cubit<ScanState> {
     }
   }
 
-  void _emitRejectedOrDuplicate(ScanResult result) {
+  /// طلاب المجموعة اللي لسه ملهمش سجل في الجلسة دي (سيرفر أو محلي).
+  /// الحضور اليدوي وأزرار وضع العرض بيستخدموهم.
+  Iterable<String> get notRecordedStudentIds => setup.groupStudentIds.where(
+    (id) =>
+        (_existing[id] ?? ExistingAttendance.none) == ExistingAttendance.none,
+  );
+
+  /// تسجيل حضور يدوي بالاسم: نفس مسار المسح بالظبط (طابور محلي ثم مزامنة
+  /// بـ `FirestoreScanRepository.writeAttendance`) بس بطريقة
+  /// [AttendanceMethod.manual] زي شاشة الحضور اليدوي في تفاصيل الحصة.
+  ///
+  /// * حاضر دايمًا (زي شاشة الحضور اليدوي؛ مفيش اختيار «متأخر» هنا).
+  /// * علامة السداد من [ScanSetup] لو محمّلة، وغيرها unknown.
+  /// * الطالب اللي عنده سجل بالفعل بيترفض ([ManualRecordResult.alreadyRecorded])
+  ///   لأن id الحضور حتمي، فالتكرار مستحيل.
+  Future<ManualRecordResult> recordManual(String studentId) async {
+    if (isClosed || state.loadFailed) return ManualRecordResult.failed;
+
+    final now = _clock();
+    final paymentStatus = _paymentStatusFor(studentId, now);
+    final bool added;
+    try {
+      added = await _recorder.record(
+        PendingScan(
+          id: FirestoreIds.attendance(setup.sessionId, studentId),
+          sessionId: setup.sessionId,
+          studentId: studentId,
+          scannedAt: now,
+          centerId: setup.centerId,
+          attendanceStatus: PendingAttendanceStatus.present,
+          method: AttendanceMethod.manual,
+          paymentStatus: paymentStatus,
+        ),
+      );
+    } on Object {
+      return ManualRecordResult.failed;
+    }
+    if (isClosed) return ManualRecordResult.failed;
+
+    _existing[studentId] = ExistingAttendance.active;
+    if (!added) {
+      _push(ScanFeedbackKind.alreadyRegistered, studentId);
+      return ManualRecordResult.alreadyRecorded;
+    }
+    _push(
+      ScanFeedbackKind.recordedPresent,
+      studentId,
+      paymentStatus: paymentStatus,
+      presentCount: state.presentCount + 1,
+    );
+    return ManualRecordResult.recorded;
+  }
+
+  /// وضع العرض: بيعرض شكل الرد من غير أي تسجيل — ولا كتابة على Firestore
+  /// ولا مسحة في طابور المزامنة، والعدّاد المعلّق بيفضل زي ما هو.
+  ///
+  /// بيمشي على نفس [ScanValidator] بتاع المسح الحقيقي وبنفس بيانات الجلسة
+  /// (سنتر الجلسة وطلاب المجموعة)، فاللي بيظهر هو بالظبط اللي كان هيحصل لو
+  /// الرمز ده اتقرا بالكاميرا.
+  ///
+  /// [asRecorded] = الطالب يتعامل كأنه متسجل قبل كده (شكل «مسجّل بالفعل»).
+  /// [label] = اسم للعرض بدل اسم الطالب الحقيقي.
+  /// [forceTiming] = بيثبّت شكل «حاضر» أو «متأخر» مهما كان توقيت الجلسة
+  /// الحقيقي: بنحرّك بس الساعة اللي بيشوفها الفاحص جوه العرض، ومنطق المسح
+  /// الحقيقي وساعته ما بيتلمسواش.
+  /// [paymentOverride] = بيثبّت علامة السداد في الرد بدل علامات الجلسة
+  /// (العرض لازم يوري «دافع» و«مش دافع» حتى لو العلامات ما اتحمّلتش).
+  void preview(
+    String raw, {
+    bool asRecorded = false,
+    String? label,
+    ScanTiming? forceTiming,
+    ScanPaymentStatus? paymentOverride,
+  }) {
+    if (isClosed || state.loadFailed) return;
+
+    final realNow = _clock();
+    final now = switch (forceTiming) {
+      ScanTiming.late => setup.sessionStart.add(
+        Duration(minutes: setup.lateAfterMinutes + 1),
+      ),
+      ScanTiming.present => setup.sessionStart,
+      null => realNow,
+    };
+    final parsed = FirestoreIds.tryParseQr(raw);
+    if (asRecorded && parsed != null) _previewed.add(parsed.studentId);
+
+    final result = _validator.validate(
+      raw,
+      now: now,
+      existingOf: (sid) =>
+          _existing[sid] ??
+          (_previewed.contains(sid)
+              ? ExistingAttendance.active
+              : ExistingAttendance.none),
+    );
+
+    if (!result.shouldWrite) {
+      _emitRejectedOrDuplicate(result, label: label);
+      return;
+    }
+
+    // مسار النجاح مش بيضيف للـ _previewed: لو ضاف، تالت ضغطة نجاح على طالب
+    // واحد في مجموعة صغيرة هتطلع «مسجّل بالفعل» بدل شكل النجاح المطلوب،
+    // وأزرار العرض لازم توري شكلها كل مرة. «مسجّل بالفعل» ليه زر بيمرر
+    // asRecorded صراحة.
+    final sid = result.studentId!;
+    final isLate = result.timing == ScanTiming.late;
+    _push(
+      isLate ? ScanFeedbackKind.recordedLate : ScanFeedbackKind.recordedPresent,
+      sid,
+      label: label,
+      paymentStatus: paymentOverride ?? _paymentStatusFor(sid, realNow),
+      presentCount: state.presentCount + (isLate ? 0 : 1),
+      lateCount: state.lateCount + (isLate ? 1 : 0),
+    );
+  }
+
+  void _emitRejectedOrDuplicate(ScanResult result, {String? label}) {
     switch (result.outcome) {
       case ScanOutcome.alreadyRegistered:
         _push(
@@ -205,11 +343,22 @@ class ScanCubit extends Cubit<ScanState> {
               ? ScanFeedbackKind.voidedBefore
               : ScanFeedbackKind.alreadyRegistered,
           result.studentId,
+          label: label,
         );
       case ScanOutcome.notRegistered:
-        _push(ScanFeedbackKind.notRegistered, result.studentId, rejected: true);
+        _push(
+          ScanFeedbackKind.notRegistered,
+          result.studentId,
+          label: label,
+          rejected: true,
+        );
       case ScanOutcome.otherCenter:
-        _push(ScanFeedbackKind.otherCenter, result.studentId, rejected: true);
+        _push(
+          ScanFeedbackKind.otherCenter,
+          result.studentId,
+          label: label,
+          rejected: true,
+        );
       case ScanOutcome.invalidCode:
         _push(ScanFeedbackKind.invalidCode, null, rejected: true);
       case ScanOutcome.recorded:
@@ -236,6 +385,7 @@ class ScanCubit extends Cubit<ScanState> {
   void _push(
     ScanFeedbackKind kind,
     String? studentId, {
+    String? label,
     ScanPaymentStatus paymentStatus = ScanPaymentStatus.unknown,
     int? presentCount,
     int? lateCount,
@@ -253,6 +403,7 @@ class ScanCubit extends Cubit<ScanState> {
           seq: ++_seq,
           kind: kind,
           studentId: studentId,
+          label: label,
           paymentStatus: paymentStatus,
         ),
         presentCount: presentCount,

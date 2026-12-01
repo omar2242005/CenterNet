@@ -510,13 +510,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prototype: demo data, scans are not saved on the device';
 
   @override
-  String get scanManualTitle => 'Manual entry for testing';
+  String get scanDemoCasesTitle => 'Try each outcome';
 
   @override
-  String get scanManualHint => 'Example: demo:s1';
+  String get scanDemoCasePresentPaid => 'Present, paid';
 
   @override
-  String get scanManualSubmit => 'Try the code';
+  String get scanDemoCasePresentUnpaid => 'Present, unpaid';
+
+  @override
+  String get scanDemoCaseLatePaid => 'Late, paid';
+
+  @override
+  String get scanDemoCaseLateUnpaid => 'Late, unpaid';
+
+  @override
+  String get scanDemoCaseAlready => 'Already registered';
+
+  @override
+  String get scanDemoCaseOtherCenter => 'Other center';
+
+  @override
+  String get scanDemoCaseNotRegistered => 'Not in the group';
+
+  @override
+  String get scanDemoCaseInvalid => 'Invalid code';
+
+  @override
+  String get scanDemoOtherCenterNote =>
+      'This code is a card from another center: a student can be registered in more than one center, and each center has its own card. The fix is to open the correct center\'s card in the app and scan it.';
+
+  @override
+  String scanDemoStudentName(int n) {
+    return 'Demo student $n';
+  }
 
   @override
   String get syncTitle => 'Sync scans';

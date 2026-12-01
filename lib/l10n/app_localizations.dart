@@ -950,23 +950,71 @@ abstract class AppLocalizations {
   /// **'نموذج أولي: بيانات تجريبية، والمسحات لا تُحفظ على الجهاز'**
   String get scanDemoBanner;
 
-  /// No description provided for @scanManualTitle.
+  /// No description provided for @scanDemoCasesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إدخال يدوي للتجربة'**
-  String get scanManualTitle;
+  /// **'جرّب كل نتيجة'**
+  String get scanDemoCasesTitle;
 
-  /// No description provided for @scanManualHint.
+  /// No description provided for @scanDemoCasePresentPaid.
   ///
   /// In ar, this message translates to:
-  /// **'مثال: demo:s1'**
-  String get scanManualHint;
+  /// **'حاضر ودافع'**
+  String get scanDemoCasePresentPaid;
 
-  /// No description provided for @scanManualSubmit.
+  /// No description provided for @scanDemoCasePresentUnpaid.
   ///
   /// In ar, this message translates to:
-  /// **'تجربة الرمز'**
-  String get scanManualSubmit;
+  /// **'حاضر ومش دافع'**
+  String get scanDemoCasePresentUnpaid;
+
+  /// No description provided for @scanDemoCaseLatePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر ودافع'**
+  String get scanDemoCaseLatePaid;
+
+  /// No description provided for @scanDemoCaseLateUnpaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر ومش دافع'**
+  String get scanDemoCaseLateUnpaid;
+
+  /// No description provided for @scanDemoCaseAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل بالفعل'**
+  String get scanDemoCaseAlready;
+
+  /// No description provided for @scanDemoCaseOtherCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع لسنتر آخر'**
+  String get scanDemoCaseOtherCenter;
+
+  /// No description provided for @scanDemoCaseNotRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مسجّل في المجموعة'**
+  String get scanDemoCaseNotRegistered;
+
+  /// No description provided for @scanDemoCaseInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز غير صالح'**
+  String get scanDemoCaseInvalid;
+
+  /// No description provided for @scanDemoOtherCenterNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز ده كارت من سنتر تاني: الطالب ممكن يكون مسجّل في أكتر من سنتر، وكل سنتر ليه كارت لوحده. الحل إنه يفتح كارت السنتر الصح من التطبيق وامسحه.'**
+  String get scanDemoOtherCenterNote;
+
+  /// اسم طالب للعرض في أزرار وضع العرض
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب تجريبي {n}'**
+  String scanDemoStudentName(int n);
 
   /// No description provided for @syncTitle.
   ///
