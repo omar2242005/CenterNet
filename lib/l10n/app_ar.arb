@@ -311,9 +311,25 @@
     }
   },
   "scanDemoBanner": "نموذج أولي: بيانات تجريبية، والمسحات لا تُحفظ على الجهاز",
-  "scanManualTitle": "إدخال يدوي للتجربة",
-  "scanManualHint": "مثال: demo:s1",
-  "scanManualSubmit": "تجربة الرمز",
+  "scanDemoCasesTitle": "جرّب كل نتيجة",
+  "scanDemoCasePresentPaid": "حاضر ودافع",
+  "scanDemoCasePresentUnpaid": "حاضر ومش دافع",
+  "scanDemoCaseLatePaid": "متأخر ودافع",
+  "scanDemoCaseLateUnpaid": "متأخر ومش دافع",
+  "scanDemoCaseAlready": "مسجّل بالفعل",
+  "scanDemoCaseOtherCenter": "تابع لسنتر آخر",
+  "scanDemoCaseNotRegistered": "غير مسجّل في المجموعة",
+  "scanDemoCaseInvalid": "رمز غير صالح",
+  "scanDemoOtherCenterNote": "الرمز ده كارت من سنتر تاني: الطالب ممكن يكون مسجّل في أكتر من سنتر، وكل سنتر ليه كارت لوحده. الحل إنه يفتح كارت السنتر الصح من التطبيق وامسحه.",
+  "scanDemoStudentName": "طالب تجريبي {n}",
+  "@scanDemoStudentName": {
+    "description": "اسم طالب للعرض في أزرار وضع العرض",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "syncTitle": "مزامنة المسحات",
   "syncSignOutWarning": "تسجيل الخروج قبل اكتمال المزامنة قد يؤدي إلى فقد بيانات حضور الطلاب.",
   "syncNoConnection": "لا يوجد اتصال بالإنترنت",

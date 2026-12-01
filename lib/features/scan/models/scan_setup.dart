@@ -17,10 +17,22 @@ class ScanSetup {
     Map<String, bool>? paidByStudentId,
     this.paymentStatusMonth,
     this.isDemo = false,
+    Map<String, String>? studentLabels,
+    Set<String>? alreadyRecordedStudentIds,
+    Set<String>? voidedStudentIds,
   }) : groupStudentIds = Set<String>.unmodifiable(groupStudentIds),
        paidByStudentId = paidByStudentId == null
            ? null
-           : Map<String, bool>.unmodifiable(paidByStudentId);
+           : Map<String, bool>.unmodifiable(paidByStudentId),
+       studentLabels = Map<String, String>.unmodifiable(
+         studentLabels ?? const <String, String>{},
+       ),
+       alreadyRecordedStudentIds = Set<String>.unmodifiable(
+         alreadyRecordedStudentIds ?? const <String>{},
+       ),
+       voidedStudentIds = Set<String>.unmodifiable(
+         voidedStudentIds ?? const <String>{},
+       );
 
   /// بيانات تجريبية: سنتر `demo`، خمس طلاب `s1..s5`، والحصة بدأت من 10 دقايق
   /// (يعني المسح "حاضر" لحد ما يعدّي 5 دقايق كمان، وبعدها "متأخر").
@@ -46,6 +58,9 @@ class ScanSetup {
     int lateAfterMinutes = ScanValidator.defaultLateAfterMinutes,
     Map<String, bool>? paidByStudentId,
     String? paymentStatusMonth,
+    Map<String, String>? studentLabels,
+    Set<String>? alreadyRecordedStudentIds,
+    Set<String>? voidedStudentIds,
   }) {
     if (groupStudentIds.isEmpty) {
       throw const Failure.validation(
@@ -61,6 +76,9 @@ class ScanSetup {
       paidByStudentId: paidByStudentId,
       paymentStatusMonth: paymentStatusMonth,
       isDemo: false,
+      studentLabels: studentLabels,
+      alreadyRecordedStudentIds: alreadyRecordedStudentIds,
+      voidedStudentIds: voidedStudentIds,
     );
   }
 
@@ -81,6 +99,18 @@ class ScanSetup {
 
   /// true = بيانات تجريبية، والمسحات مش بتتحفظ على الجهاز.
   final bool isDemo;
+
+  /// أسماء الطلاب للعرض في الإدخال اليدوي وفي ردود المسح:
+  /// المفتاح = studentId، والقيمة «الاسم · رقم الطالب».
+  /// فاضية في الوضع التجريبي، فالشاشة بترجع تعرض الـ id.
+  final Map<String, String> studentLabels;
+
+  /// طلاب لهم سجل حضور على السيرفر في الجلسة دي، اتقرأوا وقت التحضير.
+  /// الرد ليهم "مسجّل بالفعل" من غير ما نكتب مسحة مصيرها ترفضها القواعد.
+  final Set<String> alreadyRecordedStudentIds;
+
+  /// طلاب سجلهم ملغي في الجلسة دي: الرد ليهم "ملغى سابقًا — راجع المصحح".
+  final Set<String> voidedStudentIds;
 
   /// [P1-خطوة4] علامات دفع طلاب المجموعة لشهر [paymentStatusMonth]:
   /// المفتاح = studentId، القيمة = مدفوع أو لأ. طالب مش موجود = غير مدفوع.
