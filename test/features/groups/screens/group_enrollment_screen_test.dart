@@ -123,4 +123,32 @@ void main() {
     expect(find.text(const Failure.permission().message), findsOneWidget);
     expect(find.text(arL10n.groupEnrolledCount(2)), findsOneWidget);
   });
+
+  testWidgets('مجموعة ليها صف: طلاب نفس الصف بس + سطر توضيح', (tester) async {
+    const g = 'الصف الثاني الثانوي';
+    final yearGroup = Group.fromMap('g1', <String, dynamic>{
+      'centerId': 'c1',
+      'name': 'مجموعة السبت',
+      'grade': g,
+      'teacherId': 't1',
+      'createdBy': 'u1',
+      'assistantIds': <String>[],
+      'status': 'active',
+    });
+    studentsRepo.students
+      ..clear()
+      ..addAll([
+        makeStudent(1, 'أحمد علي', grade: g),
+        makeStudent(2, 'سارة محمد', grade: 'الصف الثالث الثانوي'),
+        makeStudent(3, 'منى حسن', grade: ''),
+      ]);
+
+    await tester.pumpApp(GroupEnrollmentScreen(group: yearGroup));
+    await tester.pumpAndSettle();
+
+    expect(find.text(arL10n.groupStudentsGradeOnly(g)), findsOneWidget);
+    expect(find.text('أحمد علي'), findsOneWidget);
+    expect(find.text('سارة محمد'), findsNothing);
+    expect(find.text('منى حسن'), findsNothing);
+  });
 }

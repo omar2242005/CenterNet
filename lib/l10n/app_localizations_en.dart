@@ -906,7 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupFieldSubject => 'Subject (optional)';
 
   @override
-  String get groupFieldGrade => 'Grade (optional)';
+  String get groupFieldGrade => 'Grade';
 
   @override
   String get groupFieldRoom => 'Room (optional)';
@@ -965,6 +965,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupStudentsSearchHint => 'Search by name or number';
+
+  @override
+  String get groupGradeRequired => 'Choose the group\'s grade';
+
+  @override
+  String groupStudentsGradeOnly(String grade) {
+    return '$grade students only';
+  }
+
+  @override
+  String get groupStudentsEmptyForGrade => 'No students in this grade';
 
   @override
   String get groupStudentsEmpty => 'No students to show';

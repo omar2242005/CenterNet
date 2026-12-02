@@ -11,10 +11,12 @@ Group makeGroup(
   String teacherId = 't1',
   bool archived = false,
   int? capacity,
+  String grade = '',
 }) {
   return Group.fromMap(id, <String, dynamic>{
     'centerId': 'c1',
     'name': name,
+    'grade': grade,
     'teacherId': teacherId,
     'createdBy': 'u1',
     'assistantIds': <String>[],

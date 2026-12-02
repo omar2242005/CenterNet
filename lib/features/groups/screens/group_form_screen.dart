@@ -264,6 +264,7 @@ class _GroupFormViewState extends State<_GroupFormView> {
                   GradeDropdownField(
                     label: l10n.groupFieldGrade,
                     value: _grade,
+                    required: true,
                     enabled: enabled,
                     onChanged: (v) => setState(() => _grade = v),
                   ),

@@ -39,7 +39,8 @@ class GroupInput {
     if (n.isEmpty) return 'اكتب اسم المجموعة.';
     if (n.length > maxName) return 'اسم المجموعة طويل (الحد $maxName حرف).';
     if (subject.trim().length > maxText) return 'اسم المادة طويل.';
-    if (!SchoolGrades.isValidOrEmpty(grade)) return 'اختر الصف من القايمة.';
+    if (grade.isEmpty) return 'اختر الصف الدراسي للمجموعة.';
+    if (!SchoolGrades.isValid(grade)) return 'اختر الصف من القايمة.';
     if (room.trim().length > maxText) return 'اسم القاعة طويل.';
     if (teacherId.isEmpty) return 'اختر المعلم.';
     if (assistantIds.contains(teacherId)) {

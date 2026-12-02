@@ -88,6 +88,15 @@ class _GroupEnrollmentView extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (group.grade.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.groupStudentsGradeOnly(group.grade),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: context.palette.textSecondary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.sm),
                 SearchField(
                   hint: l10n.groupStudentsSearchHint,
@@ -103,7 +112,9 @@ class _GroupEnrollmentView extends StatelessWidget {
                   state: state.view,
                   onRetry: cubit.load,
                   onRefresh: cubit.load,
-                  emptyMessage: l10n.groupStudentsEmpty,
+                  emptyMessage: group.grade.isEmpty
+                      ? l10n.groupStudentsEmpty
+                      : l10n.groupStudentsEmptyForGrade,
                   emptyIcon: Icons.school_outlined,
                   builder: (context, students) => ListView.separated(
                     padding: const EdgeInsets.all(AppSpacing.md),

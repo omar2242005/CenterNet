@@ -52,12 +52,21 @@ class GroupEnrollmentState {
   /// تحذير بس (مش منع): السعة وصلت حدها.
   bool get isFull => group.isFull(enrolled.length);
 
-  /// الطلاب النشطين، والمؤرشف لو لسه مسجّل (عشان يقدر الأدمن يشيله).
+  /// صف المجموعة لو متحدد (قايمة الطلاب بتتقيّد بيه)، وإلا فاضي.
+  String get gradeRestriction => group.grade;
+
+  /// true لو [student] ينفع يتضاف للمجموعة من ناحية الصف: لو المجموعة ليها
+  /// صف لازم صف الطالب يطابقه بالظبط. مجموعة قديمة من غير صف مفيهاش قيد.
+  bool canJoin(Student student) =>
+      group.grade.isEmpty || student.grade == group.grade;
+
+  /// الطلاب النشطين من نفس صف المجموعة، والمسجّل فعلًا حتى لو صفه مختلف أو
+  /// مؤرشف (عشان يقدر الأدمن يشيله).
   List<Student> get visible {
     final q = normalizeArabic(query);
     return <Student>[
       for (final s in students)
-        if ((!s.isArchived || s.isInGroup(group.id)) &&
+        if ((s.isInGroup(group.id) || (!s.isArchived && canJoin(s))) &&
             (q.isEmpty ||
                 matchesSearch(s.searchKey, q) ||
                 s.studentNo.toString() == q))
@@ -104,6 +113,9 @@ class GroupEnrollmentCubit extends Cubit<GroupEnrollmentState> {
       orElse: () => student,
     );
     final wasEnrolled = current.isInGroup(group.id);
+    if (!wasEnrolled && !state.canJoin(current)) {
+      return const Failure.validation('الطالب من صف مختلف عن المجموعة.');
+    }
 
     emit(state.copyWith(busyStudentId: current.id));
     try {

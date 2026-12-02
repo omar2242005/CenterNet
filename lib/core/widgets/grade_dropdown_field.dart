@@ -18,6 +18,8 @@ class GradeDropdownField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.enabled = true,
+    this.required = false,
+    this.requiredMessage,
   });
 
   final String label;
@@ -25,19 +27,31 @@ class GradeDropdownField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final bool enabled;
 
+  /// لو true: مفيش اختيار "بدون تحديد"، والحقل لازم يتحدد (فورم المجموعة).
+  final bool required;
+  final String? requiredMessage;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DropdownButtonFormField<String>(
       key: const ValueKey('grade-dropdown'),
-      initialValue: SchoolGrades.selectable(value) ?? SchoolGrades.none,
+      initialValue: required
+          ? SchoolGrades.selectable(value)
+          : SchoolGrades.selectable(value) ?? SchoolGrades.none,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
+      validator: required
+          ? (v) => (v == null || v.isEmpty)
+              ? (requiredMessage ?? l10n.groupGradeRequired)
+              : null
+          : null,
       items: [
-        DropdownMenuItem<String>(
-          value: SchoolGrades.none,
-          child: Text(l10n.gradeNone),
-        ),
+        if (!required)
+          DropdownMenuItem<String>(
+            value: SchoolGrades.none,
+            child: Text(l10n.gradeNone),
+          ),
         for (final g in SchoolGrades.all)
           DropdownMenuItem<String>(value: g, child: Text(g)),
       ],

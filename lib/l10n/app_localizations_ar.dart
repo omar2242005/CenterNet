@@ -897,7 +897,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupFieldSubject => 'المادة (اختياري)';
 
   @override
-  String get groupFieldGrade => 'الصف (اختياري)';
+  String get groupFieldGrade => 'الصف الدراسي';
 
   @override
   String get groupFieldRoom => 'القاعة (اختياري)';
@@ -955,6 +955,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupStudentsSearchHint => 'ابحث بالاسم أو الرقم';
+
+  @override
+  String get groupGradeRequired => 'اختر الصف الدراسي للمجموعة';
+
+  @override
+  String groupStudentsGradeOnly(String grade) {
+    return 'طلاب $grade فقط';
+  }
+
+  @override
+  String get groupStudentsEmptyForGrade => 'لا يوجد طلاب في هذا الصف';
 
   @override
   String get groupStudentsEmpty => 'لا يوجد طلاب لعرضهم';

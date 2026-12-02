@@ -13,7 +13,7 @@ GroupInput input({
   String teacherId = 't1',
   List<String> assistants = const [],
   int? capacity,
-  String grade = '',
+  String grade = 'الصف الثاني الإعدادي',
   int fee = 45000,
   List<GroupSlot> slots = const [],
 }) =>
@@ -28,8 +28,9 @@ GroupInput input({
     );
 
 void main() {
-  test('الصف: من القايمة أو فاضي بس', () {
-    expect(input(grade: '').validate(), isNull);
+  test('الصف: لازم يتحدد ومن القايمة', () {
+    expect(input(grade: '').validate(), isNotNull); // الصف إجباري
+
     expect(input(grade: 'الصف الثاني الإعدادي').validate(), isNull);
     expect(input(grade: 'تالتة ثانوي').validate(), isNotNull);
     expect(input(grade: ' الصف الثاني الإعدادي').validate(), isNotNull);
