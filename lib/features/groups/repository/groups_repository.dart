@@ -191,6 +191,10 @@ class GroupsRepository {
       if (student.centerId != group.centerId) {
         throw const Failure.validation('الطالب من سنتر مختلف.');
       }
+      // المجموعة اللي ليها صف بتقبل طلاب نفس الصف بس.
+      if (group.grade.isNotEmpty && student.grade != group.grade) {
+        throw const Failure.validation('الطالب من صف مختلف عن المجموعة.');
+      }
       final batch = _db.batch()
         ..update(_studentRef(student), <String, dynamic>{
           'groupIds': FieldValue.arrayUnion(<String>[group.id]),

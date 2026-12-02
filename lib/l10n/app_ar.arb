@@ -561,7 +561,7 @@
   "groupEditTitle": "تعديل المجموعة",
   "groupFieldName": "اسم المجموعة",
   "groupFieldSubject": "المادة (اختياري)",
-  "groupFieldGrade": "الصف (اختياري)",
+  "groupFieldGrade": "الصف الدراسي",
   "groupFieldRoom": "القاعة (اختياري)",
   "groupFieldTeacher": "المعلم",
   "groupFieldAssistants": "المساعدون (اختياري)",
@@ -587,6 +587,16 @@
   },
   "groupFullBadge": "مكتملة العدد",
   "groupStudentsSearchHint": "ابحث بالاسم أو الرقم",
+  "groupGradeRequired": "اختر الصف الدراسي للمجموعة",
+  "groupStudentsGradeOnly": "طلاب {grade} فقط",
+  "@groupStudentsGradeOnly": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentsEmptyForGrade": "لا يوجد طلاب في هذا الصف",
   "groupStudentsEmpty": "لا يوجد طلاب لعرضهم",
   "groupSessionsMenu": "الحصص",
   "sessionsGenerateButton": "إنشاء حصص الأسابيع الجاية",

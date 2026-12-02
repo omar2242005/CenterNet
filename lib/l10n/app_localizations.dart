@@ -1655,7 +1655,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupFieldGrade.
   ///
   /// In ar, this message translates to:
-  /// **'الصف (اختياري)'**
+  /// **'الصف الدراسي'**
   String get groupFieldGrade;
 
   /// No description provided for @groupFieldRoom.
@@ -1765,6 +1765,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث بالاسم أو الرقم'**
   String get groupStudentsSearchHint;
+
+  /// No description provided for @groupGradeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الصف الدراسي للمجموعة'**
+  String get groupGradeRequired;
+
+  /// No description provided for @groupStudentsGradeOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلاب {grade} فقط'**
+  String groupStudentsGradeOnly(String grade);
+
+  /// No description provided for @groupStudentsEmptyForGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلاب في هذا الصف'**
+  String get groupStudentsEmptyForGrade;
 
   /// No description provided for @groupStudentsEmpty.
   ///

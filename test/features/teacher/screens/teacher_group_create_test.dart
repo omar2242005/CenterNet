@@ -115,6 +115,13 @@ void main() {
     return router;
   }
 
+  Future<void> pickGrade(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('grade-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الصف الأول الابتدائي').last);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('فورم المعلم: مفيش منتقي معلم، والمساعدين النشطين بس', (
     tester,
   ) async {
@@ -142,6 +149,7 @@ void main() {
     router.push(TeacherRoutes.groupCreate);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'مجموعة المعلم');
+    await pickGrade(tester);
     await tester.tap(find.text('كريم'));
     await tester.pumpAndSettle();
     final button = find.widgetWithText(FilledButton, l10n.studentSave);
@@ -186,6 +194,7 @@ void main() {
       expect(find.text(l10n.groupsAddTitle), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).at(0), 'مجموعة جديدة');
+      await pickGrade(tester);
       final button = find.widgetWithText(FilledButton, l10n.studentSave);
       await tester.scrollUntilVisible(
         button,
