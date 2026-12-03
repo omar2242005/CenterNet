@@ -1,7 +1,9 @@
 import 'package:center_net/features/scan/cubit/scan_cubit.dart';
+import 'package:center_net/features/attendance/cubit/manual_attendance_state.dart';
 import 'package:center_net/features/attendance/models/attendance.dart';
 import 'package:center_net/features/scan/models/pending_scan.dart';
 import 'package:center_net/features/scan/models/scan_setup.dart';
+import 'package:center_net/features/scan/rules/scan_validator.dart';
 import 'package:center_net/features/scan/services/scan_recorder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,6 +42,8 @@ void main() {
   ScanSetup setup({
     Map<String, bool>? paidByStudentId,
     String? paymentStatusMonth,
+    Set<String>? alreadyRecordedStudentIds,
+    Set<String>? voidedStudentIds,
   }) => ScanSetup(
     centerId: 'c1',
     sessionId: sessionId,
@@ -48,6 +52,8 @@ void main() {
     lateAfterMinutes: 15,
     paidByStudentId: paidByStudentId,
     paymentStatusMonth: paymentStatusMonth,
+    alreadyRecordedStudentIds: alreadyRecordedStudentIds,
+    voidedStudentIds: voidedStudentIds,
   );
 
   ScanCubit build([ScanRecorder? r, ScanSetup? s]) =>
@@ -60,10 +66,10 @@ void main() {
   });
 
   test('علامة السداد: طالب مدفوع بيتسجل paid وغير المسجل unpaid', () async {
-    final cubit = build(null, setup(
-      paidByStudentId: {'s1': true},
-      paymentStatusMonth: '202611',
-    ));
+    final cubit = build(
+      null,
+      setup(paidByStudentId: {'s1': true}, paymentStatusMonth: '202611'),
+    );
     await cubit.onCode('c1:s1');
     await cubit.onCode('c1:s2');
 
@@ -83,10 +89,10 @@ void main() {
   });
 
   test('علامة السداد: علامات شهر تاني = unknown (مش unpaid)', () async {
-    final cubit = build(null, setup(
-      paidByStudentId: {'s1': false},
-      paymentStatusMonth: '202610',
-    ));
+    final cubit = build(
+      null,
+      setup(paidByStudentId: {'s1': false}, paymentStatusMonth: '202610'),
+    );
     await cubit.onCode('c1:s1');
 
     expect(recorder.scans.single.paymentStatus, ScanPaymentStatus.unknown);
@@ -194,6 +200,32 @@ void main() {
     },
   );
 
+  test('المسح من الكاميرا بيتسجل بطريقة qr', () async {
+    final cubit = build();
+    await cubit.onCode('c1:s1');
+
+    expect(recorder.scans.single.method, AttendanceMethod.qr);
+    await cubit.close();
+  });
+
+  test('سجل موجود على السيرفر = مسجّل بالفعل من غير كتابة جديدة', () async {
+    final cubit = build(null, setup(alreadyRecordedStudentIds: {'s1'}));
+    await cubit.onCode('c1:s1');
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.alreadyRegistered);
+    expect(recorder.scans, isEmpty);
+    await cubit.close();
+  });
+
+  test('سجل ملغي على السيرفر = ملغى سابقًا', () async {
+    final cubit = build(null, setup(voidedStudentIds: {'s2'}));
+    await cubit.onCode('c1:s2');
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.voidedBefore);
+    expect(recorder.scans, isEmpty);
+    await cubit.close();
+  });
+
   test('فشل التخزين بيظهر كخطأ ومش بيتحسب حضور', () async {
     final cubit = build(_FailingRecorder());
     await cubit.onCode('c1:s1');
@@ -218,6 +250,152 @@ void main() {
     final first = cubit.state.feedback!.seq;
     await cubit.onCode('bad2');
     expect(cubit.state.feedback!.seq, greaterThan(first));
+    await cubit.close();
+  });
+  test('وضع العرض: بيوري شكل النجاح من غير أي كتابة', () async {
+    final cubit = build();
+    cubit.preview('c1:s1');
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.recordedPresent);
+    expect(cubit.state.presentCount, 1);
+    expect(recorder.scans, isEmpty);
+    expect(cubit.state.pendingCount, 0);
+    await cubit.close();
+  });
+
+  test('وضع العرض: «متأخر» بيتثبت حتى لو الحصة لسه في فترة الحضور', () async {
+    // now = بداية الحصة + 5 دقايق (جوه فترة الحضور، lateAfterMinutes = 15).
+    final cubit = build();
+    cubit.preview(
+      'c1:s1',
+      forceTiming: ScanTiming.late,
+      paymentOverride: ScanPaymentStatus.paid,
+    );
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.recordedLate);
+    expect(cubit.state.feedback!.paymentStatus, ScanPaymentStatus.paid);
+    expect(cubit.state.lateCount, 1);
+    expect(cubit.state.presentCount, 0);
+    expect(recorder.scans, isEmpty);
+    expect(cubit.state.pendingCount, 0);
+    await cubit.close();
+  });
+
+  test('وضع العرض: «حاضر» بيتثبت حتى بعد عدّ فترة التأخير', () async {
+    now = start.add(const Duration(hours: 2));
+    final cubit = build();
+    cubit.preview(
+      'c1:s1',
+      forceTiming: ScanTiming.present,
+      paymentOverride: ScanPaymentStatus.unpaid,
+    );
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.recordedPresent);
+    expect(cubit.state.feedback!.paymentStatus, ScanPaymentStatus.unpaid);
+    expect(cubit.state.presentCount, 1);
+    expect(cubit.state.lateCount, 0);
+    expect(recorder.scans, isEmpty);
+    await cubit.close();
+  });
+
+  test('وضع العرض: تكرار النجاح على نفس الطالب بيفضل نجاح', () async {
+    // أزرار العرض لازم توري شكلها كل مرة، حتى في مجموعة صغيرة. «مسجّل
+    // بالفعل» ليه زر لوحده بيمرر asRecorded.
+    final cubit = build();
+    cubit.preview('c1:s1', forceTiming: ScanTiming.present);
+    cubit.preview('c1:s1', forceTiming: ScanTiming.present);
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.recordedPresent);
+    expect(cubit.state.presentCount, 2);
+    expect(recorder.scans, isEmpty);
+    await cubit.close();
+  });
+
+  test('وضع العرض: «مسجّل بالفعل» من غير أي مسحة سابقة', () async {
+    final cubit = build();
+    cubit.preview('c1:s1', asRecorded: true);
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.alreadyRegistered);
+    expect(cubit.state.presentCount, 0);
+    expect(cubit.state.rejectedCount, 0);
+    expect(recorder.scans, isEmpty);
+    await cubit.close();
+  });
+
+  test(
+    'وضع العرض: سنتر تاني وطالب برا المجموعة ورمز غلط = رفض من غير كتابة',
+    () async {
+      final cubit = build();
+      cubit.preview('c2:s1');
+      cubit.preview('c1:s9');
+      cubit.preview('garbage');
+
+      expect(cubit.state.rejectedCount, 3);
+      expect(recorder.scans, isEmpty);
+      expect(cubit.state.presentCount, 0);
+      await cubit.close();
+    },
+  );
+
+  test('وضع العرض: بيحترم السجلات اللي على السيرفر', () async {
+    final cubit = build(null, setup(alreadyRecordedStudentIds: {'s1'}));
+    cubit.preview('c1:s1');
+
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.alreadyRegistered);
+    expect(recorder.scans, isEmpty);
+    await cubit.close();
+  });
+
+  test('وضع العرض: اسم العرض بيوصل في الرد', () async {
+    final cubit = build();
+    cubit.preview('c1:s1', label: 'طالب تجريبي 1');
+
+    expect(cubit.state.feedback!.label, 'طالب تجريبي 1');
+    await cubit.close();
+  });
+
+  test('الطالب المتسجل مش مرشح للحضور اليدوي ولا لزر النجاح', () async {
+    final cubit = build(null, setup(alreadyRecordedStudentIds: {'s1'}));
+
+    expect(cubit.notRecordedStudentIds, ['s2']);
+    await cubit.close();
+  });
+  test('الحضور اليدوي: حاضر بطريقة manual مع علامة السداد', () async {
+    final cubit = build(
+      null,
+      setup(paidByStudentId: {'s1': true}, paymentStatusMonth: '202611'),
+    );
+
+    final result = await cubit.recordManual('s1');
+
+    expect(result, ManualRecordResult.recorded);
+    final scan = recorder.scans.single;
+    expect(scan.studentId, 's1');
+    expect(scan.centerId, 'c1');
+    expect(scan.method, AttendanceMethod.manual);
+    expect(scan.attendanceStatus, PendingAttendanceStatus.present);
+    expect(scan.paymentStatus, ScanPaymentStatus.paid);
+    expect(cubit.state.feedback!.kind, ScanFeedbackKind.recordedPresent);
+    expect(cubit.state.presentCount, 1);
+    await cubit.close();
+  });
+
+  test('الحضور اليدوي: مش بيكرر نفس الطالب', () async {
+    final cubit = build();
+
+    expect(await cubit.recordManual('s1'), ManualRecordResult.recorded);
+    expect(await cubit.recordManual('s1'), ManualRecordResult.alreadyRecorded);
+
+    expect(recorder.scans, hasLength(1));
+    expect(cubit.state.presentCount, 1);
+    await cubit.close();
+  });
+
+  test('الحضور اليدوي: بعد التسجيل بيخرج من القايمة', () async {
+    final cubit = build();
+    await cubit.recordManual('s1');
+
+    expect(cubit.notRecordedStudentIds, ['s2']);
     await cubit.close();
   });
 }

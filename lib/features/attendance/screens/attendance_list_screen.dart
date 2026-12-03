@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
 import '../../../core/services/pending_ops_guard.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/cairo_time.dart';
 import '../../../core/utils/formatters.dart';
@@ -17,9 +16,14 @@ import '../../scan/services/pending_scan_store.dart';
 import '../cubit/attendance_cubit.dart';
 import '../cubit/attendance_state.dart';
 import '../models/attendance.dart';
+import '../../../core/errors/failure.dart';
+import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/reason_dialog.dart';
 import '../models/attendance_entry.dart';
+import '../../students/models/student.dart';
 import '../repository/attendance_repository.dart';
 import '../widgets/payment_status_badge.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// قائمة حضور جلسة: سجلات Firestore + المسحات المحلية غير المتزامنة،
 /// مع بحث بالاسم/الكود وفلترة بالحالة.
@@ -61,6 +65,7 @@ class _AttendanceBody extends StatelessWidget {
       builder: (context, state) => AsyncView<List<AttendanceEntry>>(
         state: state.status,
         onRetry: () => context.read<AttendanceCubit>().load(),
+        onRefresh: () => context.read<AttendanceCubit>().load(),
         emptyMessage: l10n.attendanceEmpty,
         builder: (context, entries) =>
             _DataBody(state: state, entries: entries),
@@ -112,7 +117,7 @@ class _DataBody extends StatelessWidget {
               ? Center(
                   child: Text(
                     l10n.attendanceNoResults,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: context.palette.textSecondary),
                   ),
                 )
               : ListView.separated(
@@ -188,7 +193,7 @@ class _AttendanceRow extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '$codeText$timeText',
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: context.palette.textSecondary),
                   ),
                 ],
               ],
@@ -206,8 +211,148 @@ class _AttendanceRow extends StatelessWidget {
               StatusBadge(label: syncLabel, tone: syncTone, icon: syncIcon),
             ],
           ),
+          const SizedBox(width: AppSpacing.xs),
+          _ActionsMenu(entry: entry),
         ],
       ),
+    );
+  }
+}
+
+/// خيارات السطر: إلغاء حضور (سجل على السيرفر، بسبب إجباري) أو شيل مسحة
+/// لسه ما اترفعتش من الطابور المحلي.
+class _ActionsMenu extends StatelessWidget {
+  const _ActionsMenu({required this.entry});
+
+  final AttendanceEntry entry;
+
+  static const String _cancel = 'cancel';
+  static const String _remove = 'remove';
+  static const String _transferAction = 'transfer';
+
+  Future<void> _onSelected(BuildContext context, String value) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<AttendanceCubit>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+
+    if (value == _transferAction) {
+      await _transfer(context);
+      return;
+    }
+
+    if (value == _remove) {
+      try {
+        await cubit.cancel(entry);
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.attendanceQueueRemoveDone)),
+        );
+      } on Failure catch (failure) {
+        messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+      return;
+    }
+
+    final reason = await showReasonDialog(
+      context,
+      title: l10n.attendanceCancelTitle,
+      label: l10n.attendanceCancelReasonLabel,
+      hint: l10n.attendanceCancelReasonHint,
+      confirmLabel: l10n.attendanceCancelConfirm,
+    );
+    if (reason == null) return;
+    try {
+      await cubit.cancel(entry, reason: reason);
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.attendanceCancelDone)),
+      );
+    } on Failure catch (failure) {
+      messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+    }
+  }
+
+  /// تحويل الحضور: اختيار الطالب الصح، تأكيد، وبعدين batch على السيرفر.
+  /// أونلاين بس (عمليتين مع بعض)؛ أوفلاين بيطلع رسالة واضحة.
+  Future<void> _transfer(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<AttendanceCubit>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final candidates = cubit.transferCandidates;
+
+    if (candidates.isEmpty) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.attendanceTransferNoCandidates)),
+      );
+      return;
+    }
+
+    final target = await showDialog<Student>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(l10n.attendanceTransferPick),
+        children: [
+          for (final student in candidates)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(student),
+              child: Text(student.fullName),
+            ),
+        ],
+      ),
+    );
+    if (target == null || !context.mounted) return;
+
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.attendanceTransferTitle,
+      message: l10n.attendanceTransferConfirm(
+        entry.student?.fullName ?? l10n.attendanceUnknownStudent,
+        target.fullName,
+      ),
+      confirmLabel: l10n.attendanceTransferAction,
+    );
+    if (!confirmed) return;
+
+    try {
+      await cubit.transfer(entry, target);
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.attendanceTransferDone(target.fullName))),
+      );
+    } on Failure catch (failure) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            failure.type == FailureType.network
+                ? l10n.attendanceTransferOffline
+                : failure.message,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isSynced = entry.syncState == AttendanceSyncState.synced;
+    return PopupMenuButton<String>(
+      tooltip: l10n.attendanceActionsMenu,
+      icon: Icon(Icons.more_vert, color: context.palette.textSecondary),
+      onSelected: (value) => _onSelected(context, value),
+      itemBuilder: (context) => [
+        if (isSynced) ...[
+          PopupMenuItem(
+            value: _cancel,
+            child: Text(l10n.attendanceCancelAction),
+          ),
+          PopupMenuItem(
+            value: _transferAction,
+            child: Text(l10n.attendanceTransferAction),
+          ),
+        ] else
+          PopupMenuItem(
+            value: _remove,
+            child: Text(l10n.attendanceQueueRemove),
+          ),
+      ],
     );
   }
 }

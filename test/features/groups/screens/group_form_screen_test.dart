@@ -27,6 +27,7 @@ Group _roomGroup(
 }) =>
     Group.fromMap(id, <String, dynamic>{
       'centerId': 'c1',
+      'grade': 'الصف الثاني الثانوي',
       'name': name,
       'teacherId': 't1',
       'createdBy': 'u1',
@@ -99,8 +100,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pickTeacher(WidgetTester tester) async {
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+  Future<void> pickGrade(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('grade-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الصف الأول الابتدائي').last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pickTeacher(WidgetTester tester, {bool grade = true}) async {
+    if (grade) await pickGrade(tester);
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('سارة').last);
     await tester.pumpAndSettle();
@@ -125,7 +134,7 @@ void main() {
   }) async {
     await tester.enterText(find.byType(TextFormField).at(0), name);
     if (room.isNotEmpty) {
-      await tester.enterText(find.byType(TextFormField).at(3), room);
+      await tester.enterText(find.byType(TextFormField).at(2), room);
     }
     await pickTeacher(tester);
   }
@@ -166,7 +175,7 @@ void main() {
     await pickTeacher(tester);
     await tester.tap(find.widgetWithText(FilterChip, 'كريم'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(5), '450');
+    await tester.enterText(find.byType(TextFormField).at(4), '450');
     await tapSave(tester);
 
     expect(groupsRepo.calls, contains('create:مجموعة السبت'));
@@ -200,6 +209,7 @@ void main() {
   testWidgets('وضع التعديل بيتملّى بالبيانات وبيحفظ update', (tester) async {
     final existing = Group.fromMap('g1', <String, dynamic>{
       'centerId': 'c1',
+      'grade': 'الصف الثاني الثانوي',
       'name': 'مجموعة الأحد',
       'subject': 'كيمياء',
       'teacherId': 't1',
@@ -224,6 +234,53 @@ void main() {
     await tapSave(tester);
 
     expect(groupsRepo.calls, contains('update:g1:مجموعة الأحد'));
+  });
+
+  testWidgets('صف نص حر قديم في المجموعة: لازم يختار صف قبل الحفظ', (tester) async {
+    final existing = Group.fromMap('g1', <String, dynamic>{
+      'centerId': 'c1',
+      'name': 'مجموعة الأحد',
+      'grade': 'الصف الأول',
+      'teacherId': 't1',
+      'createdBy': 'u1',
+      'assistantIds': <String>[],
+      'monthlyFee': 45000,
+      'status': 'active',
+      'slots': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'weekday': 7,
+          'startMinutes': 1080,
+          'durationMinutes': 60,
+        },
+      ],
+    });
+    await openForm(tester, editing: existing);
+
+    // النص الحر القديم بيبدأ فاضي (من غير assertion) والحفظ مرفوض لحد ما
+    // يختار صف من القايمة.
+    await tapSave(tester);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1500));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(arL10n.groupGradeRequired), findsWidgets);
+    expect(groupsRepo.calls, isEmpty);
+
+    await pickGrade(tester);
+    await tapSave(tester);
+    expect(groupsRepo.calls, contains('update:g1:مجموعة الأحد'));
+    expect(groupsRepo.lastInput?.grade, 'الصف الأول الابتدائي');
+  });
+
+  testWidgets('إنشاء مجموعة من غير صف مرفوض', (tester) async {
+    await openForm(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'مجموعة السبت');
+    await pickTeacher(tester, grade: false);
+    await addDefaultSlot(tester);
+    await tapSave(tester);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1500));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(arL10n.groupGradeRequired), findsWidgets);
+    expect(groupsRepo.calls, isEmpty);
   });
 
   testWidgets('فشل الحفظ بيظهر رسالته', (tester) async {

@@ -11,10 +11,12 @@ Group makeGroup(
   String teacherId = 't1',
   bool archived = false,
   int? capacity,
+  String grade = '',
 }) {
   return Group.fromMap(id, <String, dynamic>{
     'centerId': 'c1',
     'name': name,
+    'grade': grade,
     'teacherId': teacherId,
     'createdBy': 'u1',
     'assistantIds': <String>[],
@@ -39,6 +41,9 @@ class FakeGroupsRepository implements GroupsRepository {
   final List<Group> groups;
   final List<String> calls = <String>[];
 
+  /// آخر بيانات اتبعتت في الإنشاء أو التعديل (للتحقق من الصف مثلاً).
+  GroupInput? lastInput;
+
   void _maybeFailWrite() {
     final f = writeFailure;
     if (f != null) throw f;
@@ -59,6 +64,7 @@ class FakeGroupsRepository implements GroupsRepository {
 
   @override
   Future<Group> createGroup(GroupInput input) async {
+    lastInput = input;
     calls.add('create:${input.name}');
     _maybeFailWrite();
     final g = makeGroup(
@@ -72,6 +78,7 @@ class FakeGroupsRepository implements GroupsRepository {
 
   @override
   Future<Group> updateGroup(Group group, GroupInput input) async {
+    lastInput = input;
     calls.add('update:${group.id}:${input.name}');
     _maybeFailWrite();
     return makeGroup(

@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utils/school_grades.dart';
 import '../../../core/utils/validation_text.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/grade_dropdown_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../students/cubit/student_form_cubit.dart';
 import '../../students/models/student.dart';
@@ -50,15 +52,14 @@ class _StudentFormViewState extends State<_StudentFormView> {
   late final TextEditingController _phone = TextEditingController(
     text: widget.editing.phone,
   );
-  late final TextEditingController _grade = TextEditingController(
-    text: widget.editing.grade,
-  );
+  // نص حر قديم مش من القايمة بيتعامل كأنه مش محدد (الـ Dropdown بيعرضه كده).
+  late String _grade =
+      SchoolGrades.selectable(widget.editing.grade) ?? SchoolGrades.none;
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _grade.dispose();
     super.dispose();
   }
 
@@ -67,7 +68,7 @@ class _StudentFormViewState extends State<_StudentFormView> {
     context.read<StudentFormCubit>().submit(
       fullName: _name.text,
       phone: _phone.text,
-      grade: _grade.text,
+      grade: _grade,
     );
   }
 
@@ -108,11 +109,11 @@ class _StudentFormViewState extends State<_StudentFormView> {
                   validator: (v) => Validators.mobile(v ?? '')?.message(l10n),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AppTextField(
-                  controller: _grade,
+                GradeDropdownField(
                   label: l10n.studentFieldGrade,
-                  textInputAction: TextInputAction.done,
+                  value: _grade,
                   enabled: !state.isSubmitting,
+                  onChanged: (v) => setState(() => _grade = v),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (state.status == StudentFormStatus.failure &&

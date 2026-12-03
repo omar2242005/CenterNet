@@ -26,6 +26,9 @@ class SessionsRepository {
 
   static const Duration timeout = Duration(seconds: 20);
 
+  /// عدد الحصص الفاتتة اللي بتتحمّل في عرض "السابقة".
+  static const int defaultPastLimit = 30;
+
   /// بيولّد حصص [weeks] أسابيع من النهارده (بتوقيت القاهرة) لمجموعة.
   Future<GenerateResult> generateUpcoming(
     Group group, {
@@ -96,6 +99,40 @@ class SessionsRepository {
           .where('startAt',
               isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart))
           .orderBy('startAt')
+          .get()
+          .timeout(timeout);
+
+      final out = <Session>[];
+      for (final doc in snap.docs) {
+        try {
+          out.add(Session.fromMap(doc.id, doc.data()));
+        } on FormatException {
+          continue; // مستند تالف: بنتخطاه
+        }
+      }
+      return out;
+    });
+  }
+
+  /// آخر [limit] حصة فاتت لمجموعة (قبل [now]، الأحدث الأول). للأدمن عشان
+  /// يراجع ويصحح حضور حصة فاتت. بتجيب الملغاة كمان.
+  /// محتاجة index: groupId + startAt (نازل)، وهو موجود في firestore.indexes.json.
+  Future<List<Session>> loadPastGroupSessions(
+    Group group, {
+    DateTime? now,
+    int limit = defaultPastLimit,
+  }) {
+    return ErrorMapper.guard(() async {
+      _requireUid();
+      final snap = await _db
+          .collection(FirestorePaths.sessions(group.centerId))
+          .where('groupId', isEqualTo: group.id)
+          .where(
+            'startAt',
+            isLessThan: Timestamp.fromDate(now ?? DateTime.now()),
+          )
+          .orderBy('startAt', descending: true)
+          .limit(limit)
           .get()
           .timeout(timeout);
 

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -16,6 +15,7 @@ import '../cubit/child_data_cubit.dart';
 import '../models/child_data.dart';
 import '../repository/student_data_repository.dart';
 import 'result_text.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// كروت الرئيسية لطالب واحد: الحصة الجاية، الحضور، آخر نتيجة.
 /// مشتركة بين رئيسية الطالب وولي الأمر. لازم الـ caller يديها key بـ id الطالب.
@@ -63,7 +63,7 @@ class _Cards extends StatelessWidget {
     final next = nextSession(summary.sessions, DateTime.now());
     final latest = summary.latestResult;
     final secondary = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
 
     return Column(

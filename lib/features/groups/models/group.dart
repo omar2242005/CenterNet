@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/firestore_paths.dart';
+import '../../../core/utils/school_grades.dart';
 
 /// حالة المجموعة. الأرشفة بدل الحذف.
 enum GroupStatus {
@@ -106,6 +107,13 @@ bool slotsOverlap(GroupSlot a, GroupSlot b) {
 ///   المساعد"): B بيتحقق منهم في الـ Rules عن طريق الجلسة ← المجموعة.
 /// * [room] نص حر (مفيش feature للقاعات في P0). [capacity] اختيارية.
 /// * [monthlyFee] بالقروش (450 ج.م = 45000).
+/// * [studentIds] ids الطلاب المسجلين في المجموعة (نسخة من `student.groupIds`).
+///   المعلم/المساعد مبقاش يعمل list على الطلاب، فبيقرا الـ ids من هنا وبيجيب كل
+///   طالب بـ get. الأدمن بس هو اللي بيحدّثها (مع `groupIds` في نفس الـ Batch)،
+///   فمش بتتحط في [toUpdateMap]. مستند قديم من غير الحقل = فاضية (لحد الهجرة).
+/// * [teacherName] نسخة من اسم المعلم للعرض للطالب (الطالب مبيقراش members).
+///   الـ Repository بيملاها من مستند العضو؛ فاضي في المجموعات القديمة لحد
+///   ما الأدمن يحفظها تاني.
 class Group {
   final String id;
   final String centerId;
@@ -113,11 +121,13 @@ class Group {
   final String subject;
   final String grade;
   final String teacherId;
+  final String teacherName;
   final List<String> assistantIds;
   final String room;
   final int? capacity;
   final int monthlyFee;
   final List<GroupSlot> slots;
+  final List<String> studentIds;
   final GroupStatus status;
 
   /// null قبل ما السيرفر يكتب الوقت (قراءة من الكاش بعد كتابة محلية).
@@ -131,6 +141,7 @@ class Group {
     required this.subject,
     required this.grade,
     required this.teacherId,
+    required this.teacherName,
     required this.assistantIds,
     required this.room,
     required this.capacity,
@@ -138,6 +149,7 @@ class Group {
     required this.slots,
     required this.status,
     required this.createdBy,
+    this.studentIds = const <String>[],
     this.createdAt,
   });
 
@@ -150,6 +162,7 @@ class Group {
     required String grade,
     required String teacherId,
     required String createdBy,
+    String teacherName = '',
     List<String> assistantIds = const [],
     String room = '',
     int? capacity,
@@ -164,13 +177,15 @@ class Group {
     _requireNonEmpty('createdBy', createdBy);
     _checkMoney(monthlyFee);
     _checkCapacity(capacity);
+    _requireValidGrade(grade);
     return Group._(
       id: id,
       centerId: centerId,
       name: trimmedName,
       subject: subject.trim(),
-      grade: grade.trim(),
+      grade: grade,
       teacherId: teacherId,
+      teacherName: teacherName.trim(),
       assistantIds: _cleanAssistants(assistantIds, teacherId),
       room: room.trim(),
       capacity: capacity,
@@ -197,6 +212,7 @@ class Group {
     }
     final rawAssistants = map['assistantIds'];
     final rawSlots = map['slots'];
+    final rawStudentIds = map['studentIds'];
     final fee = map['monthlyFee'];
     final cap = map['capacity'];
     return Group._(
@@ -206,6 +222,7 @@ class Group {
       subject: (map['subject'] as String?) ?? '',
       grade: (map['grade'] as String?) ?? '',
       teacherId: teacherId,
+      teacherName: (map['teacherName'] as String?) ?? '',
       // مستندات قديمة من غير الحقل = مفيش مساعدين.
       assistantIds: rawAssistants is List
           ? List<String>.unmodifiable(rawAssistants.whereType<String>())
@@ -220,6 +237,9 @@ class Group {
                   ),
             )
           : const <GroupSlot>[],
+      studentIds: rawStudentIds is List
+          ? List<String>.unmodifiable(rawStudentIds.whereType<String>())
+          : const <String>[],
       status: GroupStatus.parse(map['status']),
       createdAt: _toDate(map['createdAt']),
       createdBy: createdBy,
@@ -235,11 +255,14 @@ class Group {
       'subject': subject,
       'grade': grade,
       'teacherId': teacherId,
+      'teacherName': teacherName,
       'assistantIds': assistantIds,
       'room': room,
       if (capacity != null) 'capacity': capacity,
       'monthlyFee': monthlyFee,
       'slots': slots.map((s) => s.toMap()).toList(),
+      // المجموعة الجديدة من غير طلاب (الـ Rules بتشترط كده).
+      'studentIds': const <String>[],
       'status': status.wire,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
       'createdBy': createdBy,
@@ -253,6 +276,7 @@ class Group {
     required String subject,
     required String grade,
     required String teacherId,
+    String teacherName = '',
     required List<String> assistantIds,
     required String room,
     required int? capacity,
@@ -264,11 +288,13 @@ class Group {
     _requireNonEmpty('teacherId', teacherId);
     _checkMoney(monthlyFee);
     _checkCapacity(capacity);
+    _requireValidGrade(grade);
     return <String, dynamic>{
       'name': trimmedName,
       'subject': subject.trim(),
-      'grade': grade.trim(),
+      'grade': grade,
       'teacherId': teacherId,
+      'teacherName': teacherName.trim(),
       'assistantIds': _cleanAssistants(assistantIds, teacherId),
       'room': room.trim(),
       'capacity': capacity ?? FieldValue.delete(),
@@ -325,6 +351,14 @@ class Group {
   static void _checkCapacity(int? capacity) {
     if (capacity != null && capacity < 1) {
       throw ArgumentError.value(capacity, 'capacity', 'السعة لازم 1 أو أكتر');
+    }
+  }
+
+  /// الصف لازم يكون من [SchoolGrades.all] أو فاضي (اختياري). مقارنة بالنص
+  /// زي ما هو (من غير trim) عشان يطابق الـ Rules بالظبط.
+  static void _requireValidGrade(String grade) {
+    if (!SchoolGrades.isValidOrEmpty(grade)) {
+      throw ArgumentError.value(grade, 'grade', 'لازم يكون من قايمة الصفوف');
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failure.dart';
+import '../../../core/firestore_paths.dart';
 import '../../../core/services/pending_ops_guard.dart';
 import '../../../core/state/view_state.dart';
 import '../../../core/utils/arabic_normalizer.dart';
@@ -9,6 +10,7 @@ import '../models/attendance_entry.dart';
 import '../repository/attendance_repository.dart';
 import '../rules/attendance_merger.dart';
 import '../../scan/services/pending_scan_store.dart';
+import '../../students/models/student.dart';
 import 'attendance_state.dart';
 
 /// قائمة حضور جلسة: دمج Firestore + المسحات المحلية، بحث بالاسم/الكود،
@@ -33,7 +35,14 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   final String sessionId;
 
   List<AttendanceEntry> _entries = const <AttendanceEntry>[];
+  List<Student> _students = const <Student>[];
+  Set<String> _covered = const <String>{};
   bool _loading = false;
+
+  /// طلاب المجموعة اللي ينفع نحوّل ليهم: نشطين ولسه ملهمش حضور في الحصة.
+  List<Student> get transferCandidates => _students
+      .where((s) => !s.isArchived && !_covered.contains(s.id))
+      .toList();
 
   Future<void> load() => _load(quiet: false);
 
@@ -74,17 +83,20 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         pendingScans: scans,
         studentsById: studentsById,
       );
+      final coveredStudentIds = AttendanceMerger.coveredStudentIds(
+        sessionId: sessionId,
+        records: records,
+        entries: entries,
+      );
       final summary = AttendanceMerger.summary(
         entries: entries,
         students: students,
-        coveredStudentIds: AttendanceMerger.coveredStudentIds(
-          sessionId: sessionId,
-          records: records,
-          entries: entries,
-        ),
+        coveredStudentIds: coveredStudentIds,
       );
       if (isClosed) return;
       _entries = entries;
+      _students = students;
+      _covered = coveredStudentIds;
       emit(state.copyWith(status: _viewFor(entries), summary: summary));
     } on FormatException {
       // التخزين المحلي تالف: مفيش فشل صامت.
@@ -99,6 +111,46 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     } finally {
       _loading = false;
     }
+  }
+
+  /// إلغاء سطر حضور:
+  ///
+  /// * سجل على السيرفر → void بسبب إجباري (مفيش حذف، والقواعد بتشترط السبب).
+  /// * مسحة/إدخال لسه في الطابور المحلي → بتتشال من الطابور (مفيش سجل يلغي).
+  ///
+  /// بعدها بنعيد التحميل هاديًا: السجل الملغي بيختفي من القايمة والعدّادات
+  /// لأن [AttendanceMerger] بيرمي غير [Attendance.countsAsAttended].
+  Future<void> cancel(AttendanceEntry entry, {String? reason}) async {
+    final attendanceId = FirestoreIds.attendance(sessionId, entry.studentId);
+    if (entry.syncState == AttendanceSyncState.synced) {
+      final centerId = await _repository.currentCenterId();
+      await _repository.voidAttendance(
+        centerId: centerId,
+        attendanceId: attendanceId,
+        reason: reason ?? '',
+      );
+    } else {
+      try {
+        await _store.remove(attendanceId);
+      } on FormatException {
+        throw const Failure.unknown();
+      }
+    }
+    await _load(quiet: true);
+  }
+
+  /// تحويل حضور سطر لطالب تاني في نفس الحصة (أونلاين بس: إلغاء + إنشاء في
+  /// batch واحد على السيرفر). السبب بيتكتب تلقائيًا "تحويل إلى <الاسم>".
+  Future<void> transfer(AttendanceEntry from, Student to) async {
+    final centerId = await _repository.currentCenterId();
+    await _repository.transferAttendance(
+      centerId: centerId,
+      sessionId: sessionId,
+      fromStudentId: from.studentId,
+      toStudentId: to.id,
+      reason: 'تحويل إلى ${to.fullName}',
+    );
+    await _load(quiet: true);
   }
 
   void _onPendingChanged() {

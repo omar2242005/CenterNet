@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../students/models/student.dart';
+import '../child_route_names.dart';
 import '../cubit/child_data_cubit.dart';
 import '../models/child_data.dart';
 import '../repository/student_data_repository.dart';
 import '../widgets/child_shell.dart';
 import '../../../core/widgets/filter_chips.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// جدول الطالب: حصصه بتواريخها، مع فلتر (الأسبوع الحالي / الجاي / الكل).
 class ScheduleScreen extends StatelessWidget {
@@ -33,6 +35,14 @@ class ScheduleScreen extends StatelessWidget {
         current: ChildTab.schedule,
         title: l10n.areaScheduleTitle,
         student: student,
+        actions: [
+          IconButton(
+            tooltip: l10n.classGroupsTitle,
+            icon: const Icon(Icons.group_add_outlined),
+            onPressed: () =>
+                context.push(ChildRoutes.classGroups, extra: student),
+          ),
+        ],
         body: Builder(
           builder: (context) {
             final cubit = context.read<ChildDataCubit<List<SessionEntry>>>();
@@ -41,6 +51,7 @@ class ScheduleScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<List<SessionEntry>>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 builder: (context, entries) =>
                     _ScheduleList(entries: entries),
               ),
@@ -130,14 +141,14 @@ class _ScheduleListState extends State<_ScheduleList> {
                   Text(
                     e.group.subject,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 if (e.group.room.isNotEmpty)
                   Text(
                     l10n.scheduleRoom(e.group.room),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
               ],

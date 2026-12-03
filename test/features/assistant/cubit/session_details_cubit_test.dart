@@ -83,7 +83,7 @@ void main() {
     centerId: 'c1',
     name: 'مجموعة الفيزياء',
     subject: 'فيزياء',
-    grade: 'ثالثة ثانوي',
+    grade: 'الصف الثالث الثانوي',
     teacherId: 't1',
     createdBy: 'u1',
     room: 'قاعة 2',

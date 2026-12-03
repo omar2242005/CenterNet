@@ -1,11 +1,14 @@
 import 'package:center_net/app/di.dart';
 import 'package:center_net/core/errors/failure.dart';
+import 'package:center_net/core/theme/app_theme.dart';
 import 'package:center_net/features/linking/repository/linking_repository.dart';
 import 'package:center_net/features/students/repository/students_repository.dart';
 import 'package:center_net/features/admin/screens/student_form_screen.dart';
 import 'package:center_net/features/admin/screens/students_list_screen.dart';
+import 'package:center_net/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../helpers/pump_app.dart';
 import '../../linking/helpers/fake_linking_repository.dart';
@@ -139,6 +142,62 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, arL10n.studentSave));
       await tester.pumpAndSettle();
     }
+
+    /// نفس الفورم لكن برواتر حقيقي، عشان نتأكد من الـ pop بعد الحفظ.
+    Future<void> openFormWithRouter(
+      WidgetTester tester, {
+      String grade = 'الصف الأول',
+    }) async {
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const Scaffold(body: Text('القائمة')),
+          ),
+          GoRoute(
+            path: '/form',
+            builder: (context, state) => StudentFormScreen(
+              editing: makeStudent(1, 'أحمد علي', grade: grade),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+        ),
+      );
+      router.push('/form');
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('صف نص حر قديم بيتحفظ فاضي من غير خطأ', (tester) async {
+      await openFormWithRouter(tester);
+
+      // النص الحر القديم مش من القايمة، فالـ Dropdown بيعرضه "بدون تحديد".
+      expect(find.text(arL10n.gradeNone), findsOneWidget);
+
+      await tapSave(tester);
+
+      expect(repo.calls.single, 'update:s1:أحمد علي:01012345678:');
+      expect(find.text('القائمة'), findsOneWidget);
+      expect(find.text(const Failure.unknown().message), findsNothing);
+    });
+
+    testWidgets('صف من القايمة بيتحفظ زي ما هو', (tester) async {
+      await openFormWithRouter(tester, grade: 'الصف الثالث الثانوي');
+      await tapSave(tester);
+
+      expect(
+        repo.calls.single,
+        'update:s1:أحمد علي:01012345678:الصف الثالث الثانوي',
+      );
+    });
 
     testWidgets('الحقول الإجبارية فاضية = رسالة مطلوب', (tester) async {
       await openForm(tester);

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_view.dart';
@@ -20,6 +19,7 @@ import '../child_route_names.dart';
 import '../models/updates_args.dart';
 import '../widgets/child_shell.dart';
 import '../widgets/summary_cards.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية الطالب: كارت الـ QR + الحصة الجاية + الحضور + آخر نتيجة.
 /// فك الربط بقى في شاشة "حسابي".
@@ -36,8 +36,16 @@ class StudentHomeScreen extends StatelessWidget {
   }
 }
 
-class _StudentHomeView extends StatelessWidget {
+class _StudentHomeView extends StatefulWidget {
   const _StudentHomeView();
+
+  @override
+  State<_StudentHomeView> createState() => _StudentHomeViewState();
+}
+
+class _StudentHomeViewState extends State<_StudentHomeView> {
+  /// بيزيد مع كل سحب للتحديث عشان كروت الرئيسية تتحمّل من جديد.
+  int _refreshTick = 0;
 
   Future<void> _link(BuildContext context) async {
     final cubit = context.read<MyStudentsCubit>();
@@ -56,9 +64,8 @@ class _StudentHomeView extends StatelessWidget {
     return BlocConsumer<MyStudentsCubit, MyStudentsState>(
       listenWhen: (a, b) => b.failure != null && b.failure != a.failure,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.failure!.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(state.failure!.message)));
       },
       builder: (context, state) {
         final cubit = context.read<MyStudentsCubit>();
@@ -84,6 +91,10 @@ class _StudentHomeView extends StatelessWidget {
           body: AsyncView<List<LinkedStudent>>(
             state: view,
             onRetry: cubit.load,
+            onRefresh: () {
+              setState(() => _refreshTick++);
+              return cubit.load();
+            },
             emptyMessage: l10n.areaNotLinked,
             emptyIcon: Icons.link_off,
             emptyAction: Column(
@@ -116,12 +127,15 @@ class _StudentHomeView extends StatelessWidget {
                       l10n.studentQrHint,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  SummaryCards(key: ValueKey(s.id), student: s),
+                  SummaryCards(
+                    key: ValueKey('${s.id}-$_refreshTick'),
+                    student: s,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   AppButton(
                     label: l10n.childPaymentsTitle,

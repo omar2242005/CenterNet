@@ -2,6 +2,7 @@ import 'package:center_net/app/route_guard.dart';
 import 'package:center_net/features/assistant/assistant_route_names.dart';
 import 'package:center_net/features/auth/auth_route_names.dart';
 import 'package:center_net/features/centers/center_route_names.dart';
+import 'package:center_net/features/groups/group_route_names.dart';
 import 'package:center_net/features/home/home_route_names.dart';
 import 'package:center_net/features/home/models/home_destination.dart';
 import 'package:center_net/features/staff/staff_route_names.dart';
@@ -122,6 +123,16 @@ void main() {
       expect(g(scanPath, role: HomeDestination.student), HomeRoutes.student);
     });
 
+    test('حضور حصة (مسار فيه id) للأدمن بس', () {
+      // matchedLocation بيبقى المسار الفعلي بعد ما الـ id يتحط.
+      final path = GroupRoutes.sessionAttendancePath('g1_20261125_1700');
+      expect(g(path, role: HomeDestination.admin), isNull);
+      expect(g(path, role: HomeDestination.teacher), HomeRoutes.teacher);
+      expect(g(path, role: HomeDestination.assistant), HomeRoutes.assistant);
+      expect(g(path, role: HomeDestination.student), HomeRoutes.student);
+      expect(g(path, role: HomeDestination.guardian), HomeRoutes.guardian);
+    });
+
     test('الطالب وولي الأمر مينفعش يفتحوا شاشات الموظفين', () {
       expect(g(StudentRoutes.list, role: HomeDestination.student),
           HomeRoutes.student);
@@ -131,14 +142,16 @@ void main() {
           HomeRoutes.guardian);
     });
 
-    test('إنشاء السنتر لمن معندوش سنتر بس، وقبول الكود للموظف بس', () {
+    test('إنشاء السنتر لمن معندوش سنتر بس، وقبول الكود للموظف (المعلم المسجّل كمان)', () {
       expect(g(CenterRoutes.create, role: HomeDestination.createCenter),
           isNull);
       expect(g(CenterRoutes.create, role: HomeDestination.admin),
           HomeRoutes.admin);
       expect(g(StaffRoutes.join, role: HomeDestination.joinCenter), isNull);
-      expect(g(StaffRoutes.join, role: HomeDestination.teacher),
-          HomeRoutes.teacher);
+      // المعلم المسجّل يضيف سنتر تاني، والمساعد لأ.
+      expect(g(StaffRoutes.join, role: HomeDestination.teacher), isNull);
+      expect(g(StaffRoutes.join, role: HomeDestination.assistant),
+          HomeRoutes.assistant);
       // مستخدم من غير سنتر مينفعش يفتح إعدادات السنتر.
       expect(g(CenterRoutes.settings, role: HomeDestination.createCenter),
           CenterRoutes.create);

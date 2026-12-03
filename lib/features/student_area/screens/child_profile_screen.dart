@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -14,6 +13,7 @@ import '../../students/models/student.dart';
 import '../cubit/child_data_cubit.dart';
 import '../repository/student_data_repository.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// ملف الابن (ولي الأمر): بياناته + المجموعات اللي هو فيها.
 /// اسم المعلم مش معروض لأنه مش متخزن في مستند المجموعة.
@@ -54,6 +54,7 @@ class ChildProfileScreen extends StatelessWidget {
                     emptyMessage: l10n.childProfileNoGroups,
                     emptyIcon: Icons.groups_outlined,
                     builder: (context, groups) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final g in groups)
                           Padding(
@@ -84,7 +85,7 @@ class _InfoCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final secondary = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     return AppCard(
       child: Column(
@@ -126,7 +127,7 @@ class _GroupCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final secondary = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     return AppCard(
       child: Column(

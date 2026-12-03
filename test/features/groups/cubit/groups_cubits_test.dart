@@ -195,4 +195,72 @@ void main() {
       expect(cubit.state.view, isA<ViewFailed<List<Student>>>());
     });
   });
+
+  group('GroupEnrollmentCubit: نفس الصف بس', () {
+    const g2 = 'الصف الثاني الثانوي';
+    const g3 = 'الصف الثالث الثانوي';
+    late FakeStudentsRepository students;
+    late FakeGroupsRepository groups;
+
+    setUp(() {
+      students = FakeStudentsRepository(
+        students: [
+          makeStudent(1, 'أحمد علي', grade: g2),
+          makeStudent(2, 'سارة محمد', grade: g3),
+          makeStudent(3, 'منى حسن', grade: ''),
+          makeStudent(4, 'كريم طارق', grade: g3).withGroupIds(['g1']),
+          makeStudent(5, 'هدى سمير', grade: g2, archived: true),
+        ],
+      );
+      groups = FakeGroupsRepository();
+    });
+
+    Future<GroupEnrollmentCubit> loaded({String grade = g2}) async {
+      final cubit = GroupEnrollmentCubit(
+        students,
+        groups,
+        makeGroup('g1', 'الفيزياء', grade: grade),
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      return cubit;
+    }
+
+    List<int> nos(Iterable<Student> list) =>
+        [for (final s in list) s.studentNo];
+
+    test('القايمة بتعرض طلاب نفس الصف + المسجّل فعلًا بصف مختلف', () async {
+      final cubit = await loaded();
+      // 1 نفس الصف، 4 مسجّل قبل كده بصف تاني (يفضل ويتشال)، والباقي مخفي.
+      expect(nos(cubit.state.visible), [1, 4]);
+    });
+
+    test('طالب صف مختلف أو من غير صف ما يتضافش حتى لو الاستدعاء جه', () async {
+      final cubit = await loaded();
+      for (final i in [1, 2]) {
+        final failure = await cubit.toggle(cubit.state.students[i]);
+        expect(failure, isA<Failure>());
+      }
+      expect(groups.calls, isEmpty);
+    });
+
+    test('طالب نفس الصف بيتضاف عادي', () async {
+      final cubit = await loaded();
+      final failure = await cubit.toggle(cubit.state.students[0]);
+      expect(failure, isNull);
+      expect(groups.calls, ['enroll:g1:s1']);
+    });
+
+    test('المسجّل بصف مختلف يقدر يتشال', () async {
+      final cubit = await loaded();
+      final failure = await cubit.toggle(cubit.state.students[3]);
+      expect(failure, isNull);
+      expect(groups.calls, ['unenroll:g1:s4']);
+    });
+
+    test('مجموعة قديمة من غير صف: مفيش قيد', () async {
+      final cubit = await loaded(grade: '');
+      expect(nos(cubit.state.visible), [1, 2, 3, 4]);
+    });
+  });
 }

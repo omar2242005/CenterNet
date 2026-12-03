@@ -54,12 +54,60 @@ void main() {
       );
     });
 
+    test('أسماء الطلاب والسجلات الموجودة بتوصل من الجلسة', () {
+      final setup = ScanSetup.forSession(
+        session: session(),
+        groupStudentIds: {'s1', 's2'},
+        studentLabels: {'s1': 'أحمد علي · 1'},
+        alreadyRecordedStudentIds: {'s2'},
+        voidedStudentIds: {'s3'},
+      );
+
+      expect(setup.studentLabels, {'s1': 'أحمد علي · 1'});
+      expect(setup.alreadyRecordedStudentIds, {'s2'});
+      expect(setup.voidedStudentIds, {'s3'});
+    });
+
+    test('الافتراضي: مفيش أسماء ولا سجلات', () {
+      final setup = ScanSetup.forSession(
+        session: session(),
+        groupStudentIds: {'s1'},
+      );
+
+      expect(setup.studentLabels, isEmpty);
+      expect(setup.alreadyRecordedStudentIds, isEmpty);
+      expect(setup.voidedStudentIds, isEmpty);
+    });
+
     test('ids المجموعة غير قابلة للتعديل', () {
       final setup = ScanSetup.forSession(
         session: session(),
         groupStudentIds: {'s1'},
       );
       expect(() => setup.groupStudentIds.add('s2'), throwsUnsupportedError);
+    });
+
+    test('الأسماء والسجلات غير قابلة للتعديل', () {
+      final setup = ScanSetup.forSession(
+        session: session(),
+        groupStudentIds: {'s1'},
+        studentLabels: {'s1': 'أحمد علي · 1'},
+        alreadyRecordedStudentIds: {'s1'},
+        voidedStudentIds: {'s2'},
+      );
+
+      expect(
+        () => setup.studentLabels['s2'] = 'x',
+        throwsUnsupportedError,
+      );
+      expect(
+        () => setup.alreadyRecordedStudentIds.add('s2'),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => setup.voidedStudentIds.add('s1'),
+        throwsUnsupportedError,
+      );
     });
   });
 }

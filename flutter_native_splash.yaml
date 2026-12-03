@@ -1,0 +1,15 @@
+# لازم نفس ألوان AppPalette (core/theme/app_palette.dart) ونفس رمز SplashScreen.
+# بعد أي تعديل هنا أو في الصور: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F8FAFC"
+  color_dark: "#0B1220"
+  image: assets/images/splash_symbol.png
+  image_dark: assets/images/splash_symbol.png
+  android: true
+  ios: false
+  web: false
+  android_12:
+    color: "#F8FAFC"
+    color_dark: "#0B1220"
+    image: assets/images/splash_symbol_android12.png
+    image_dark: assets/images/splash_symbol_android12.png

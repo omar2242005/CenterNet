@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
+import '../../../core/errors/failure.dart';
+import '../../../core/services/file_sharer.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/filter_chips.dart';
@@ -11,7 +13,9 @@ import '../../groups/repository/groups_repository.dart';
 import '../widgets/admin_shell.dart';
 import '../../students/repository/students_repository.dart';
 import '../../payments/cubit/payments_cubit.dart';
+import '../../payments/models/payment.dart';
 import '../../payments/repositories/payments_repository.dart';
+import '../../payments/rules/payments_csv_builder.dart';
 import '../../payments/widgets/cancel_payment_dialog.dart';
 import '../../payments/widgets/month_picker.dart';
 import '../../payments/widgets/payment_status_card.dart';
@@ -81,6 +85,34 @@ class _PaymentsView extends StatelessWidget {
     }
   }
 
+  /// تصدير الصفوف المعروضة (بعد البحث والفلاتر) كملف CSV عن طريق شيت
+  /// المشاركة. من غير فلاتر = كل طلاب الشهر.
+  Future<void> _export(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final state = context.read<PaymentsCubit>().state;
+    final rows = state.visible;
+    if (rows.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.paymentsExportEmpty)));
+      return;
+    }
+    final csv = PaymentsCsvBuilder.build(
+      l10n,
+      rows,
+      year: state.year,
+      month: state.month,
+    );
+    try {
+      await sl<FileSharer>().shareCsv(
+        fileName: 'payments_${Payment.monthKey(state.year, state.month)}.csv',
+        content: csv,
+        title: l10n.paymentsExportShareTitle,
+      );
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(f.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -88,6 +120,21 @@ class _PaymentsView extends StatelessWidget {
     return AdminShell(
       current: AdminTab.home,
       title: l10n.paymentsScreenTitle,
+      actions: [
+        BlocBuilder<PaymentsCubit, PaymentsState>(
+          buildWhen: (a, b) =>
+              a.loading != b.loading ||
+              a.failure != b.failure ||
+              a.rows.isEmpty != b.rows.isEmpty,
+          builder: (context, state) => IconButton(
+            tooltip: l10n.paymentsExportTooltip,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: state.loading || state.failure != null || state.rows.isEmpty
+                ? null
+                : () => _export(context),
+          ),
+        ),
+      ],
       body: SafeArea(
         child: Column(
           children: [
@@ -175,6 +222,7 @@ class _PaymentsView extends StatelessWidget {
                   return AsyncView<List<PaymentRow>>(
                     state: state.view,
                     onRetry: context.read<PaymentsCubit>().load,
+                    onRefresh: context.read<PaymentsCubit>().load,
                     emptyMessage: state.rows.isEmpty
                         ? l10n.paymentsEmptyMonth
                         : l10n.paymentsNoResults,

@@ -503,13 +503,40 @@ class AppLocalizationsAr extends AppLocalizations {
       'نموذج أولي: بيانات تجريبية، والمسحات لا تُحفظ على الجهاز';
 
   @override
-  String get scanManualTitle => 'إدخال يدوي للتجربة';
+  String get scanDemoCasesTitle => 'جرّب كل نتيجة';
 
   @override
-  String get scanManualHint => 'مثال: demo:s1';
+  String get scanDemoCasePresentPaid => 'حاضر ودافع';
 
   @override
-  String get scanManualSubmit => 'تجربة الرمز';
+  String get scanDemoCasePresentUnpaid => 'حاضر ومش دافع';
+
+  @override
+  String get scanDemoCaseLatePaid => 'متأخر ودافع';
+
+  @override
+  String get scanDemoCaseLateUnpaid => 'متأخر ومش دافع';
+
+  @override
+  String get scanDemoCaseAlready => 'مسجّل بالفعل';
+
+  @override
+  String get scanDemoCaseOtherCenter => 'تابع لسنتر آخر';
+
+  @override
+  String get scanDemoCaseNotRegistered => 'غير مسجّل في المجموعة';
+
+  @override
+  String get scanDemoCaseInvalid => 'رمز غير صالح';
+
+  @override
+  String get scanDemoOtherCenterNote =>
+      'الرمز ده كارت من سنتر تاني: الطالب ممكن يكون مسجّل في أكتر من سنتر، وكل سنتر ليه كارت لوحده. الحل إنه يفتح كارت السنتر الصح من التطبيق وامسحه.';
+
+  @override
+  String scanDemoStudentName(int n) {
+    return 'طالب تجريبي $n';
+  }
 
   @override
   String get syncTitle => 'مزامنة المسحات';
@@ -605,7 +632,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentFieldPhone => 'رقم الموبايل';
 
   @override
-  String get studentFieldGrade => 'الصف الدراسي (اختياري)';
+  String get studentFieldGrade => 'الصف الدراسي';
+
+  @override
+  String get gradeNone => 'بدون تحديد';
 
   @override
   String get studentSave => 'حفظ';
@@ -680,6 +710,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminShortcuts => 'الاختصارات';
+
+  @override
+  String adminStatsTitle(String month) {
+    return 'أرقام $month';
+  }
+
+  @override
+  String get adminStatsStudents => 'طالب';
+
+  @override
+  String get adminStatsPaid => 'دفعوا';
+
+  @override
+  String get adminStatsLate => 'متأخرين';
 
   @override
   String get homeTeacherTitle => 'رئيسية المعلم';
@@ -853,7 +897,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupFieldSubject => 'المادة (اختياري)';
 
   @override
-  String get groupFieldGrade => 'الصف (اختياري)';
+  String get groupFieldGrade => 'الصف الدراسي';
 
   @override
   String get groupFieldRoom => 'القاعة (اختياري)';
@@ -913,6 +957,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupStudentsSearchHint => 'ابحث بالاسم أو الرقم';
 
   @override
+  String get groupGradeRequired => 'اختر الصف الدراسي للمجموعة';
+
+  @override
+  String groupStudentsGradeOnly(String grade) {
+    return 'طلاب $grade فقط';
+  }
+
+  @override
+  String get groupStudentsEmptyForGrade => 'لا يوجد طلاب في هذا الصف';
+
+  @override
   String get groupStudentsEmpty => 'لا يوجد طلاب لعرضهم';
 
   @override
@@ -966,6 +1021,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionCancelConfirm => 'إلغاء الحصة';
+
+  @override
+  String get sessionsScopeUpcoming => 'القادمة';
+
+  @override
+  String get sessionsScopePast => 'السابقة';
+
+  @override
+  String get sessionsPastEmpty => 'لا توجد حصص سابقة لهذه المجموعة.';
+
+  @override
+  String get sessionAttendanceAction => 'حضور الحصة';
+
+  @override
+  String get sessionAttendanceTitle => 'حضور الحصة';
 
   @override
   String get myAccountTitle => 'حسابي';
@@ -1059,6 +1129,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get linkSubmit => 'ربط';
 
   @override
+  String get linkGradeLabel => 'صفك الدراسي';
+
+  @override
   String get linkSuccess => 'تم الربط بنجاح';
 
   @override
@@ -1071,6 +1144,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String linkUnlinkMessage(String name) {
     return 'هل تريد فك ربط حسابك بالطالب $name؟ لن تتمكن من رؤية بياناته بعد ذلك.';
   }
+
+  @override
+  String get linkedAccountsTitle => 'الحسابات المربوطة';
+
+  @override
+  String get linkedAccountsEmpty => 'مفيش حسابات مربوطة بالطالب ده.';
+
+  @override
+  String get linkedAccountStudent => 'حساب الطالب';
+
+  @override
+  String linkedAccountGuardian(String relation) {
+    return 'ولي أمر ($relation)';
+  }
+
+  @override
+  String get linkedAccountNoName => 'حساب بدون اسم';
+
+  @override
+  String linkedAccountUnlinkMessage(String account, String student) {
+    return 'هل تريد فك ربط حساب $account بالطالب $student؟ الطالب هيفضل مسجّل في السنتر، والحساب بس هو اللي هيفقد الوصول لبياناته.';
+  }
+
+  @override
+  String get linkedAccountUnlinked => 'تم فك ربط الحساب';
 
   @override
   String get linkIssueStudentCode => 'كود ربط الطالب';
@@ -1127,6 +1225,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get areaScheduleEmpty => 'لا توجد مواعيد مسجلة';
+
+  @override
+  String get classGroupsTitle => 'مجموعات صفي';
+
+  @override
+  String get classGroupsEmpty => 'لا توجد مجموعات متاحة لصفك حاليًا';
+
+  @override
+  String get classGroupsNoGrade =>
+      'لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.';
+
+  @override
+  String classGroupTeacher(String name) {
+    return 'المعلم: $name';
+  }
+
+  @override
+  String classGroupPrice(String price) {
+    return 'السعر الشهري: $price';
+  }
+
+  @override
+  String classGroupSeats(int taken, int capacity) {
+    return 'المقاعد: $taken من $capacity';
+  }
+
+  @override
+  String classGroupEnrolled(int count) {
+    return 'عدد المسجلين: $count';
+  }
+
+  @override
+  String get classGroupJoin => 'انضم للمجموعة';
+
+  @override
+  String get classGroupLeave => 'إلغاء الانضمام';
+
+  @override
+  String get classGroupFull => 'اكتملت';
 
   @override
   String get areaAttendanceEmpty => 'لا يوجد حضور مسجل بعد';
@@ -1215,6 +1352,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appName => 'CenterNet';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsTheme => 'المظهر';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get themeSystem => 'حسب الجهاز';
 
   @override
   String get assistantHomeTitle => 'لوحة المساعد';
@@ -1725,6 +1880,45 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get paymentsExportTooltip => 'تصدير كشف المدفوعات';
+
+  @override
+  String get paymentsExportShareTitle => 'كشف المدفوعات';
+
+  @override
+  String get paymentsExportEmpty => 'مفيش صفوف تتصدّر. غيّر البحث أو الفلاتر.';
+
+  @override
+  String get paymentsCsvStudentNo => 'رقم الطالب';
+
+  @override
+  String get paymentsCsvStudent => 'اسم الطالب';
+
+  @override
+  String get paymentsCsvGrade => 'الصف';
+
+  @override
+  String get paymentsCsvGroup => 'المجموعة';
+
+  @override
+  String get paymentsCsvMonth => 'الشهر';
+
+  @override
+  String get paymentsCsvStatus => 'الحالة';
+
+  @override
+  String get paymentsCsvDue => 'المطلوب (ج.م)';
+
+  @override
+  String get paymentsCsvPaid => 'المدفوع (ج.م)';
+
+  @override
+  String get paymentsCsvPaidOn => 'تاريخ الدفع';
+
+  @override
+  String get paymentsCsvNote => 'ملاحظة';
+
+  @override
   String get childPaymentsTitle => 'المدفوعات';
 
   @override
@@ -1741,4 +1935,123 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updatesNew => 'جديد';
+
+  @override
+  String get manualAttendanceTitle => 'حضور يدوي';
+
+  @override
+  String get manualAttendanceButton => 'حضور يدوي';
+
+  @override
+  String get manualAttendanceHint =>
+      'اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.';
+
+  @override
+  String get manualAttendanceEmpty => 'كل طلاب الحصة اتسجلوا';
+
+  @override
+  String get manualAttendanceRecord => 'حضور';
+
+  @override
+  String get manualAttendanceAlready => 'الطالب ده متسجل بالفعل';
+
+  @override
+  String get manualAttendanceFailed => 'مقدرناش نسجل الحضور، حاول تاني';
+
+  @override
+  String manualAttendanceRecorded(String name) {
+    return 'اتسجل حضور $name';
+  }
+
+  @override
+  String get attendanceActionsMenu => 'خيارات السطر';
+
+  @override
+  String get attendanceCancelAction => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelTitle => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelReasonLabel => 'سبب الإلغاء';
+
+  @override
+  String get attendanceCancelReasonHint => 'اكتب السبب (مطلوب)';
+
+  @override
+  String get attendanceCancelConfirm => 'إلغاء الحضور';
+
+  @override
+  String get attendanceCancelDone => 'اتلغى الحضور';
+
+  @override
+  String get attendanceQueueRemove => 'حذف من الطابور';
+
+  @override
+  String get attendanceQueueRemoveDone => 'اتشال من الطابور';
+
+  @override
+  String get attendanceTransferAction => 'تحويل لطالب تاني';
+
+  @override
+  String get attendanceTransferTitle => 'تحويل الحضور';
+
+  @override
+  String get attendanceTransferPick => 'اختار الطالب الصح';
+
+  @override
+  String attendanceTransferConfirm(String from, String to) {
+    return 'تحويل حضور $from إلى $to؟';
+  }
+
+  @override
+  String attendanceTransferDone(String to) {
+    return 'اتحوّل الحضور إلى $to';
+  }
+
+  @override
+  String get attendanceTransferNoCandidates =>
+      'مفيش طالب تاني في المجموعة من غير حضور';
+
+  @override
+  String get attendanceTransferOffline =>
+      'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع';
+
+  @override
+  String absenceSummary(int absent, int total) {
+    return 'غاب $absent من $total حصة';
+  }
+
+  @override
+  String get absenceNoSessions => 'مفيش حصص فاتت لسه';
+
+  @override
+  String get absenceVoidedLabel => 'غائب (حضور ملغي)';
+
+  @override
+  String absenceWhen(String date, String time) {
+    return '$date - $time';
+  }
+
+  @override
+  String get chooseCenterTitle => 'اختر السنتر';
+
+  @override
+  String get chooseCenterHint =>
+      'حسابك في أكثر من سنتر. اختر السنتر الذي تريد فتحه.';
+
+  @override
+  String get chooseCenterUnnamed => 'سنتر بدون اسم';
+
+  @override
+  String get chooseCenterCurrent => 'الحالي';
+
+  @override
+  String get chooseCenterEmpty => 'لا توجد سناتر في حسابك.';
+
+  @override
+  String get switchCenterAction => 'تبديل السنتر';
+
+  @override
+  String get addCenterAction => 'إضافة سنتر بكود';
 }

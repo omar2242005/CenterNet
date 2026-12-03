@@ -6,6 +6,7 @@ import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../attendance/models/attendance.dart';
 import '../../attendance/repository/attendance_repository.dart';
+import '../../students/models/student.dart';
 import '../../payments/models/payment.dart';
 import '../models/pending_scan.dart';
 import '../models/scan_setup.dart';
@@ -45,8 +46,9 @@ class FirestoreScanRepository implements ScanRepository {
         PendingAttendanceStatus.present => AttendanceStatus.present,
         PendingAttendanceStatus.late => AttendanceStatus.lateArrival,
       },
-      method: AttendanceMethod.qr,
-      scannedAt: scan.scannedAt,
+      method: scan.method,
+      // الـ Rules بترفض scannedAt مع الإدخال اليدوي، فبنبعته للمسح بس.
+      scannedAt: scan.method == AttendanceMethod.qr ? scan.scannedAt : null,
       recordedBy: uid,
       paymentStatus: scan.paymentStatus,
     );
@@ -89,10 +91,34 @@ class FirestoreScanRepository implements ScanRepository {
       if (session.isCancelled) {
         throw const Failure.validation('الحصة دي ملغاة.');
       }
-      final studentIds = await _attendance.groupStudentIds(
+      // قراءة واحدة لطلاب المجموعة: بنطلع منها ids المسح وأسماء الإدخال اليدوي.
+      final students = await _attendance.groupStudents(
         centerId,
         session.groupId,
       );
+      final active = <Student>[
+        for (final s in students)
+          if (!s.isArchived && s.isInGroup(session.groupId)) s,
+      ];
+      final studentIds = <String>{for (final s in active) s.id};
+      final studentLabels = <String, String>{
+        for (final s in active) s.id: '${s.fullName} · ${s.studentNo}',
+      };
+      // سجلات الحضور الموجودة على السيرفر: عشان "مسجّل بالفعل" و"ملغى سابقًا"
+      // يظهروا صح من أول لحظة بدل ما نكتب مسحة مصيرها ترفضها القواعد.
+      final recorded = <String>{};
+      final voided = <String>{};
+      try {
+        for (final record in await _attendance.sessionAttendance(
+          centerId,
+          sessionId,
+        )) {
+          (record.voided ? voided : recorded).add(record.studentId);
+        }
+      } on Failure catch (_) {
+        // قراءة السجلات مش شرط لفتح الماسح (أوفلاين مثلًا): بنكمل من غيرها،
+        // والقواعد هي الحكم النهائي وقت المزامنة.
+      }
       final lateAfter = await lateAfterMinutes(centerId);
       // [P1-خطوة4] علامات الدفع للشهر الحالي. فشلها (أوفلاين مثلًا) مش
       // بيعطّل المسح: null = الحالة غير معروفة لكل الطلاب.
@@ -112,6 +138,9 @@ class FirestoreScanRepository implements ScanRepository {
       return ScanSetup.forSession(
         session: session,
         groupStudentIds: studentIds,
+        studentLabels: studentLabels,
+        alreadyRecordedStudentIds: recorded,
+        voidedStudentIds: voided,
         lateAfterMinutes: lateAfter,
         paidByStudentId: paidByStudentId,
         paymentStatusMonth: paidByStudentId == null

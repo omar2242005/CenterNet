@@ -24,11 +24,11 @@ class LinkCodeCubit extends Cubit<LinkCodeState> {
   final LinkingRepository _repo;
   final LinkKind kind;
 
-  Future<void> submit(String code) async {
+  Future<void> submit(String code, {String grade = ''}) async {
     if (state.busy || state.done) return;
     emit(const LinkCodeState(busy: true));
     try {
-      await _repo.redeem(code, expected: kind);
+      await _repo.redeem(code, expected: kind, grade: grade);
       if (isClosed) return;
       emit(const LinkCodeState(done: true));
     } on Failure catch (f) {

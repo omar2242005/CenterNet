@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import '../core/services/file_sharer.dart';
 import '../core/services/local_store.dart';
 import '../core/services/pending_ops_guard.dart';
 import '../core/services/whatsapp_launcher.dart';
@@ -38,6 +39,7 @@ void registerInfrastructure(GetIt g, LocalStore localStore) {
   g.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
   g.registerSingleton<LocalStore>(localStore);
   g.registerLazySingleton<WhatsAppLauncher>(WhatsAppLauncher.new);
+  g.registerLazySingleton<FileSharer>(FileSharer.new);
   g.registerLazySingleton<PendingOpsGuard>(PendingOpsGuard.new);
 }
 

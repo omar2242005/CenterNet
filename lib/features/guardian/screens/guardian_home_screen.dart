@@ -5,12 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di.dart';
 import '../../auth/repository/auth_repository.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/filter_chips.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../linking/cubit/my_students_cubit.dart';
@@ -22,9 +20,10 @@ import '../../student_area/child_route_names.dart';
 import '../../student_area/models/updates_args.dart';
 import '../../student_area/widgets/child_shell.dart';
 import '../../student_area/widgets/summary_cards.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية ولي الأمر: اختيار الابن (لو أكتر من واحد) + كروت الابن المختار
-/// + ربط طالب آخر (بكود أو بطلب للسنتر) + فك الربط.
+/// + ربط طالب آخر (بكود أو بطلب للسنتر). فك الربط في "حسابي".
 /// [initialStudentId] هو الابن المفتوح لما نرجع للرئيسية من تبويب تاني.
 class GuardianHomeScreen extends StatelessWidget {
   const GuardianHomeScreen({super.key, this.initialStudentId});
@@ -53,6 +52,9 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
   /// الابن المختار (بالـ id). لو اختفى بعد فك ربط بنرجع لأول واحد.
   late String? _selectedId = widget.initialStudentId;
 
+  /// بيزيد مع كل سحب للتحديث عشان كروت الابن تتحمّل من جديد.
+  int _refreshTick = 0;
+
   /// اسم صاحب الحساب للتحية. لو التحميل فشل بنعرض الشاشة من غير تحية.
   late final Future<String?> _myName = _loadName();
 
@@ -70,19 +72,6 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
     if (ok == true && !cubit.isClosed) await cubit.load();
   }
 
-  Future<void> _unlink(BuildContext context, LinkedStudent item) async {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<MyStudentsCubit>();
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.linkUnlinkTitle,
-      message: l10n.linkUnlinkMessage(item.student.fullName),
-      confirmLabel: l10n.linkUnlink,
-      destructive: true,
-    );
-    if (ok) await cubit.unlink(item);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -91,9 +80,8 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
     return BlocConsumer<MyStudentsCubit, MyStudentsState>(
       listenWhen: (a, b) => b.failure != null && b.failure != a.failure,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.failure!.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(state.failure!.message)));
       },
       builder: (context, state) {
         final cubit = context.read<MyStudentsCubit>();
@@ -125,6 +113,10 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
           body: AsyncView<List<LinkedStudent>>(
             state: view,
             onRetry: cubit.load,
+            onRefresh: () {
+              setState(() => _refreshTick++);
+              return cubit.load();
+            },
             emptyMessage: l10n.guardianNoChildren,
             emptyIcon: Icons.family_restroom,
             emptyAction: Column(
@@ -189,28 +181,31 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                         Text(
                           l10n.studentNumber(s.studentNo),
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.palette.textSecondary,
                           ),
                         ),
                         if (s.grade.isNotEmpty)
                           Text(
                             l10n.studentGradeLabel(s.grade),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.palette.textSecondary,
                             ),
                           ),
                         if ((item.link.relation ?? '').isNotEmpty)
                           Text(
                             l10n.guardianRelation(item.link.relation!),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.palette.textSecondary,
                             ),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  SummaryCards(key: ValueKey(s.id), student: s),
+                  SummaryCards(
+                    key: ValueKey('${s.id}-$_refreshTick'),
+                    student: s,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   AppButton(
                     label: l10n.childOverviewTitle,
@@ -233,14 +228,6 @@ class _GuardianHomeViewState extends State<_GuardianHomeView> {
                     icon: Icons.add_link,
                     variant: AppButtonVariant.secondary,
                     onPressed: () => _link(context, LinkRoutes.enter),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton(
-                    label: l10n.linkUnlink,
-                    icon: Icons.link_off,
-                    variant: AppButtonVariant.destructive,
-                    isLoading: state.busy,
-                    onPressed: () => _unlink(context, item),
                   ),
                 ],
               );

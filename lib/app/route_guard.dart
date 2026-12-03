@@ -32,17 +32,33 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   HomeRoutes.noAccess: {HomeDestination.noAccess},
   CenterRoutes.create: {HomeDestination.createCenter},
   CenterRoutes.settings: _admin,
+  CenterRoutes.choose: {
+    HomeDestination.chooseCenter,
+    HomeDestination.teacher,
+    HomeDestination.student,
+    HomeDestination.inactive,
+    HomeDestination.noAccess,
+  },
   StaffRoutes.list: _admin,
   StaffRoutes.inviteTeacher: _admin,
   StaffRoutes.inviteAssistant: _admin,
-  StaffRoutes.join: {HomeDestination.joinCenter},
+  // المعلم المسجّل يضيف سنتر تاني ("إضافة سنتر"). المساعد والأدمن لأ.
+  StaffRoutes.join: {
+    HomeDestination.joinCenter,
+    HomeDestination.teacher,
+    HomeDestination.chooseCenter,
+  },
   // matchedLocation دايمًا بشرطة مائلة في الأول.
   '/${AssistantRouteNames.scan}': {
     HomeDestination.assistant,
     HomeDestination.teacher,
   },
   // الطالب وولي الأمر (Person 3)
-  LinkRoutes.enter: {HomeDestination.student, HomeDestination.guardian},
+  LinkRoutes.enter: {
+    HomeDestination.student,
+    HomeDestination.guardian,
+    HomeDestination.chooseCenter,
+  },
   ChildRoutes.schedule: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.attendance: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.results: {HomeDestination.student, HomeDestination.guardian},
@@ -51,6 +67,7 @@ final Map<String, Set<HomeDestination>> _exactAccess = {
   ChildRoutes.exam: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.updates: {HomeDestination.student, HomeDestination.guardian},
   ChildRoutes.payments: {HomeDestination.student, HomeDestination.guardian},
+  ChildRoutes.classGroups: {HomeDestination.student, HomeDestination.guardian},
 };
 
 /// المسار نفسه وكل اللي تحته (`/students` و`/students/new` ...).
@@ -91,8 +108,8 @@ String? guardRoute({
   }
 
   if (!emailVerified) {
-    final ok = location == AuthRoutes.verifyEmail ||
-        _publicPaths.contains(location);
+    final ok =
+        location == AuthRoutes.verifyEmail || _publicPaths.contains(location);
     return ok ? null : AuthRoutes.verifyEmail;
   }
 
@@ -105,7 +122,7 @@ String? guardRoute({
   // معطّل أو من غير عضوية: شاشته بس.
   if (role == HomeDestination.inactive || role == HomeDestination.noAccess) {
     final home = HomeRoutes.forDestination(role!);
-    return location == home ? null : home;
+    return location == home || location == CenterRoutes.choose ? null : home;
   }
 
   final allowed = _rolesFor(location);

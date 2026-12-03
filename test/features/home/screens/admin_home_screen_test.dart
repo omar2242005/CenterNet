@@ -12,6 +12,9 @@ import 'package:center_net/features/groups/group_route_names.dart';
 import 'package:center_net/features/groups/models/group.dart';
 import 'package:center_net/features/groups/repository/groups_repository.dart';
 import 'package:center_net/features/home/home_route_names.dart';
+import 'package:center_net/features/payments/payment_route_names.dart';
+import 'package:center_net/features/payments/repositories/payments_repository.dart';
+import 'package:center_net/features/students/repository/students_repository.dart';
 import 'package:center_net/features/admin/screens/admin_home_screen.dart';
 import 'package:center_net/features/staff/staff_route_names.dart';
 import 'package:center_net/features/students/student_route_names.dart';
@@ -24,6 +27,10 @@ import '../../../helpers/pump_app.dart';
 import '../../auth/helpers/fake_auth_repository.dart';
 import '../../centers/helpers/fake_centers_repository.dart';
 import '../../groups/helpers/fake_groups_repository.dart';
+import '../../payments/cubit/payments_cubit_test.dart'
+    show groupWithFee, studentWithGroups;
+import '../../payments/helpers/fake_payments_repository.dart';
+import '../../students/helpers/fake_students_repository.dart';
 
 Future<void> _pump(WidgetTester tester) async {
   Widget stub(String t) => Scaffold(body: Text(t));
@@ -36,6 +43,7 @@ Future<void> _pump(WidgetTester tester) async {
       ),
       GoRoute(path: StudentRoutes.list, builder: (_, _) => stub('STUDENTS')),
       GoRoute(path: GroupRoutes.list, builder: (_, _) => stub('GROUPS')),
+      GoRoute(path: PaymentRoutes.list, builder: (_, _) => stub('PAYMENTS')),
       GoRoute(path: StaffRoutes.list, builder: (_, _) => stub('STAFF')),
       GoRoute(
         path: StaffRoutes.inviteTeacher,
@@ -65,10 +73,25 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// بيسحب القايمة لحد ما العنصر يبقى ظاهر بالكامل جوه الـ viewport.
+/// scrollUntilVisible لوحده بيقف أول ما العنصر "يلمس" حافة القايمة، فممكن
+/// مركزه يبقى تحت شريط التنقل ويفشل الـ tap. ensureVisible بيكمّل السحب.
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late FakeAuthRepository auth;
   late FakeCentersRepository centers;
   late FakeGroupsRepository groups;
+  late FakePaymentsRepository payments;
+  late FakeStudentsRepository students;
 
   setUp(() {
     auth = FakeAuthRepository()
@@ -92,9 +115,19 @@ void main() {
     sl.registerSingleton<AuthRepository>(auth);
     sl.registerSingleton<CentersRepository>(centers);
     groups = FakeGroupsRepository(
-      groups: [makeGroup('g1', 'مجموعة السبت')],
+      groups: [makeGroup('g1', 'مجموعة السبت'), groupWithFee('g2', 'فيزياء', 30000)],
     );
     sl.registerSingleton<GroupsRepository>(groups);
+    // كروت الأرقام: كريم في مجموعتين، وسارة في واحدة.
+    students = FakeStudentsRepository(
+      students: [
+        studentWithGroups('s1', 'كريم حسن', ['g1', 'g2']),
+        studentWithGroups('s2', 'سارة علي', ['g1']),
+      ],
+    );
+    payments = FakePaymentsRepository();
+    sl.registerSingleton<StudentsRepository>(students);
+    sl.registerSingleton<PaymentsRepository>(payments);
   });
 
   tearDown(() async {
@@ -106,13 +139,70 @@ void main() {
     expect(find.text(arL10n.adminGreeting('أحمد مدير')), findsOneWidget);
     expect(find.text('مركز النور'), findsOneWidget);
     expect(find.text(arL10n.studentsListTitle), findsWidgets);
-    // سطر الكود دفع كارت الإعدادات تحت الشاشة، فنسحب لحد ما يظهر.
-    await tester.scrollUntilVisible(
-      find.text(arL10n.centerSettingsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // كارت الإعدادات تحت الشاشة، فنسحب لحد ما يظهر.
+    await _scrollTo(tester, find.text(arL10n.centerSettingsTitle));
     expect(find.text(arL10n.centerSettingsTitle), findsOneWidget);
+  });
+
+  testWidgets('كروت الأرقام: طلاب ومدفوع ومتأخر للشهر الحالي', (tester) async {
+    final now = DateTime.now();
+    payments.payments.addAll([
+      for (final gid in ['g1', 'g2'])
+        makePayment(
+          studentId: 's1',
+          groupId: gid,
+          year: now.year,
+          month: now.month,
+        ),
+    ]);
+    await _pump(tester);
+    Finder card(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byType(Card),
+    );
+    // طالبين: كريم دفع الاتنين (دافع 1)، وسارة متأخرة (متأخر 1).
+    expect(
+      find.descendant(
+        of: card(arL10n.adminStatsStudents),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card(arL10n.adminStatsPaid),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card(arL10n.adminStatsLate),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('الضغط على كارت المتأخرين بيفتح المدفوعات', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text(arL10n.adminStatsLate));
+    await tester.pumpAndSettle();
+    expect(find.text('PAYMENTS'), findsOneWidget);
+  });
+
+  testWidgets('فشل تحميل الأرقام بيظهر مع إعادة محاولة ومبيعطّلش الرئيسية',
+      (tester) async {
+    payments.loadFailure = const Failure.network();
+    await _pump(tester);
+    expect(find.text(arL10n.retry), findsOneWidget);
+    expect(find.text(arL10n.adminShortcuts), findsOneWidget);
+
+    payments.loadFailure = null;
+    await tester.tap(find.text(arL10n.retry));
+    await tester.pumpAndSettle();
+    expect(find.text(arL10n.retry), findsNothing);
+    expect(find.text(arL10n.adminStatsPaid), findsOneWidget);
   });
 
   testWidgets('شريط التنقل فيه 4 تبويبات والرئيسية متحددة', (tester) async {
@@ -151,11 +241,7 @@ void main() {
 
   testWidgets('كارت إضافة معلم بيفتح دعوة المعلم', (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.staffInviteTeacherTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.staffInviteTeacherTitle));
     await tester.tap(find.text(arL10n.staffInviteTeacherTitle));
     await tester.pumpAndSettle();
     expect(find.text('INVITE_T'), findsOneWidget);
@@ -163,11 +249,7 @@ void main() {
 
   testWidgets('كارت إضافة مساعد بيفتح دعوة المساعد', (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.staffInviteAssistantTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.staffInviteAssistantTitle));
     await tester.tap(find.text(arL10n.staffInviteAssistantTitle));
     await tester.pumpAndSettle();
     expect(find.text('INVITE_A'), findsOneWidget);
@@ -175,13 +257,7 @@ void main() {
 
   testWidgets('كارت إعدادات السنتر بيفتح الإعدادات', (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.centerSettingsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
-    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text(arL10n.centerSettingsTitle));
     await tester.tap(find.text(arL10n.centerSettingsTitle));
     await tester.pumpAndSettle();
     expect(find.text('SETTINGS'), findsOneWidget);
@@ -190,11 +266,7 @@ void main() {
   testWidgets('كارت الامتحانات بيسأل عن المجموعة وبيفتح امتحاناتها',
       (tester) async {
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.examsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.examsTitle));
     await tester.tap(find.text(arL10n.examsTitle));
     await tester.pumpAndSettle();
     // شيت اختيار المجموعة بيظهر الأول.
@@ -207,11 +279,7 @@ void main() {
   testWidgets('كارت الامتحانات بيعرض رسالة لو مفيش مجموعات', (tester) async {
     groups.groups.clear();
     await _pump(tester);
-    await tester.scrollUntilVisible(
-      find.text(arL10n.examsTitle),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text(arL10n.examsTitle));
     await tester.tap(find.text(arL10n.examsTitle));
     await tester.pumpAndSettle();
     expect(find.text(arL10n.groupsEmpty), findsOneWidget);

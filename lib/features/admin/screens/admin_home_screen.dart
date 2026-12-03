@@ -18,6 +18,8 @@ import '../../payments/payment_route_names.dart';
 import '../../staff/staff_route_names.dart';
 import '../../students/student_route_names.dart';
 import '../widgets/admin_shell.dart';
+import '../widgets/admin_stats_section.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية الأدمن: ترحيب + اسم السنتر + كروت اختصار للأقسام (جوه AdminShell).
 /// لو تحميل الاسم أو السنتر فشل بنعرض الكروت من غيرهم (مش بنعطّل الرئيسية).
@@ -111,16 +113,16 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.apartment_outlined,
                       size: 18,
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         center,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.palette.textSecondary),
                       ),
                     ),
                   ],
@@ -131,9 +133,11 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 // الطالب/ولي الأمر محتاجينه في طلب الربط.
                 SelectableText(
                   l10n.adminCenterCode(code),
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.palette.textSecondary),
                 ),
               ],
+              const SizedBox(height: AppSpacing.lg),
+              const AdminStatsSection(),
               const SizedBox(height: AppSpacing.lg),
               Text(l10n.adminShortcuts, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
@@ -213,7 +217,7 @@ class _ShortcutCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            const Icon(Icons.chevron_left, color: AppColors.textSecondary),
+            Icon(Icons.chevron_left, color: context.palette.textSecondary),
           ],
         ),
       ),
@@ -274,7 +278,7 @@ class _GroupPickerSheetState extends State<_GroupPickerSheet> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Text(
                       l10n.groupsEmpty,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: context.palette.textSecondary),
                     ),
                   )
                 else

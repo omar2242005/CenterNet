@@ -311,9 +311,25 @@
     }
   },
   "scanDemoBanner": "نموذج أولي: بيانات تجريبية، والمسحات لا تُحفظ على الجهاز",
-  "scanManualTitle": "إدخال يدوي للتجربة",
-  "scanManualHint": "مثال: demo:s1",
-  "scanManualSubmit": "تجربة الرمز",
+  "scanDemoCasesTitle": "جرّب كل نتيجة",
+  "scanDemoCasePresentPaid": "حاضر ودافع",
+  "scanDemoCasePresentUnpaid": "حاضر ومش دافع",
+  "scanDemoCaseLatePaid": "متأخر ودافع",
+  "scanDemoCaseLateUnpaid": "متأخر ومش دافع",
+  "scanDemoCaseAlready": "مسجّل بالفعل",
+  "scanDemoCaseOtherCenter": "تابع لسنتر آخر",
+  "scanDemoCaseNotRegistered": "غير مسجّل في المجموعة",
+  "scanDemoCaseInvalid": "رمز غير صالح",
+  "scanDemoOtherCenterNote": "الرمز ده كارت من سنتر تاني: الطالب ممكن يكون مسجّل في أكتر من سنتر، وكل سنتر ليه كارت لوحده. الحل إنه يفتح كارت السنتر الصح من التطبيق وامسحه.",
+  "scanDemoStudentName": "طالب تجريبي {n}",
+  "@scanDemoStudentName": {
+    "description": "اسم طالب للعرض في أزرار وضع العرض",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "syncTitle": "مزامنة المسحات",
   "syncSignOutWarning": "تسجيل الخروج قبل اكتمال المزامنة قد يؤدي إلى فقد بيانات حضور الطلاب.",
   "syncNoConnection": "لا يوجد اتصال بالإنترنت",
@@ -366,7 +382,11 @@
   "studentsHideArchived": "إخفاء المؤرشفين",
   "studentFieldName": "اسم الطالب",
   "studentFieldPhone": "رقم الموبايل",
-  "studentFieldGrade": "الصف الدراسي (اختياري)",
+  "studentFieldGrade": "الصف الدراسي",
+  "gradeNone": "بدون تحديد",
+  "@gradeNone": {
+    "description": "أول اختيار في قايمة الصفوف: الصف لسه مش محدد."
+  },
   "studentSave": "حفظ",
   "studentNumber": "رقم الطالب: {no}",
   "@studentNumber": {
@@ -436,6 +456,17 @@
     }
   },
   "adminShortcuts": "الاختصارات",
+  "adminStatsTitle": "أرقام {month}",
+  "@adminStatsTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStatsStudents": "طالب",
+  "adminStatsPaid": "دفعوا",
+  "adminStatsLate": "متأخرين",
   "homeTeacherTitle": "رئيسية المعلم",
   "homeAssistantTitle": "رئيسية المساعد",
   "homeStudentTitle": "رئيسية الطالب",
@@ -530,7 +561,7 @@
   "groupEditTitle": "تعديل المجموعة",
   "groupFieldName": "اسم المجموعة",
   "groupFieldSubject": "المادة (اختياري)",
-  "groupFieldGrade": "الصف (اختياري)",
+  "groupFieldGrade": "الصف الدراسي",
   "groupFieldRoom": "القاعة (اختياري)",
   "groupFieldTeacher": "المعلم",
   "groupFieldAssistants": "المساعدون (اختياري)",
@@ -556,6 +587,16 @@
   },
   "groupFullBadge": "مكتملة العدد",
   "groupStudentsSearchHint": "ابحث بالاسم أو الرقم",
+  "groupGradeRequired": "اختر الصف الدراسي للمجموعة",
+  "groupStudentsGradeOnly": "طلاب {grade} فقط",
+  "@groupStudentsGradeOnly": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentsEmptyForGrade": "لا يوجد طلاب في هذا الصف",
   "groupStudentsEmpty": "لا يوجد طلاب لعرضهم",
   "groupSessionsMenu": "الحصص",
   "sessionsGenerateButton": "إنشاء حصص الأسابيع الجاية",
@@ -594,6 +635,11 @@
   "sessionDeleteConfirm": "مسح نهائيًا",
   "sessionDeleted": "تم مسح الحصة.",
   "sessionCancelConfirm": "إلغاء الحصة",
+  "sessionsScopeUpcoming": "القادمة",
+  "sessionsScopePast": "السابقة",
+  "sessionsPastEmpty": "لا توجد حصص سابقة لهذه المجموعة.",
+  "sessionAttendanceAction": "حضور الحصة",
+  "sessionAttendanceTitle": "حضور الحصة",
   "myAccountTitle": "حسابي",
   "myAccountName": "الاسم",
   "myAccountEmail": "البريد الإلكتروني",
@@ -651,6 +697,7 @@
   },
   "linkConsentAgree": "أوافق",
   "linkSubmit": "ربط",
+  "linkGradeLabel": "صفك الدراسي",
   "linkSuccess": "تم الربط بنجاح",
   "linkUnlink": "فك الربط",
   "linkUnlinkTitle": "فك الربط",
@@ -662,6 +709,30 @@
       }
     }
   },
+  "linkedAccountsTitle": "الحسابات المربوطة",
+  "linkedAccountsEmpty": "مفيش حسابات مربوطة بالطالب ده.",
+  "linkedAccountStudent": "حساب الطالب",
+  "linkedAccountGuardian": "ولي أمر ({relation})",
+  "@linkedAccountGuardian": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedAccountNoName": "حساب بدون اسم",
+  "linkedAccountUnlinkMessage": "هل تريد فك ربط حساب {account} بالطالب {student}؟ الطالب هيفضل مسجّل في السنتر، والحساب بس هو اللي هيفقد الوصول لبياناته.",
+  "@linkedAccountUnlinkMessage": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedAccountUnlinked": "تم فك ربط الحساب",
   "linkIssueStudentCode": "كود ربط الطالب",
   "linkIssueGuardianCode": "كود ربط ولي الأمر",
   "linkIssueRelationTitle": "صلة القرابة",
@@ -687,6 +758,47 @@
   "areaAttendanceTitle": "سجل الحضور",
   "areaResultsTitle": "النتائج",
   "areaScheduleEmpty": "لا توجد مواعيد مسجلة",
+  "classGroupsTitle": "مجموعات صفي",
+  "classGroupsEmpty": "لا توجد مجموعات متاحة لصفك حاليًا",
+  "classGroupsNoGrade": "لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.",
+  "classGroupTeacher": "المعلم: {name}",
+  "@classGroupTeacher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classGroupPrice": "السعر الشهري: {price}",
+  "@classGroupPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "classGroupSeats": "المقاعد: {taken} من {capacity}",
+  "@classGroupSeats": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "classGroupEnrolled": "عدد المسجلين: {count}",
+  "@classGroupEnrolled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classGroupJoin": "انضم للمجموعة",
+  "classGroupLeave": "إلغاء الانضمام",
+  "classGroupFull": "اكتملت",
   "areaAttendanceEmpty": "لا يوجد حضور مسجل بعد",
   "areaResultsEmpty": "لا توجد نتائج منشورة بعد",
   "weekdayName": "{day, select, d1{الاثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} other{الأحد}}",
@@ -776,6 +888,12 @@
   },
   "guardianChooseChild": "اختر الطالب",
   "appName": "CenterNet",
+  "settingsTitle": "الإعدادات",
+  "settingsLanguage": "اللغة",
+  "settingsTheme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "themeSystem": "حسب الجهاز",
   "assistantHomeTitle": "لوحة المساعد",
   "assistantGreeting": "أهلاً، {name}",
   "@assistantGreeting": {
@@ -1055,10 +1173,102 @@
       "date": { "type": "String" }
     }
   },
+  "paymentsExportTooltip": "تصدير كشف المدفوعات",
+  "paymentsExportShareTitle": "كشف المدفوعات",
+  "paymentsExportEmpty": "مفيش صفوف تتصدّر. غيّر البحث أو الفلاتر.",
+  "paymentsCsvStudentNo": "رقم الطالب",
+  "paymentsCsvStudent": "اسم الطالب",
+  "paymentsCsvGrade": "الصف",
+  "paymentsCsvGroup": "المجموعة",
+  "paymentsCsvMonth": "الشهر",
+  "paymentsCsvStatus": "الحالة",
+  "paymentsCsvDue": "المطلوب (ج.م)",
+  "paymentsCsvPaid": "المدفوع (ج.م)",
+  "paymentsCsvPaidOn": "تاريخ الدفع",
+  "paymentsCsvNote": "ملاحظة",
   "childPaymentsTitle": "المدفوعات",
   "childPaymentsRequired": "المطلوب",
   "childPaymentsPaid": "المدفوع",
   "childPaymentsRemaining": "المتبقي",
   "childPaymentsSettled": "تم السداد",
-  "updatesNew": "جديد"
+  "updatesNew": "جديد",
+  "manualAttendanceTitle": "حضور يدوي",
+  "manualAttendanceButton": "حضور يدوي",
+  "manualAttendanceHint": "اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.",
+  "manualAttendanceEmpty": "كل طلاب الحصة اتسجلوا",
+  "manualAttendanceRecord": "حضور",
+  "manualAttendanceAlready": "الطالب ده متسجل بالفعل",
+  "manualAttendanceFailed": "مقدرناش نسجل الحضور، حاول تاني",
+  "manualAttendanceRecorded": "اتسجل حضور {name}",
+  "@manualAttendanceRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceActionsMenu": "خيارات السطر",
+  "attendanceCancelAction": "إلغاء الحضور",
+  "attendanceCancelTitle": "إلغاء الحضور",
+  "attendanceCancelReasonLabel": "سبب الإلغاء",
+  "attendanceCancelReasonHint": "اكتب السبب (مطلوب)",
+  "attendanceCancelConfirm": "إلغاء الحضور",
+  "attendanceCancelDone": "اتلغى الحضور",
+  "attendanceQueueRemove": "حذف من الطابور",
+  "attendanceQueueRemoveDone": "اتشال من الطابور",
+  "attendanceTransferAction": "تحويل لطالب تاني",
+  "attendanceTransferTitle": "تحويل الحضور",
+  "attendanceTransferPick": "اختار الطالب الصح",
+  "attendanceTransferConfirm": "تحويل حضور {from} إلى {to}؟",
+  "@attendanceTransferConfirm": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTransferDone": "اتحوّل الحضور إلى {to}",
+  "@attendanceTransferDone": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTransferNoCandidates": "مفيش طالب تاني في المجموعة من غير حضور",
+  "attendanceTransferOffline": "التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع",
+  "absenceSummary": "غاب {absent} من {total} حصة",
+  "@absenceSummary": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "absenceNoSessions": "مفيش حصص فاتت لسه",
+  "absenceVoidedLabel": "غائب (حضور ملغي)",
+  "absenceWhen": "{date} - {time}",
+  "@absenceWhen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseCenterTitle": "اختر السنتر",
+  "chooseCenterHint": "حسابك في أكثر من سنتر. اختر السنتر الذي تريد فتحه.",
+  "chooseCenterUnnamed": "سنتر بدون اسم",
+  "chooseCenterCurrent": "الحالي",
+  "chooseCenterEmpty": "لا توجد سناتر في حسابك.",
+  "switchCenterAction": "تبديل السنتر",
+  "addCenterAction": "إضافة سنتر بكود"
 }

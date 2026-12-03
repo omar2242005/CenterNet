@@ -18,7 +18,8 @@ abstract class TeacherHomeRepository {
 
 /// قراءة بس. بيستخدم نفس استعلامات باقي الشاشات:
 /// * مجموعاتي: `GroupsRepository.loadMyGroups`.
-/// * الطلاب: `StudentsRepository.loadStudents` (المعلم يقدر يقرا القايمة).
+/// * الطلاب: `StudentsRepository.loadStudentsOfGroups` (من `studentIds` على
+///   مجموعاتي، مفيش list على كل الطلاب).
 /// * الحصص: لكل مجموعة استعلام مقيّد بـ groupId + startAt (نفس الـ index
 ///   الصاعد groupId + startAt المستخدم في حصص المساعد).
 class FirestoreTeacherHomeRepository implements TeacherHomeRepository {
@@ -77,7 +78,10 @@ class FirestoreTeacherHomeRepository implements TeacherHomeRepository {
         );
       }
 
-      final students = await _students.loadStudents();
+      final students = await _students.loadStudentsOfGroups(
+        roster.centerId,
+        active,
+      );
 
       final cairo = tz.getLocation('Africa/Cairo');
       final n = tz.TZDateTime.from(clock, cairo);
@@ -111,7 +115,7 @@ class FirestoreTeacherHomeRepository implements TeacherHomeRepository {
       return buildTeacherHomeData(
         name: name,
         groups: roster.groups,
-        students: students.students,
+        students: students,
         sessions: sessions,
         now: clock,
       );

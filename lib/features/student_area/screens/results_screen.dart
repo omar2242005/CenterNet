@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
@@ -18,6 +17,7 @@ import '../repository/student_data_repository.dart';
 import '../widgets/child_shell.dart';
 import '../../../core/widgets/filter_chips.dart';
 import '../widgets/result_text.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// نتايج الطالب في الامتحانات المنشورة + المتوسط العام + فلتر المادة.
 class ResultsScreen extends StatelessWidget {
@@ -47,6 +47,7 @@ class ResultsScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<ResultsData>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 emptyMessage: l10n.areaResultsEmpty,
                 emptyIcon: Icons.grading_outlined,
                 builder: (context, data) =>
@@ -123,7 +124,7 @@ class _ResultsListState extends State<_ResultsList> {
                   Text(
                     fmtDate(l10n, r.exam.date),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),

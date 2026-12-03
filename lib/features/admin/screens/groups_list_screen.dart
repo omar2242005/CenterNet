@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/arabic_normalizer.dart';
 import '../../../core/utils/formatters.dart';
@@ -18,6 +17,7 @@ import '../../groups/cubit/groups_list_cubit.dart';
 import '../../groups/group_route_names.dart';
 import '../../groups/models/group.dart';
 import '../../groups/repository/groups_repository.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة "المجموعات" (للأدمن): قائمة كل مجموعات السنتر + بحث + أرشيف.
 /// الإضافة والتعديل وتسجيل الطلاب وحصص المجموعة شاشات منفصلة بتتبني فوقها.
@@ -145,6 +145,7 @@ class _GroupsListViewState extends State<_GroupsListView> {
                   return AsyncView<List<Group>>(
                     state: state.view,
                     onRetry: context.read<GroupsListCubit>().load,
+                    onRefresh: context.read<GroupsListCubit>().load,
                     emptyMessage: l10n.groupsEmpty,
                     emptyIcon: Icons.groups_2_outlined,
                     builder: (context, groups) {
@@ -275,8 +276,8 @@ class _GroupTile extends StatelessWidget {
                       group.name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: group.isArchived
-                            ? AppColors.textSecondary
-                            : AppColors.textPrimary,
+                            ? context.palette.textSecondary
+                            : context.palette.textPrimary,
                       ),
                     ),
                     if (headline.isNotEmpty) ...[
@@ -284,7 +285,7 @@ class _GroupTile extends StatelessWidget {
                       Text(
                         headline,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.palette.textSecondary,
                         ),
                       ),
                     ],
@@ -342,7 +343,7 @@ class _GroupTile extends StatelessWidget {
             Text(
               _slotsSummary(l10n),
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
           ],
@@ -351,7 +352,7 @@ class _GroupTile extends StatelessWidget {
             Text(
               meta,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
           ],

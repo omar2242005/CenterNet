@@ -146,6 +146,21 @@ void main() {
     expect(find.text(arL10n.linkUnlink), findsOneWidget);
   });
 
+  testWidgets('ولي الأمر بيشوف فك الربط في حسابي', (tester) async {
+    repo.profile = const AppUser(
+      uid: 'u1',
+      name: 'أم سارة',
+      email: '',
+      phone: '',
+      accountType: AccountType.guardian,
+      centerId: 'c1',
+    );
+    await tester.pumpApp(const MyAccountScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.text(arL10n.linkUnlink), findsOneWidget);
+  });
+
   testWidgets('غير الطالب مبيشوفش زرار فك الربط', (tester) async {
     await tester.pumpApp(const MyAccountScreen());
     await tester.pumpAndSettle();

@@ -5,12 +5,18 @@ import 'package:go_router/go_router.dart';
 
 import 'center_route_names.dart';
 import 'repository/centers_repository.dart';
+import 'repository/my_centers_repository.dart';
+import 'screens/choose_center_screen.dart';
 import 'screens/create_center_screen.dart';
 
 /// سطر الـ DI بتاع الـ feature.
 void registerCenters(GetIt g) {
   g.registerLazySingleton<CentersRepository>(
     () => CentersRepository(g<FirebaseAuth>(), g<FirebaseFirestore>()),
+  );
+  g.registerLazySingleton<MyCentersRepository>(
+    () =>
+        FirestoreMyCentersRepository(g<FirebaseAuth>(), g<FirebaseFirestore>()),
   );
 }
 
@@ -21,5 +27,9 @@ final List<RouteBase> centerRoutes = <RouteBase>[
   GoRoute(
     path: CenterRoutes.create,
     builder: (context, state) => const CreateCenterScreen(),
+  ),
+  GoRoute(
+    path: CenterRoutes.choose,
+    builder: (context, state) => const ChooseCenterScreen(),
   ),
 ];

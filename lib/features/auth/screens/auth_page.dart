@@ -14,6 +14,7 @@ class AuthPage extends StatelessWidget {
     required this.child,
     this.showBack = true,
     this.showSignOut = false,
+    this.actions = const [],
   });
 
   final String title;
@@ -23,12 +24,16 @@ class AuthPage extends StatelessWidget {
   /// زرار تسجيل خروج ظاهر في الشريط (لشاشات المستخدم اللي لسه من غير سنتر).
   final bool showSignOut;
 
+  /// أزرار إضافية في الشريط (مثلًا تبديل اللغة في شاشة الدخول).
+  final List<Widget> actions;
+
   @override
   Widget build(BuildContext context) {
     return AppPage(
       title: title,
       automaticallyImplyLeading: showBack,
       actions: [
+        ...actions,
         if (showSignOut)
           TextButton.icon(
             onPressed: () => confirmAndSignOut(context),

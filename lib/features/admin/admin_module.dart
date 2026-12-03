@@ -7,6 +7,7 @@ import '../groups/group_route_names.dart';
 import '../groups/models/group.dart';
 import '../linking/models/invite_code.dart';
 import '../payments/payment_route_names.dart';
+import '../sessions/models/session.dart';
 import '../staff/staff_route_names.dart';
 import '../students/models/student.dart';
 import '../students/student_route_names.dart';
@@ -17,6 +18,7 @@ import 'screens/group_sessions_screen.dart';
 import 'screens/groups_list_screen.dart';
 import 'screens/payments_screen.dart';
 import 'screens/scores_entry_screen.dart';
+import 'screens/session_attendance_screen.dart';
 import 'screens/staff_invite_screen.dart';
 import 'screens/staff_list_screen.dart';
 import 'screens/student_detail_screen.dart';
@@ -70,6 +72,17 @@ final List<RouteBase> adminRoutes = <RouteBase>[
         state.extra is Group ? null : GroupRoutes.list,
     builder: (context, state) =>
         GroupSessionsScreen(group: state.extra! as Group),
+  ),
+  // حضور حصة: مراجعة وتصحيح (الـ extra اختياري، للعنوان بس).
+  GoRoute(
+    path: GroupRoutes.sessionAttendance,
+    builder: (context, state) {
+      final extra = state.extra;
+      return AdminSessionAttendanceScreen(
+        sessionId: state.pathParameters['sessionId']!,
+        session: extra is Session ? extra : null,
+      );
+    },
   ),
   // الفريق (شاشة الانضمام مشتركة، ومسارها في staff_module).
   GoRoute(

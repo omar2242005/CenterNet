@@ -1,0 +1,15 @@
+{
+  "name": "centernet-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "سكربتات إدارية لمرة واحدة (هجرة البيانات). مش جزء من التطبيق.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test",
+    "migrate-grades": "node migrate-grades.js",
+    "backfill-teacher-names": "node backfill-teacher-names.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +93,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
 
   /// No description provided for @retry.
   ///
@@ -946,23 +950,71 @@ abstract class AppLocalizations {
   /// **'نموذج أولي: بيانات تجريبية، والمسحات لا تُحفظ على الجهاز'**
   String get scanDemoBanner;
 
-  /// No description provided for @scanManualTitle.
+  /// No description provided for @scanDemoCasesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إدخال يدوي للتجربة'**
-  String get scanManualTitle;
+  /// **'جرّب كل نتيجة'**
+  String get scanDemoCasesTitle;
 
-  /// No description provided for @scanManualHint.
+  /// No description provided for @scanDemoCasePresentPaid.
   ///
   /// In ar, this message translates to:
-  /// **'مثال: demo:s1'**
-  String get scanManualHint;
+  /// **'حاضر ودافع'**
+  String get scanDemoCasePresentPaid;
 
-  /// No description provided for @scanManualSubmit.
+  /// No description provided for @scanDemoCasePresentUnpaid.
   ///
   /// In ar, this message translates to:
-  /// **'تجربة الرمز'**
-  String get scanManualSubmit;
+  /// **'حاضر ومش دافع'**
+  String get scanDemoCasePresentUnpaid;
+
+  /// No description provided for @scanDemoCaseLatePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر ودافع'**
+  String get scanDemoCaseLatePaid;
+
+  /// No description provided for @scanDemoCaseLateUnpaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر ومش دافع'**
+  String get scanDemoCaseLateUnpaid;
+
+  /// No description provided for @scanDemoCaseAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل بالفعل'**
+  String get scanDemoCaseAlready;
+
+  /// No description provided for @scanDemoCaseOtherCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع لسنتر آخر'**
+  String get scanDemoCaseOtherCenter;
+
+  /// No description provided for @scanDemoCaseNotRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مسجّل في المجموعة'**
+  String get scanDemoCaseNotRegistered;
+
+  /// No description provided for @scanDemoCaseInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز غير صالح'**
+  String get scanDemoCaseInvalid;
+
+  /// No description provided for @scanDemoOtherCenterNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز ده كارت من سنتر تاني: الطالب ممكن يكون مسجّل في أكتر من سنتر، وكل سنتر ليه كارت لوحده. الحل إنه يفتح كارت السنتر الصح من التطبيق وامسحه.'**
+  String get scanDemoOtherCenterNote;
+
+  /// اسم طالب للعرض في أزرار وضع العرض
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب تجريبي {n}'**
+  String scanDemoStudentName(int n);
 
   /// No description provided for @syncTitle.
   ///
@@ -1129,8 +1181,14 @@ abstract class AppLocalizations {
   /// No description provided for @studentFieldGrade.
   ///
   /// In ar, this message translates to:
-  /// **'الصف الدراسي (اختياري)'**
+  /// **'الصف الدراسي'**
   String get studentFieldGrade;
+
+  /// أول اختيار في قايمة الصفوف: الصف لسه مش محدد.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تحديد'**
+  String get gradeNone;
 
   /// No description provided for @studentSave.
   ///
@@ -1251,6 +1309,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاختصارات'**
   String get adminShortcuts;
+
+  /// No description provided for @adminStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام {month}'**
+  String adminStatsTitle(String month);
+
+  /// No description provided for @adminStatsStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب'**
+  String get adminStatsStudents;
+
+  /// No description provided for @adminStatsPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعوا'**
+  String get adminStatsPaid;
+
+  /// No description provided for @adminStatsLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرين'**
+  String get adminStatsLate;
 
   /// No description provided for @homeTeacherTitle.
   ///
@@ -1573,7 +1655,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupFieldGrade.
   ///
   /// In ar, this message translates to:
-  /// **'الصف (اختياري)'**
+  /// **'الصف الدراسي'**
   String get groupFieldGrade;
 
   /// No description provided for @groupFieldRoom.
@@ -1684,6 +1766,24 @@ abstract class AppLocalizations {
   /// **'ابحث بالاسم أو الرقم'**
   String get groupStudentsSearchHint;
 
+  /// No description provided for @groupGradeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الصف الدراسي للمجموعة'**
+  String get groupGradeRequired;
+
+  /// No description provided for @groupStudentsGradeOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلاب {grade} فقط'**
+  String groupStudentsGradeOnly(String grade);
+
+  /// No description provided for @groupStudentsEmptyForGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلاب في هذا الصف'**
+  String get groupStudentsEmptyForGrade;
+
   /// No description provided for @groupStudentsEmpty.
   ///
   /// In ar, this message translates to:
@@ -1779,6 +1879,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء الحصة'**
   String get sessionCancelConfirm;
+
+  /// No description provided for @sessionsScopeUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get sessionsScopeUpcoming;
+
+  /// No description provided for @sessionsScopePast.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة'**
+  String get sessionsScopePast;
+
+  /// No description provided for @sessionsPastEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حصص سابقة لهذه المجموعة.'**
+  String get sessionsPastEmpty;
+
+  /// No description provided for @sessionAttendanceAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور الحصة'**
+  String get sessionAttendanceAction;
+
+  /// No description provided for @sessionAttendanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور الحصة'**
+  String get sessionAttendanceTitle;
 
   /// No description provided for @myAccountTitle.
   ///
@@ -1942,6 +2072,12 @@ abstract class AppLocalizations {
   /// **'ربط'**
   String get linkSubmit;
 
+  /// No description provided for @linkGradeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفك الدراسي'**
+  String get linkGradeLabel;
+
   /// No description provided for @linkSuccess.
   ///
   /// In ar, this message translates to:
@@ -1965,6 +2101,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هل تريد فك ربط حسابك بالطالب {name}؟ لن تتمكن من رؤية بياناته بعد ذلك.'**
   String linkUnlinkMessage(String name);
+
+  /// No description provided for @linkedAccountsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات المربوطة'**
+  String get linkedAccountsTitle;
+
+  /// No description provided for @linkedAccountsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حسابات مربوطة بالطالب ده.'**
+  String get linkedAccountsEmpty;
+
+  /// No description provided for @linkedAccountStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب الطالب'**
+  String get linkedAccountStudent;
+
+  /// No description provided for @linkedAccountGuardian.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي أمر ({relation})'**
+  String linkedAccountGuardian(String relation);
+
+  /// No description provided for @linkedAccountNoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب بدون اسم'**
+  String get linkedAccountNoName;
+
+  /// No description provided for @linkedAccountUnlinkMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد فك ربط حساب {account} بالطالب {student}؟ الطالب هيفضل مسجّل في السنتر، والحساب بس هو اللي هيفقد الوصول لبياناته.'**
+  String linkedAccountUnlinkMessage(String account, String student);
+
+  /// No description provided for @linkedAccountUnlinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم فك ربط الحساب'**
+  String get linkedAccountUnlinked;
 
   /// No description provided for @linkIssueStudentCode.
   ///
@@ -2073,6 +2251,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد مواعيد مسجلة'**
   String get areaScheduleEmpty;
+
+  /// No description provided for @classGroupsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموعات صفي'**
+  String get classGroupsTitle;
+
+  /// No description provided for @classGroupsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مجموعات متاحة لصفك حاليًا'**
+  String get classGroupsEmpty;
+
+  /// No description provided for @classGroupsNoGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تحديد صفك الدراسي بعد. تواصل مع السنتر.'**
+  String get classGroupsNoGrade;
+
+  /// No description provided for @classGroupTeacher.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلم: {name}'**
+  String classGroupTeacher(String name);
+
+  /// No description provided for @classGroupPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الشهري: {price}'**
+  String classGroupPrice(String price);
+
+  /// No description provided for @classGroupSeats.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاعد: {taken} من {capacity}'**
+  String classGroupSeats(int taken, int capacity);
+
+  /// No description provided for @classGroupEnrolled.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المسجلين: {count}'**
+  String classGroupEnrolled(int count);
+
+  /// No description provided for @classGroupJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم للمجموعة'**
+  String get classGroupJoin;
+
+  /// No description provided for @classGroupLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الانضمام'**
+  String get classGroupLeave;
+
+  /// No description provided for @classGroupFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت'**
+  String get classGroupFull;
 
   /// No description provided for @areaAttendanceEmpty.
   ///
@@ -2199,6 +2437,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'CenterNet'**
   String get appName;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get settingsTheme;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الجهاز'**
+  String get themeSystem;
 
   /// No description provided for @assistantHomeTitle.
   ///
@@ -3130,6 +3404,84 @@ abstract class AppLocalizations {
   /// **'اتدفع {date}'**
   String paymentsPaidOn(String date);
 
+  /// No description provided for @paymentsExportTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير كشف المدفوعات'**
+  String get paymentsExportTooltip;
+
+  /// No description provided for @paymentsExportShareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف المدفوعات'**
+  String get paymentsExportShareTitle;
+
+  /// No description provided for @paymentsExportEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صفوف تتصدّر. غيّر البحث أو الفلاتر.'**
+  String get paymentsExportEmpty;
+
+  /// No description provided for @paymentsCsvStudentNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطالب'**
+  String get paymentsCsvStudentNo;
+
+  /// No description provided for @paymentsCsvStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطالب'**
+  String get paymentsCsvStudent;
+
+  /// No description provided for @paymentsCsvGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصف'**
+  String get paymentsCsvGrade;
+
+  /// No description provided for @paymentsCsvGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة'**
+  String get paymentsCsvGroup;
+
+  /// No description provided for @paymentsCsvMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get paymentsCsvMonth;
+
+  /// No description provided for @paymentsCsvStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get paymentsCsvStatus;
+
+  /// No description provided for @paymentsCsvDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب (ج.م)'**
+  String get paymentsCsvDue;
+
+  /// No description provided for @paymentsCsvPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع (ج.م)'**
+  String get paymentsCsvPaid;
+
+  /// No description provided for @paymentsCsvPaidOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدفع'**
+  String get paymentsCsvPaidOn;
+
+  /// No description provided for @paymentsCsvNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get paymentsCsvNote;
+
   /// No description provided for @childPaymentsTitle.
   ///
   /// In ar, this message translates to:
@@ -3165,6 +3517,216 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جديد'**
   String get updatesNew;
+
+  /// No description provided for @manualAttendanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور يدوي'**
+  String get manualAttendanceTitle;
+
+  /// No description provided for @manualAttendanceButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور يدوي'**
+  String get manualAttendanceButton;
+
+  /// No description provided for @manualAttendanceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطلاب اللي حضروا. التسجيل بيتحفظ على التليفون وبيتزامن لما النت يرجع.'**
+  String get manualAttendanceHint;
+
+  /// No description provided for @manualAttendanceEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل طلاب الحصة اتسجلوا'**
+  String get manualAttendanceEmpty;
+
+  /// No description provided for @manualAttendanceRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور'**
+  String get manualAttendanceRecord;
+
+  /// No description provided for @manualAttendanceAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب ده متسجل بالفعل'**
+  String get manualAttendanceAlready;
+
+  /// No description provided for @manualAttendanceFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نسجل الحضور، حاول تاني'**
+  String get manualAttendanceFailed;
+
+  /// No description provided for @manualAttendanceRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل حضور {name}'**
+  String manualAttendanceRecorded(String name);
+
+  /// No description provided for @attendanceActionsMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات السطر'**
+  String get attendanceActionsMenu;
+
+  /// No description provided for @attendanceCancelAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelAction;
+
+  /// No description provided for @attendanceCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelTitle;
+
+  /// No description provided for @attendanceCancelReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get attendanceCancelReasonLabel;
+
+  /// No description provided for @attendanceCancelReasonHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السبب (مطلوب)'**
+  String get attendanceCancelReasonHint;
+
+  /// No description provided for @attendanceCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحضور'**
+  String get attendanceCancelConfirm;
+
+  /// No description provided for @attendanceCancelDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى الحضور'**
+  String get attendanceCancelDone;
+
+  /// No description provided for @attendanceQueueRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الطابور'**
+  String get attendanceQueueRemove;
+
+  /// No description provided for @attendanceQueueRemoveDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتشال من الطابور'**
+  String get attendanceQueueRemoveDone;
+
+  /// No description provided for @attendanceTransferAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل لطالب تاني'**
+  String get attendanceTransferAction;
+
+  /// No description provided for @attendanceTransferTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل الحضور'**
+  String get attendanceTransferTitle;
+
+  /// No description provided for @attendanceTransferPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطالب الصح'**
+  String get attendanceTransferPick;
+
+  /// No description provided for @attendanceTransferConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل حضور {from} إلى {to}؟'**
+  String attendanceTransferConfirm(String from, String to);
+
+  /// No description provided for @attendanceTransferDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحوّل الحضور إلى {to}'**
+  String attendanceTransferDone(String to);
+
+  /// No description provided for @attendanceTransferNoCandidates.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طالب تاني في المجموعة من غير حضور'**
+  String get attendanceTransferNoCandidates;
+
+  /// No description provided for @attendanceTransferOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل محتاج إنترنت، جرّبه لما الشبكة ترجع'**
+  String get attendanceTransferOffline;
+
+  /// No description provided for @absenceSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'غاب {absent} من {total} حصة'**
+  String absenceSummary(int absent, int total);
+
+  /// No description provided for @absenceNoSessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حصص فاتت لسه'**
+  String get absenceNoSessions;
+
+  /// No description provided for @absenceVoidedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب (حضور ملغي)'**
+  String get absenceVoidedLabel;
+
+  /// No description provided for @absenceWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} - {time}'**
+  String absenceWhen(String date, String time);
+
+  /// No description provided for @chooseCenterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السنتر'**
+  String get chooseCenterTitle;
+
+  /// No description provided for @chooseCenterHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك في أكثر من سنتر. اختر السنتر الذي تريد فتحه.'**
+  String get chooseCenterHint;
+
+  /// No description provided for @chooseCenterUnnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنتر بدون اسم'**
+  String get chooseCenterUnnamed;
+
+  /// No description provided for @chooseCenterCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get chooseCenterCurrent;
+
+  /// No description provided for @chooseCenterEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سناتر في حسابك.'**
+  String get chooseCenterEmpty;
+
+  /// No description provided for @switchCenterAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل السنتر'**
+  String get switchCenterAction;
+
+  /// No description provided for @addCenterAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سنتر بكود'**
+  String get addCenterAction;
 }
 
 class _AppLocalizationsDelegate
@@ -3178,7 +3740,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar'].contains(locale.languageCode);
+      <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3189,6 +3751,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
   }
 
   throw FlutterError(

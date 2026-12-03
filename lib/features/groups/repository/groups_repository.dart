@@ -78,6 +78,7 @@ class GroupsRepository {
         subject: input.subject,
         grade: input.grade,
         teacherId: input.teacherId,
+        teacherName: await _memberName(centerId, input.teacherId),
         assistantIds: input.assistantIds,
         room: input.room,
         capacity: input.capacity,
@@ -98,6 +99,7 @@ class GroupsRepository {
       _requireUid();
       _check(input);
       final ref = _groupRef(group);
+      final teacherName = await _memberName(group.centerId, input.teacherId);
       await ref
           .update(
             Group.toUpdateMap(
@@ -105,6 +107,7 @@ class GroupsRepository {
               subject: input.subject,
               grade: input.grade,
               teacherId: input.teacherId,
+              teacherName: teacherName,
               assistantIds: input.assistantIds,
               room: input.room,
               capacity: input.capacity,
@@ -172,6 +175,10 @@ class GroupsRepository {
 
   /// بيسجّل الطالب في المجموعة (arrayUnion، فتكرار الضغط آمن).
   /// السعة تحذير في الواجهة بس، مش منع هنا (خطة 3.3).
+  ///
+  /// [بند 6] بيكتب `student.groupIds` و`group.studentIds` في Batch واحد عشان
+  /// يفضلوا متطابقين. مفيش حد أقصى لعدد مجموعات الطالب. بيستخدمه الأدمن
+  /// وكمان الطالب لما يسجّل نفسه (الـ Rules بتحكم في كل واحد منهم).
   Future<void> enrollStudent(Group group, Student student) {
     return ErrorMapper.guard(() async {
       _requireUid();
@@ -184,9 +191,18 @@ class GroupsRepository {
       if (student.centerId != group.centerId) {
         throw const Failure.validation('الطالب من سنتر مختلف.');
       }
-      await _studentRef(student).update(<String, dynamic>{
-        'groupIds': FieldValue.arrayUnion(<String>[group.id]),
-      }).timeout(timeout);
+      // المجموعة اللي ليها صف بتقبل طلاب نفس الصف بس.
+      if (group.grade.isNotEmpty && student.grade != group.grade) {
+        throw const Failure.validation('الطالب من صف مختلف عن المجموعة.');
+      }
+      final batch = _db.batch()
+        ..update(_studentRef(student), <String, dynamic>{
+          'groupIds': FieldValue.arrayUnion(<String>[group.id]),
+        })
+        ..update(_groupRef(group), <String, dynamic>{
+          'studentIds': FieldValue.arrayUnion(<String>[student.id]),
+        });
+      await batch.commit().timeout(timeout);
     });
   }
 
@@ -194,13 +210,27 @@ class GroupsRepository {
   Future<void> unenrollStudent(Group group, Student student) {
     return ErrorMapper.guard(() async {
       _requireUid();
-      await _studentRef(student).update(<String, dynamic>{
-        'groupIds': FieldValue.arrayRemove(<String>[group.id]),
-      }).timeout(timeout);
+      final batch = _db.batch()
+        ..update(_studentRef(student), <String, dynamic>{
+          'groupIds': FieldValue.arrayRemove(<String>[group.id]),
+        })
+        ..update(_groupRef(group), <String, dynamic>{
+          'studentIds': FieldValue.arrayRemove(<String>[student.id]),
+        });
+      await batch.commit().timeout(timeout);
     });
   }
 
   // ------------------------------------------------------------------
+
+  /// اسم العضو (المعلم) لنسخه على المجموعة؛ فاضي لو مش لاقيه.
+  Future<String> _memberName(String centerId, String uid) async {
+    final snap = await _db
+        .doc(FirestorePaths.member(centerId, uid))
+        .get()
+        .timeout(timeout);
+    return (snap.data()?['name'] as String?) ?? '';
+  }
 
   List<Group> _parse(Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
     final groups = <Group>[];

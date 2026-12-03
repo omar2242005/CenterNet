@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_card.dart';
+import '../theme/app_palette.dart';
 
 /// كارت الـ QR بتاع الطالب: الرمز + الاسم + الرقم. بيشتغل من غير نت.
 ///
@@ -68,7 +68,7 @@ class QrCard extends StatelessWidget {
               subtitle!,
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
           ],

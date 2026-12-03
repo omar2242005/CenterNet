@@ -16,6 +16,7 @@ import '../cubit/teacher_home_cubit.dart';
 import '../models/teacher_home_data.dart';
 import '../teacher_route_names.dart';
 import '../widgets/teacher_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// رئيسية المعلم: تحية + كارت مجموعاته النشطة + الحصة القادمة + زر "عرض
 /// مجموعاتي".
@@ -34,6 +35,7 @@ class TeacherHomeScreen extends StatelessWidget {
           builder: (context, state) => AsyncView<TeacherHomeData>(
             state: state.status,
             onRetry: () => context.read<TeacherHomeCubit>().load(),
+            onRefresh: () => context.read<TeacherHomeCubit>().load(),
             emptyMessage: l10n.myGroupsEmpty,
             emptyIcon: Icons.groups_outlined,
             builder: (context, data) => _HomeBody(data: data),
@@ -65,7 +67,7 @@ class _HomeBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           formatDate(l10n, toCairoWallTime(data.now)),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.palette.textSecondary),
         ),
         const SizedBox(height: AppSpacing.lg),
         _StatsCard(data: data),
@@ -105,7 +107,7 @@ class _StatsCard extends StatelessWidget {
               data.academicYearStart.toString(),
               (data.academicYearStart + 1).toString(),
             ),
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -129,7 +131,7 @@ class _StatsCard extends StatelessWidget {
               l10n.teacherStudentsCount(data.studentsCount),
               if (subjects.isNotEmpty) l10n.teacherSubjects(subjects),
             ].join(' · '),
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
         ],
       ),
@@ -151,9 +153,9 @@ class _NextSessionCard extends StatelessWidget {
       return AppCard(
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.event_busy_outlined,
-              color: AppColors.textSecondary,
+              color: context.palette.textSecondary,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(child: Text(l10n.teacherNoNextSession)),
@@ -211,7 +213,7 @@ class _NextSessionCard extends StatelessWidget {
               if (room.isNotEmpty) '${l10n.sessionRoomLabel}: $room',
               l10n.teacherStudentsCount(next.studentCount),
             ].join(' · '),
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
         ],
       ),

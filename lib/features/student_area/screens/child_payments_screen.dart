@@ -15,6 +15,7 @@ import '../cubit/child_data_cubit.dart';
 import '../models/monthly_due.dart';
 import '../repository/student_data_repository.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// مدفوعات الطالب (أو الابن لولي الأمر): المطلوب والمدفوع والمتبقي لكل شهر.
 class ChildPaymentsScreen extends StatelessWidget {
@@ -44,6 +45,7 @@ class ChildPaymentsScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<List<MonthlyDue>>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 builder: (context, dues) => ListView(
                   padding: AppSpacing.screenPadding,
                   children: [for (final d in dues) _MonthCard(due: d)],
@@ -101,7 +103,8 @@ class _MonthCard extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.textSecondary,
+            color: (theme.extension<AppPalette>() ?? AppPalette.light)
+                .textSecondary,
           ),
         ),
         Text(formatMoney(l10n, piasters), style: theme.textTheme.bodyLarge),

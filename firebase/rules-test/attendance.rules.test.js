@@ -234,6 +234,27 @@ describe('attendance — الإلغاء', () => {
     await assertFails(updateDoc(attRef(as('adminB'), id1), voidData({ voidedBy: 'adminB' })));
   });
 
+  it('الأدمن يلغي حضور أي مجموعة (حتى اللي مش بتاعته) وفي حصة فاتت أو ملغاة', async () => {
+    const g2 = attId(G2_SESSION, 'st1');
+    // معلم g1 مالوش دعوة بـ g2، والأدمن له صلاحية على السنتر كله.
+    await assertFails(updateDoc(attRef(as('teacherA'), g2), voidData({ voidedBy: 'teacherA' })));
+    await assertSucceeds(updateDoc(attRef(as('adminA'), g2), voidData({ voidedBy: 'adminA', voidReason: 'اتسجل على الطالب الغلط' })));
+
+    // الإلغاء مبيعتمدش على حالة الحصة: حتى لو اتلغت بعد التسجيل.
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), `centers/${A}/sessions/${G1_SESSION}`), { status: 'cancelled' });
+    });
+    await assertSucceeds(updateDoc(attRef(as('adminA'), id1), voidData({ voidedBy: 'adminA' })));
+  });
+
+  it('الأدمن يقرا حضور حصة معينة بالاستعلام (حصة فاتت)', async () => {
+    const snap = await assertSucceeds(getDocs(query(
+      collection(as('adminA'), `centers/${A}/attendance`),
+      where('sessionId', '==', G2_SESSION),
+    )));
+    if (snap.size !== 1) throw new Error(`متوقع سجل واحد، اتقرا ${snap.size}`);
+  });
+
   it('الحذف ممنوع حتى للأدمن', async () => {
     await assertFails(deleteDoc(attRef(as('adminA'), id1)));
     await assertFails(deleteDoc(attRef(as('assistantA'), id1)));

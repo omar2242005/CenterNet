@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../app/di.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/state/view_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -18,6 +17,7 @@ import '../models/updates_args.dart';
 import '../repository/student_data_repository.dart';
 import '../widgets/result_text.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 typedef _ChildUpdates = ({
   Student student,
@@ -86,6 +86,7 @@ class UpdatesScreen extends StatelessWidget {
               builder: (context, state) => AsyncView<List<_ChildUpdates>>(
                 state: state,
                 onRetry: cubit.load,
+                onRefresh: cubit.load,
                 emptyMessage: l10n.updatesEmpty,
                 emptyIcon: Icons.notifications_none,
                 builder: (context, children) => ListView(
@@ -134,7 +135,7 @@ class _ChildSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final secondary = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
@@ -15,6 +14,7 @@ import '../../groups/cubit/group_enrollment_cubit.dart';
 import '../../groups/models/group.dart';
 import '../../groups/repository/groups_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تسجيل طلاب السنتر في مجموعة (وإلغاء تسجيلهم) بعلامة اختيار لكل طالب.
 /// الطالب المؤرشف بيظهر بس لو لسه مسجّل، عشان يتشال من المجموعة.
@@ -77,7 +77,7 @@ class _GroupEnrollmentView extends StatelessWidget {
                         child: Text(
                           l10n.groupEnrolledCount(state.enrolled.length),
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary),
+                              ?.copyWith(color: context.palette.textSecondary),
                         ),
                       ),
                       if (state.isFull)
@@ -88,6 +88,15 @@ class _GroupEnrollmentView extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (group.grade.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.groupStudentsGradeOnly(group.grade),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: context.palette.textSecondary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.sm),
                 SearchField(
                   hint: l10n.groupStudentsSearchHint,
@@ -102,7 +111,10 @@ class _GroupEnrollmentView extends StatelessWidget {
                 return AsyncView<List<Student>>(
                   state: state.view,
                   onRetry: cubit.load,
-                  emptyMessage: l10n.groupStudentsEmpty,
+                  onRefresh: cubit.load,
+                  emptyMessage: group.grade.isEmpty
+                      ? l10n.groupStudentsEmpty
+                      : l10n.groupStudentsEmptyForGrade,
                   emptyIcon: Icons.school_outlined,
                   builder: (context, students) => ListView.separated(
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -160,7 +172,7 @@ class _EnrollmentTile extends StatelessWidget {
                       : '${l10n.studentNumber(student.studentNo)} · '
                             '${student.grade}',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ],

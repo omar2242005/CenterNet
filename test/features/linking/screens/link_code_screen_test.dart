@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:center_net/app/di.dart';
 import 'package:center_net/app/session_role.dart';
 import 'package:center_net/core/services/pending_ops_guard.dart';
@@ -18,8 +20,9 @@ import '../helpers/fake_linking_repository.dart';
 
 Future<void> _pumpLinkCode(WidgetTester tester) {
   final router = GoRouter(
-    initialLocation: '/link',
+    initialLocation: '/',
     routes: [
+      GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('HOME'))),
       GoRoute(
         path: '/link',
         builder: (_, _) => const LinkCodeScreen(kind: LinkKind.student),
@@ -31,6 +34,11 @@ Future<void> _pumpLinkCode(WidgetTester tester) {
     ],
   );
   addTearDown(router.dispose);
+  // شاشة طويلة عشان قايمة الصفوف كلها تظهر وتتضغط من غير سكرول.
+  tester.view.physicalSize = const Size(800, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  // الشاشة بتتفتح بـ push في التطبيق، ونجاح الربط بيعمل pop، فلازم يبقى تحتها صفحة.
   return tester.pumpWidget(
     MaterialApp.router(
       theme: AppTheme.light(),
@@ -39,17 +47,19 @@ Future<void> _pumpLinkCode(WidgetTester tester) {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
     ),
-  );
+  ).then((_) => unawaited(router.push<bool>('/link')));
 }
 
 void main() {
   late FakeAuthRepository auth;
   late PendingOpsGuard guard;
+  late FakeLinkingRepository linking;
 
   setUp(() {
     auth = FakeAuthRepository();
     guard = PendingOpsGuard();
-    sl.registerSingleton<LinkingRepository>(FakeLinkingRepository());
+    linking = FakeLinkingRepository();
+    sl.registerSingleton<LinkingRepository>(linking);
     sl.registerSingleton<AuthRepository>(auth);
     sl.registerSingleton<PendingOpsGuard>(guard);
     sl.registerSingleton<SessionRole>(SessionRole());
@@ -57,6 +67,30 @@ void main() {
 
   tearDown(() async {
     await sl.reset();
+  });
+
+  testWidgets('الطالب لازم يختار صفه قبل الربط، والصف بيتبعت مع الكود',
+      (tester) async {
+    await _pumpLinkCode(tester);
+    await tester.pumpAndSettle();
+    final submit = find.widgetWithText(FilledButton, arL10n.linkSubmit);
+
+    await tester.enterText(find.byType(TextField), 'AB3CD4EF');
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('grade-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الصف الأول الثانوي').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(linking.redeemedGrades, ['الصف الأول الثانوي']);
   });
 
   testWidgets('فيها زرار تسجيل خروج ظاهر في الـ app bar', (tester) async {

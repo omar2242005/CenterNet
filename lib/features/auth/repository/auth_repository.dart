@@ -5,6 +5,7 @@ import '../../../core/errors/error_mapper.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/utils/arabic_normalizer.dart';
+import '../../centers/models/user_centers.dart';
 import '../../linking/models/student_link.dart';
 import '../models/account_type.dart';
 import '../models/app_user.dart';
@@ -51,7 +52,9 @@ class AuthRepository {
       if (user == null) throw const Failure.unknown();
 
       try {
-        await _db.doc(FirestorePaths.user(user.uid)).set(
+        await _db
+            .doc(FirestorePaths.user(user.uid))
+            .set(
               AppUser.toCreateMap(
                 uid: user.uid,
                 name: name,
@@ -127,8 +130,9 @@ class AuthRepository {
       final userSnap = await _db.doc(FirestorePaths.user(user.uid)).get();
       final centerId = userSnap.data()?['centerId'];
       if (centerId is! String) return null;
-      final memberSnap =
-          await _db.doc(FirestorePaths.member(centerId, user.uid)).get();
+      final memberSnap = await _db
+          .doc(FirestorePaths.member(centerId, user.uid))
+          .get();
       final data = memberSnap.data();
       final role = data?['role'];
       if (role != 'teacher' && role != 'assistant') return null;
@@ -150,8 +154,9 @@ class AuthRepository {
       if (centerId is! String) return null;
       final studentIds = await _ownStudentIds(centerId, user.uid);
       if (studentIds.isEmpty) return null;
-      final studentSnap =
-          await _db.doc(FirestorePaths.student(centerId, studentIds.first)).get();
+      final studentSnap = await _db
+          .doc(FirestorePaths.student(centerId, studentIds.first))
+          .get();
       final name = studentSnap.data()?['fullName'];
       return name is String && name.trim().isNotEmpty ? name.trim() : null;
     });
@@ -177,7 +182,9 @@ class AuthRepository {
     final memberRef = _db.doc(FirestorePaths.member(centerId, user.uid));
     final role = (await memberRef.get()).data()?['role'];
     if (role == 'teacher' || role == 'assistant') {
-      yield* memberRef.snapshots().map((snap) => _cleanName(snap.data()?['name']));
+      yield* memberRef.snapshots().map(
+        (snap) => _cleanName(snap.data()?['name']),
+      );
       return;
     }
     final studentIds = await _ownStudentIds(centerId, user.uid);
@@ -203,7 +210,7 @@ class AuthRepository {
       final trimmed = name.trim();
       final userRef = _db.doc(FirestorePaths.user(user.uid));
       final userSnap = await userRef.get();
-      final centerId = userSnap.data()?['centerId'];
+      final centerIds = userCenterIds(userSnap.data());
 
       final batch = _db.batch();
       batch.update(userRef, <String, dynamic>{
@@ -211,7 +218,8 @@ class AuthRepository {
         'phone': phone,
         'updatedAt': FieldValue.serverTimestamp(),
       });
-      if (centerId is String) {
+      // الحساب ممكن يكون في أكتر من سنتر: الاسم بيتحدّث في كل عضوية وكل سجل طالب.
+      for (final centerId in centerIds) {
         final memberRef = _db.doc(FirestorePaths.member(centerId, user.uid));
         final memberSnap = await memberRef.get();
         final role = memberSnap.data()?['role'];
@@ -266,10 +274,11 @@ class AuthRepository {
 
       final userRef = _db.doc(FirestorePaths.user(uid));
       final userSnap = await userRef.get();
-      final centerId = userSnap.data()?['centerId'];
+      // الحساب ممكن يكون في أكتر من سنتر: كل السناتر بتتنضّف.
+      final centerIds = userCenterIds(userSnap.data());
 
-      DocumentReference<Map<String, dynamic>>? memberRef;
-      if (centerId is String) {
+      final memberRefs = <DocumentReference<Map<String, dynamic>>>[];
+      for (final centerId in centerIds) {
         final ref = _db.doc(FirestorePaths.member(centerId, uid));
         final m = await ref.get();
         if (m.exists) {
@@ -278,7 +287,7 @@ class AuthRepository {
               'مينفعش تحذف حساب أدمن سنتر شغال. السنتر هيفضل من غير أدمن.',
             );
           }
-          memberRef = ref;
+          memberRefs.add(ref);
         }
       }
 
@@ -295,7 +304,7 @@ class AuthRepository {
         rethrow;
       }
 
-      if (centerId is String) {
+      for (final centerId in centerIds) {
         final snap = await _db
             .collection(FirestorePaths.studentLinks(centerId))
             .where('uid', isEqualTo: uid)
@@ -330,7 +339,7 @@ class AuthRepository {
       }
 
       final del = _db.batch();
-      if (memberRef != null) del.delete(memberRef);
+      memberRefs.forEach(del.delete);
       del.delete(userRef);
       await del.commit();
 

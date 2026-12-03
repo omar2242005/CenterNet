@@ -14,12 +14,17 @@ typedef GroupAttendanceData = ({
   List<Attendance> records,
 });
 
+/// القراءة اللي الكيوبتات بتعتمد عليها (واجهة عشان الاختبارات).
+abstract interface class GroupAttendanceSource {
+  Future<GroupAttendanceData> load(Group group, {DateTime? now});
+}
+
 /// قراءة بس. الـ Rules بتسمح للمعلم/المساعد بقراءة حصص وحضور مجموعتهم.
 ///
 /// * الحضور بيتقرا باستعلام لكل حصة (sessionId ==)، لأن الـ Rules بتحتاج
 ///   الاستعلام يكون مقيّد بحصة واحدة.
 /// * بياخد آخر [maxSessions] حصة فاتت بس.
-class GroupAttendanceRepository {
+class GroupAttendanceRepository implements GroupAttendanceSource {
   GroupAttendanceRepository(this._auth, this._db);
 
   final FirebaseAuth _auth;
@@ -28,6 +33,7 @@ class GroupAttendanceRepository {
   static const Duration timeout = Duration(seconds: 20);
   static const int maxSessions = 20;
 
+  @override
   Future<GroupAttendanceData> load(Group group, {DateTime? now}) {
     return ErrorMapper.guard(() async {
       if (_auth.currentUser == null) throw const Failure.permission();

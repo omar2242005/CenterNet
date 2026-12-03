@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
 import '../../../core/errors/failure.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
@@ -18,6 +17,7 @@ import '../../students/cubit/students_list_cubit.dart';
 import '../../students/models/student.dart';
 import '../../students/repository/students_repository.dart';
 import '../../students/student_route_names.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة "الطلاب" (للأدمن): قائمة + بحث بالتطبيع العربي + إضافة + أرشيف.
 class StudentsListScreen extends StatelessWidget {
@@ -136,6 +136,7 @@ class _StudentsListView extends StatelessWidget {
                   return AsyncView<List<Student>>(
                     state: state.view,
                     onRetry: context.read<StudentsListCubit>().load,
+                    onRefresh: context.read<StudentsListCubit>().load,
                     emptyMessage: state.query.trim().isNotEmpty
                         ? l10n.studentsNoResults
                         : state.tab == StudentsTab.pending
@@ -196,8 +197,8 @@ class _StudentTile extends StatelessWidget {
                   student.fullName,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: student.isArchived
-                        ? AppColors.textSecondary
-                        : AppColors.textPrimary,
+                        ? context.palette.textSecondary
+                        : context.palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -207,7 +208,7 @@ class _StudentTile extends StatelessWidget {
                       : '${l10n.studentNumber(student.studentNo)} · '
                           '${student.grade}',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ],

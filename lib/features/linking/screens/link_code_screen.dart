@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/link_code_generator.dart';
+import '../../../core/utils/school_grades.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/grade_dropdown_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/sign_out_action.dart';
 import '../cubit/link_code_cubit.dart';
@@ -16,6 +17,7 @@ import '../models/invite_code.dart';
 import '../models/student_link.dart';
 import '../repository/linking_repository.dart';
 import '../../../core/widgets/app_page.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// شاشة إدخال كود الربط: واحدة للطالب ولولي الأمر (حسب [kind]).
 /// فيها نص الموافقة، ولازم المستخدم يوافق قبل الربط. بترجّع `true` لو الربط نجح.
@@ -45,6 +47,7 @@ class _LinkCodeView extends StatefulWidget {
 class _LinkCodeViewState extends State<_LinkCodeView> {
   final _controller = TextEditingController();
   bool _agreed = false;
+  String _grade = SchoolGrades.none;
 
   @override
   void dispose() {
@@ -54,9 +57,13 @@ class _LinkCodeViewState extends State<_LinkCodeView> {
 
   bool get _formatOk => LinkCodeGenerator.isWellFormed(_controller.text);
 
+  // الطالب لازم يختار صفه، وولي الأمر لأ.
+  bool get _gradeOk =>
+      widget.kind == LinkKind.guardian || _grade != SchoolGrades.none;
+
   void _submit(BuildContext context) {
-    if (!_formatOk || !_agreed) return;
-    context.read<LinkCodeCubit>().submit(_controller.text);
+    if (!_formatOk || !_agreed || !_gradeOk) return;
+    context.read<LinkCodeCubit>().submit(_controller.text, grade: _grade);
   }
 
   @override
@@ -105,6 +112,16 @@ class _LinkCodeViewState extends State<_LinkCodeView> {
                 textInputAction: TextInputAction.done,
                 onChanged: (_) => setState(() {}),
               ),
+              if (!isGuardian) ...[
+                const SizedBox(height: AppSpacing.sm),
+                // الكود الفاضي بيعمل سجل الطالب، فلازم يختار صفه من القايمة الموحدة.
+                GradeDropdownField(
+                  label: l10n.linkGradeLabel,
+                  value: _grade,
+                  enabled: !state.busy,
+                  onChanged: (g) => setState(() => _grade = g),
+                ),
+              ],
               const SizedBox(height: AppSpacing.sm),
               AppCard(
                 child: Column(
@@ -122,7 +139,7 @@ class _LinkCodeViewState extends State<_LinkCodeView> {
                             )
                           : l10n.linkConsentStudent,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                     ),
                     CheckboxListTile(
@@ -142,7 +159,7 @@ class _LinkCodeViewState extends State<_LinkCodeView> {
                 label: l10n.linkSubmit,
                 icon: Icons.link,
                 isLoading: state.busy,
-                onPressed: (_formatOk && _agreed)
+                onPressed: (_formatOk && _agreed && _gradeOk)
                     ? () => _submit(context)
                     : null,
               ),

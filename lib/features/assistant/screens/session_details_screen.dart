@@ -25,6 +25,7 @@ import '../../../core/utils/cairo_time.dart';
 import '../../scan/services/pending_scan_store.dart';
 import '../widgets/assistant_shell.dart';
 import '../../attendance/widgets/payment_status_badge.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تفاصيل الحصة: المجموعة والوقت والقاعة + ملخص الحضور المدموج + آخر
 /// عمليات المسح + زرا "مسح كود الطالب" (تحضير للأوفلاين) و"قائمة الحضور".
@@ -62,6 +63,7 @@ class SessionDetailsScreen extends StatelessWidget {
             builder: (context, state) => AsyncView<SessionDetailsData>(
               state: state.status,
               onRetry: () => context.read<SessionDetailsCubit>().load(),
+              onRefresh: () => context.read<SessionDetailsCubit>().load(),
               builder: (context, data) =>
                   _DetailsBody(state: state, data: data),
             ),
@@ -185,6 +187,17 @@ class _DetailsBody extends StatelessWidget {
             '/${AssistantRouteNames.sessions}/${session.id}/attendance',
           ),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: l10n.manualAttendanceButton,
+          variant: AppButtonVariant.secondary,
+          icon: Icons.playlist_add_check_outlined,
+          onPressed: canScan
+              ? () => context.push(
+                  '/${AssistantRouteNames.sessions}/${session.id}/manual-attendance',
+                )
+              : null,
+        ),
       ],
     );
   }
@@ -295,7 +308,7 @@ class _LastScansSection extends StatelessWidget {
             children: [
               for (var i = 0; i < entries.length; i++) ...[
                 if (i > 0) const Divider(height: AppSpacing.md),
-                _LastScanRow(entry: entries[i]),
+                SessionLastScanRow(entry: entries[i]),
               ],
             ],
           ),
@@ -305,8 +318,13 @@ class _LastScansSection extends StatelessWidget {
   }
 }
 
-class _LastScanRow extends StatelessWidget {
-  const _LastScanRow({required this.entry});
+/// سطر "آخر عمليات المسح": الاسم والوقت فوق، والشارات في Wrap تحته.
+///
+/// الشارات كانت في نفس الـ Row مع الاسم، فكانت بتاخد العرض كله والاسم
+/// بيتكسر حرف حرف على الشاشات الضيقة. الـ Wrap بينزل الشارات سطر تحت لما
+/// مفيش مكان، والاسم بياخد العرض كامل.
+class SessionLastScanRow extends StatelessWidget {
+  const SessionLastScanRow({super.key, required this.entry});
 
   final AttendanceEntry entry;
 
@@ -338,30 +356,29 @@ class _LastScanRow extends StatelessWidget {
       ),
     };
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                student?.fullName ?? l10n.attendanceUnknownStudent,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              if (scannedAt != null)
-                Text(
-                  formatTime(l10n, toCairoWallTime(scannedAt)),
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-            ],
-          ),
+        Text(
+          student?.fullName ?? l10n.attendanceUnknownStudent,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        StatusBadge(label: statusLabel, tone: statusTone),
-        const SizedBox(width: AppSpacing.sm),
-        // [P1-خطوة4] حالة السداد لحظة التسجيل جنب علامة الحضور.
-        PaymentStatusBadge(status: entry.paymentStatus),
-        const SizedBox(width: AppSpacing.sm),
-        StatusBadge(label: syncLabel, tone: syncTone),
+        if (scannedAt != null)
+          Text(
+            formatTime(l10n, toCairoWallTime(scannedAt)),
+            style: TextStyle(color: context.palette.textSecondary),
+          ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            StatusBadge(label: statusLabel, tone: statusTone),
+            // [P1-خطوة4] حالة السداد لحظة التسجيل جنب علامة الحضور.
+            PaymentStatusBadge(status: entry.paymentStatus),
+            StatusBadge(label: syncLabel, tone: syncTone),
+          ],
+        ),
       ],
     );
   }
@@ -382,11 +399,11 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
+        Icon(icon, size: 20, color: context.palette.textSecondary),
         const SizedBox(width: AppSpacing.sm),
         Text(
           '$label: ',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.palette.textSecondary),
         ),
         Expanded(
           child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),

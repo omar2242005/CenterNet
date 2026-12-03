@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -14,6 +13,7 @@ import '../../groups/models/group.dart';
 import '../../groups/repository/groups_repository.dart';
 import '../teacher_route_names.dart';
 import '../widgets/teacher_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// "مجموعاتي": المجموعات اللي المعلم أو المساعد فيها.
 class MyGroupsScreen extends StatelessWidget {
@@ -66,6 +66,7 @@ class _MyGroupsView extends StatelessWidget {
                 return AsyncView<List<Group>>(
                   state: state.view,
                   onRetry: context.read<GroupsListCubit>().load,
+                  onRefresh: context.read<GroupsListCubit>().load,
                   emptyMessage: l10n.myGroupsEmpty,
                   emptyIcon: Icons.groups_outlined,
                   builder: (context, groups) => ListView.separated(
@@ -116,7 +117,7 @@ class _GroupTile extends StatelessWidget {
             Text(
               sub,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
           ],

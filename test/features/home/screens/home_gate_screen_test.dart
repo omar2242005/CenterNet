@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:center_net/features/centers/center_route_names.dart';
+
 import '../../../helpers/pump_app.dart';
 
 class _FakeRoleRepository implements RoleRepository {
@@ -21,10 +23,12 @@ class _FakeRoleRepository implements RoleRepository {
   /// [HomeDestination] أو [Failure].
   Object result;
   int calls = 0;
+  bool? lastConfirmed;
 
   @override
-  Future<HomeDestination> resolve() async {
+  Future<HomeDestination> resolve({bool centerConfirmed = true}) async {
     calls++;
+    lastConfirmed = centerConfirmed;
     final r = result;
     if (r is Failure) throw r;
     return r as HomeDestination;
@@ -46,6 +50,10 @@ Future<void> _pumpGate(WidgetTester tester) {
       GoRoute(
         path: HomeRoutes.teacher,
         builder: (_, _) => const Scaffold(body: Text('TEACHER')),
+      ),
+      GoRoute(
+        path: CenterRoutes.choose,
+        builder: (_, _) => const Scaffold(body: Text('CHOOSE')),
       ),
     ],
   );
@@ -89,8 +97,30 @@ void main() {
     expect(find.text('TEACHER'), findsOneWidget);
   });
 
-  testWidgets('الفشل بيظهر برسالة وإعادة محاولة وتسجيل خروج، والمحاولة تنجح',
-      (tester) async {
+  testWidgets('حساب في أكتر من سنتر بيروح لشاشة الاختيار', (tester) async {
+    final repo = _FakeRoleRepository(HomeDestination.chooseCenter);
+    sl.registerSingleton<RoleRepository>(repo);
+    await _pumpGate(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('CHOOSE'), findsOneWidget);
+    expect(repo.lastConfirmed, isFalse);
+  });
+
+  testWidgets('بعد تأكيد السنتر الـ gate بيبلّغ الـ repository', (
+    tester,
+  ) async {
+    final repo = _FakeRoleRepository(HomeDestination.teacher);
+    sl<SessionRole>().confirmCenter();
+    sl.registerSingleton<RoleRepository>(repo);
+    await _pumpGate(tester);
+    await tester.pumpAndSettle();
+    expect(repo.lastConfirmed, isTrue);
+    expect(find.text('TEACHER'), findsOneWidget);
+  });
+
+  testWidgets('الفشل بيظهر برسالة وإعادة محاولة وتسجيل خروج، والمحاولة تنجح', (
+    tester,
+  ) async {
     final repo = _FakeRoleRepository(const Failure.network());
     sl.registerSingleton<RoleRepository>(repo);
     await _pumpGate(tester);
@@ -113,7 +143,8 @@ void main() {
     final paths = homeRoutes.whereType<GoRoute>().map((r) => r.path).toSet();
     for (final d in HomeDestination.values) {
       if (d == HomeDestination.createCenter ||
-          d == HomeDestination.joinCenter) {
+          d == HomeDestination.joinCenter ||
+          d == HomeDestination.chooseCenter) {
         continue;
       }
       expect(paths, contains(HomeRoutes.forDestination(d)), reason: '$d');

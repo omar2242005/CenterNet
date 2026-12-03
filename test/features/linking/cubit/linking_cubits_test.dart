@@ -21,6 +21,17 @@ void main() {
       expect(cubit.state.failure, isNull);
     });
 
+    test('الصف بيتبعت للـ repository مع الكود', () async {
+      final repo = FakeLinkingRepository();
+      final cubit = LinkCodeCubit(repo, LinkKind.student);
+      addTearDown(cubit.close);
+
+      await cubit.submit('ab3cd4ef', grade: 'الصف الأول الثانوي');
+
+      expect(repo.redeemedGrades, ['الصف الأول الثانوي']);
+      expect(cubit.state.done, isTrue);
+    });
+
     test('فشل الربط بيظهر الرسالة ومبيخلّصش', () async {
       final repo = FakeLinkingRepository(
         failure: const Failure.validation('الكود ده اتستخدم قبل كده.'),

@@ -53,6 +53,13 @@ const _offAssistant = StaffMember(
   active: false,
 );
 
+/// منتقي المعلم بس (من غير Dropdown الصف).
+final teacherPicker = find.byWidgetPredicate(
+  (w) =>
+      w is DropdownButtonFormField<String> &&
+      w.key != const ValueKey('grade-dropdown'),
+);
+
 void main() {
   late _RecordingGroupsRepository groupsRepo;
   final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -108,6 +115,13 @@ void main() {
     return router;
   }
 
+  Future<void> pickGrade(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('grade-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الصف الأول الابتدائي').last);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('فورم المعلم: مفيش منتقي معلم، والمساعدين النشطين بس', (
     tester,
   ) async {
@@ -115,7 +129,7 @@ void main() {
       tester,
       start: const GroupFormScreen(fixedTeacherId: 'me'),
     );
-    expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    expect(teacherPicker, findsNothing);
     expect(find.text(l10n.groupFieldTeacher), findsNothing);
     expect(find.text('كريم'), findsOneWidget);
     expect(find.text('مساعد معطل'), findsNothing);
@@ -125,7 +139,7 @@ void main() {
 
   testWidgets('فورم الأدمن لسه فيه منتقي المعلم', (tester) async {
     await pumpRouter(tester, start: const GroupFormScreen());
-    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    expect(teacherPicker, findsOneWidget);
   });
 
   testWidgets('الحفظ بيبعت teacherId = المعلم الحالي مع المساعدين المختارين', (
@@ -135,6 +149,7 @@ void main() {
     router.push(TeacherRoutes.groupCreate);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'مجموعة المعلم');
+    await pickGrade(tester);
     await tester.tap(find.text('كريم'));
     await tester.pumpAndSettle();
     final button = find.widgetWithText(FilledButton, l10n.studentSave);
@@ -179,6 +194,7 @@ void main() {
       expect(find.text(l10n.groupsAddTitle), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).at(0), 'مجموعة جديدة');
+      await pickGrade(tester);
       final button = find.widgetWithText(FilledButton, l10n.studentSave);
       await tester.scrollUntilVisible(
         button,

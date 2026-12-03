@@ -16,15 +16,33 @@ abstract class AttendanceRepository {
   Future<Session> sessionById(String sessionId);
 
   /// طلاب مجموعة كاملين (نشطين ومؤرشفين) — للأسماء والأكواد في قائمة
-  /// الحضور. الأرشفة بيفلترها اللي بيحسب الملخص.
+  /// الحضور. الأرشفة بيفلترها اللي بيحسب الملخص. بتتقرا زي [groupStudentIds].
   Future<List<Student>> groupStudents(String centerId, String groupId);
 
-  /// ids الطلاب النشطين في مجموعة. العضوية متخزنة على مستند الطالب
-  /// (`groupIds` array-contains)، مش على مستند المجموعة.
+  /// ids الطلاب النشطين في مجموعة. بتتقرا من `studentIds` على مستند المجموعة
+  /// وبعدين get لكل طالب (الموظف مبقاش يعمل list على الطلاب).
   Future<Set<String>> groupStudentIds(String centerId, String groupId);
 
   /// سجلات حضور جلسة واحدة بكل حالاتها (حاضر/متأخر/بعذر/ملغي). الفلترة
   /// والدمج مسؤولية AttendanceMerger. persistence مفعّل، فالقراءة بتشمل
   /// الكاش المحلي لما الشبكة مقطوعة.
   Future<List<Attendance>> sessionAttendance(String centerId, String sessionId);
+
+  /// إلغاء حضور موجود: update لحقول الإلغاء بس مع سبب إجباري (1..300 حرف).
+  /// مفيش حذف نهائي، والـ Rules بترفض أي حقل تاني.
+  Future<void> voidAttendance({
+    required String centerId,
+    required String attendanceId,
+    required String reason,
+  });
+
+  /// تحويل حضور من طالب لطالب تاني في نفس الحصة: إلغاء السجل القديم بسبب،
+  /// وإنشاء حضور يدوي للطالب الصح — الاتنين في batch واحد (أونلاين بس).
+  Future<void> transferAttendance({
+    required String centerId,
+    required String sessionId,
+    required String fromStudentId,
+    required String toStudentId,
+    required String reason,
+  });
 }

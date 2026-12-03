@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../l10n/app_localizations.dart';
@@ -8,6 +7,7 @@ import '../../grades/grade_format.dart';
 import '../child_route_names.dart';
 import '../widgets/result_text.dart';
 import '../widgets/child_shell.dart';
+import '../../../core/theme/app_palette.dart';
 
 /// تفاصيل امتحان للطالب/ولي الأمر: الدرجة + بيانات الامتحان + تعليق المعلم.
 /// الشاشة بتاخد النتيجة اللي اتحمّلت قبل كده، فمفيش قراءة جديدة.
@@ -24,7 +24,7 @@ class ExamDetailsScreen extends StatelessWidget {
     final exam = result.exam;
     final comment = result.score?.comment ?? '';
     final secondary = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     );
 
     return ChildShell(
