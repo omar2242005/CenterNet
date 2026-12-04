@@ -47,6 +47,7 @@ class _FormViewState extends State<_FormView> {
   Group? _group;
   late DateTime _date = toCairoWallTime(DateTime.now());
   TimeOfDay _time = const TimeOfDay(hour: 16, minute: 0);
+  bool _announce = true;
 
   @override
   void dispose() {
@@ -88,6 +89,7 @@ class _FormViewState extends State<_FormView> {
       title: _title.text,
       start: start,
       maxScore: double.parse(_max.text.trim()),
+      announce: _announce,
     );
   }
 
@@ -99,6 +101,11 @@ class _FormViewState extends State<_FormView> {
       body: BlocConsumer<TeacherExamFormCubit, TeacherExamFormState>(
         listener: (context, state) {
           if (state.status == TeacherExamFormStatus.success) {
+            if (state.announceFailed) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.examAnnounceFailed)),
+              );
+            }
             context.pop(state.saved);
           } else if (state.status == TeacherExamFormStatus.failure &&
               state.groups.isNotEmpty) {
@@ -211,7 +218,17 @@ class _FormViewState extends State<_FormView> {
                           : null;
                     },
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.sm),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.examAnnounce),
+                    subtitle: Text(l10n.examAnnounceHint),
+                    value: _announce,
+                    onChanged: state.isSubmitting
+                        ? null
+                        : (v) => setState(() => _announce = v),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   AppButton(
                     label: l10n.examSave,
                     isLoading: state.isSubmitting,
