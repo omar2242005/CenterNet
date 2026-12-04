@@ -14,6 +14,7 @@ class TeacherExamFormState {
     this.groups = const <Group>[],
     this.failure,
     this.saved,
+    this.announceFailed = false,
   });
 
   final TeacherExamFormStatus status;
@@ -22,6 +23,9 @@ class TeacherExamFormState {
   final List<Group> groups;
   final Failure? failure;
   final Exam? saved;
+
+  /// الامتحان اتحفظ مسودة بس نشره فشل (الـ rules بتمنع الإنشاء منشور).
+  final bool announceFailed;
 
   bool get isSubmitting => status == TeacherExamFormStatus.submitting;
 }
@@ -59,6 +63,7 @@ class TeacherExamFormCubit extends Cubit<TeacherExamFormState> {
     required String title,
     required DateTime start,
     required double maxScore,
+    bool announce = true,
   }) async {
     if (state.isSubmitting) return;
     final groups = state.groups;
@@ -75,12 +80,23 @@ class TeacherExamFormCubit extends Cubit<TeacherExamFormState> {
         date: start,
         maxScore: maxScore,
       );
+      // الـ rules بتفرض الإنشاء كمسودة، فالإعلان كتابة تانية (published بس).
+      var result = saved;
+      var announceFailed = false;
+      if (announce) {
+        try {
+          result = await _exams.setPublished(saved, published: true);
+        } on Failure {
+          announceFailed = true;
+        }
+      }
       if (isClosed) return;
       emit(
         TeacherExamFormState(
           status: TeacherExamFormStatus.success,
           groups: groups,
-          saved: saved,
+          saved: result,
+          announceFailed: announceFailed,
         ),
       );
     } on Failure catch (f) {

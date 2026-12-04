@@ -776,6 +776,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get examSave => 'حفظ الامتحان';
 
   @override
+  String get examAnnounce => 'إعلان للطلاب';
+
+  @override
+  String get examAnnounceHint => 'هيظهر للطلاب في التحديثات والنتايج.';
+
+  @override
+  String get examAnnounceFailed =>
+      'الامتحان اتحفظ، بس الإعلان ما نفعش. انشره من شاشة الامتحانات.';
+
+  @override
+  String get examUpcoming => 'الامتحان لسه جاي';
+
+  @override
   String get examPublished => 'منشور';
 
   @override
@@ -1703,6 +1716,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get childLatestResult => 'آخر نتيجة';
 
   @override
+  String get childNextExam => 'الامتحان الجاي';
+
+  @override
+  String get childNoNextExam => 'مفيش امتحان قادم';
+
+  @override
   String get childOverviewTitle => 'متابعة الشهر';
 
   @override
@@ -1743,6 +1762,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updatesAbsence => 'آخر غياب';
+
+  @override
+  String get updatesExams => 'امتحانات قادمة';
 
   @override
   String get updatesToday => 'اليوم';
