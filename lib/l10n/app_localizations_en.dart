@@ -785,6 +785,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get examSave => 'Save the exam';
 
   @override
+  String get examAnnounce => 'Announce to students';
+
+  @override
+  String get examAnnounceHint =>
+      'It will show up in their updates and results.';
+
+  @override
+  String get examAnnounceFailed =>
+      'The exam was saved, but announcing it failed. Publish it from the exams screen.';
+
+  @override
+  String get examUpcoming => 'This exam is upcoming';
+
+  @override
   String get examPublished => 'Published';
 
   @override
@@ -1718,6 +1732,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get childLatestResult => 'Latest result';
 
   @override
+  String get childNextExam => 'Next exam';
+
+  @override
+  String get childNoNextExam => 'No upcoming exam';
+
+  @override
   String get childOverviewTitle => 'Monthly follow-up';
 
   @override
@@ -1758,6 +1778,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatesAbsence => 'Latest absence';
+
+  @override
+  String get updatesExams => 'Upcoming exams';
 
   @override
   String get updatesToday => 'Today';
