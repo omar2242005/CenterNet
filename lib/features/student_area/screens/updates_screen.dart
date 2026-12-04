@@ -112,6 +112,7 @@ class _ChildSection extends StatelessWidget {
   final bool showName;
 
   String _title(AppLocalizations l10n, UpdateKind k) => switch (k) {
+    UpdateKind.exam => l10n.updatesExams,
     UpdateKind.grade => l10n.updatesGrades,
     UpdateKind.session => l10n.updatesSessions,
     UpdateKind.attendance => l10n.updatesAttendance,
@@ -178,7 +179,7 @@ class _ChildSection extends StatelessWidget {
                             ),
                         ],
                       ),
-                      if (i.result != null)
+                      if (i.result != null && kind != UpdateKind.exam)
                         Text(
                           resultScoreText(l10n, i.result!),
                           style: secondary,

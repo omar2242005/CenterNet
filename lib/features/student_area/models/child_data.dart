@@ -218,6 +218,9 @@ class ExamResult {
   /// اسم المجموعة ومادتها (فاضيين لو المجموعة مش متاحة).
   final String groupName;
   final String subject;
+
+  /// امتحان معلَن (منشور) ميعاده لسه جاي. ده اللي بيظهر للطالب كـ "قادم".
+  bool isUpcoming(DateTime now) => exam.date.isAfter(now);
 }
 
 class ResultsData {
@@ -227,6 +230,11 @@ class ResultsData {
 
   /// النسبة المئوية العامة، أو null لو مفيش درجات محسوبة.
   final double? average;
+
+  /// الامتحانات القادمة (ميعادها لسه جاي)، الأقرب أولًا.
+  List<ExamResult> upcoming(DateTime now) =>
+      items.where((i) => i.isUpcoming(now)).toList()
+        ..sort((a, b) => a.exam.date.compareTo(b.exam.date));
 
   /// المواد الموجودة في النتايج (لفلتر المادة).
   List<String> get subjects {
@@ -279,6 +287,12 @@ class ChildSummary {
   /// حصص من 45 يوم فاتوا وطالع (غير الملغية).
   final List<SessionEntry> sessions;
 
+  /// أقرب امتحان قادم، أو null.
+  ExamResult? nextExam(DateTime now) {
+    final list = results.upcoming(now);
+    return list.isEmpty ? null : list.first;
+  }
+
   /// أحدث نتيجة ليها درجة (النتايج مرتبة من الأحدث).
   ExamResult? get latestResult {
     for (final r in results.items) {
@@ -315,7 +329,7 @@ double? monthAverage(ResultsData r, DateTime now) {
 }
 
 /// أنواع سطور شاشة التحديثات.
-enum UpdateKind { grade, session, attendance, absence }
+enum UpdateKind { exam, grade, session, attendance, absence }
 
 /// سطر في شاشة التحديثات. بيتحسب من البيانات الموجودة وقت فتح الشاشة.
 class UpdateItem {
@@ -324,11 +338,16 @@ class UpdateItem {
     required this.title,
     required this.when,
     this.result,
+    this.announcedAt,
   });
 
   final UpdateKind kind;
   final String title;
   final DateTime? when;
+
+  /// للامتحانات القادمة بس: وقت الإعلان (createdAt). "جديد" بيتحسب منه مش من
+  /// ميعاد الامتحان، لأن الميعاد لسه جاي.
+  final DateTime? announcedAt;
 
   /// للدرجات بس: النتيجة (الدرجة والامتحان).
   final ExamResult? result;
@@ -337,15 +356,30 @@ class UpdateItem {
 /// هل السطر جديد (لسه الطالب ما شافهوش)؟ يعني حصل بعد [seenAt] (أو
 /// [seenAt] null = عمره ما فتح الشاشة). الحصص الجاية مش بتتحسب جديدة.
 bool isUnread(UpdateItem item, DateTime? seenAt, DateTime now) {
+  if (item.kind == UpdateKind.exam) {
+    // وقت الإعلان لسه ما اتكتبش من السيرفر (كاش) = جديد لحد ما يتشاف.
+    final announced = item.announcedAt;
+    if (announced == null) return seenAt == null;
+    return !announced.isAfter(now) &&
+        (seenAt == null || announced.isAfter(seenAt));
+  }
   final when = item.when;
   if (when == null || when.isAfter(now)) return false;
   return seenAt == null || when.isAfter(seenAt);
 }
 
-/// أحدث التحديثات: آخر 3 درجات، أقرب 4 حصص (النهارده والجاية)، آخر 3 حضور و3 غيابات.
+/// أحدث التحديثات: أقرب 3 امتحانات قادمة، آخر 3 درجات، أقرب 4 حصص (النهارده والجاية)، آخر 3 حضور و3 غيابات.
 /// وقت نشر الدرجة مش متسجل، فتاريخ الدرجة هو تاريخ الامتحان.
 List<UpdateItem> buildUpdates(ChildSummary s, DateTime now) {
   return [
+    for (final r in s.results.upcoming(now).take(3))
+      UpdateItem(
+        kind: UpdateKind.exam,
+        title: r.exam.title,
+        when: r.exam.date,
+        result: r,
+        announcedAt: r.exam.createdAt,
+      ),
     for (final r in s.results.items.where((r) => r.score != null).take(3))
       UpdateItem(
         kind: UpdateKind.grade,
