@@ -103,7 +103,6 @@ Under `centers/{centerId}/` there are 14 collections: `members`, `students`, `co
 
 Ids are deterministic so writes are idempotent. For example, a session is `groupId_yyyyMMdd_HHmm`, attendance is `sessionId_studentId`, and a payment is `studentId_groupId_yyyyMM`. The helpers are in `lib/core/firestore_paths.dart`.
 
-Money is stored in piasters (450 EGP = 45000).
 
 ## Run the app
 
