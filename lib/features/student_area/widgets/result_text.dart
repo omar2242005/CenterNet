@@ -6,7 +6,11 @@ import '../models/child_data.dart';
 /// نص درجة الطالب في امتحان: "8 من 10" أو غائب أو معفى أو لسه.
 String resultScoreText(AppLocalizations l10n, ExamResult r) {
   final s = r.score;
-  if (s == null) return l10n.resultsPending;
+  if (s == null) {
+    return r.isUpcoming(DateTime.now())
+        ? l10n.examUpcoming
+        : l10n.resultsPending;
+  }
   return switch (s.state) {
     ScoreState.scored => l10n.resultsScoreOf(
         fmtScore(s.score ?? 0),

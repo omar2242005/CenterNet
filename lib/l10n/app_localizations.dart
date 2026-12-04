@@ -1430,6 +1430,30 @@ abstract class AppLocalizations {
   /// **'حفظ الامتحان'**
   String get examSave;
 
+  /// No description provided for @examAnnounce.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان للطلاب'**
+  String get examAnnounce;
+
+  /// No description provided for @examAnnounceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيظهر للطلاب في التحديثات والنتايج.'**
+  String get examAnnounceHint;
+
+  /// No description provided for @examAnnounceFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الامتحان اتحفظ، بس الإعلان ما نفعش. انشره من شاشة الامتحانات.'**
+  String get examAnnounceFailed;
+
+  /// No description provided for @examUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الامتحان لسه جاي'**
+  String get examUpcoming;
+
   /// No description provided for @examPublished.
   ///
   /// In ar, this message translates to:
@@ -3062,6 +3086,18 @@ abstract class AppLocalizations {
   /// **'آخر نتيجة'**
   String get childLatestResult;
 
+  /// No description provided for @childNextExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'الامتحان الجاي'**
+  String get childNextExam;
+
+  /// No description provided for @childNoNextExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش امتحان قادم'**
+  String get childNoNextExam;
+
   /// No description provided for @childOverviewTitle.
   ///
   /// In ar, this message translates to:
@@ -3145,6 +3181,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'آخر غياب'**
   String get updatesAbsence;
+
+  /// No description provided for @updatesExams.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتحانات قادمة'**
+  String get updatesExams;
 
   /// No description provided for @updatesToday.
   ///

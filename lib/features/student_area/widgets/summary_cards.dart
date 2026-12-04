@@ -62,6 +62,7 @@ class _Cards extends StatelessWidget {
     final theme = Theme.of(context);
     final next = nextSession(summary.sessions, DateTime.now());
     final latest = summary.latestResult;
+    final nextExam = summary.nextExam(DateTime.now());
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: context.palette.textSecondary,
     );
@@ -83,6 +84,28 @@ class _Cards extends StatelessWidget {
                   l10n.attendanceDateTime(
                     formatDate(l10n, next.when),
                     formatTime(l10n, next.when),
+                  ),
+                  style: secondary,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.childNextExam, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              if (nextExam == null)
+                Text(l10n.childNoNextExam, style: secondary)
+              else ...[
+                Text(nextExam.exam.title, style: theme.textTheme.bodyLarge),
+                Text(
+                  l10n.attendanceDateTime(
+                    formatDate(l10n, nextExam.exam.date),
+                    formatTime(l10n, nextExam.exam.date),
                   ),
                   style: secondary,
                 ),
