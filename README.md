@@ -1,22 +1,56 @@
-# CenterNet
+<p align="center">
+  <img src="docs/logo.png" alt="CenterNet logo" width="180">
+</p>
 
-CenterNet is an Android app for running private tutoring centers ("سناتر"). One center can have an admin, teachers, assistants, students and guardians. The app handles groups and weekly sessions, QR attendance (also offline), monthly payments, exams and scores, and account linking between students, guardians and the center.
+<h1 align="center">CenterNet</h1>
 
-The UI is in Arabic (RTL) with a full English translation, and supports light and dark themes.
+<p align="center"><b>One app to run a private tutoring center: groups, QR attendance, payments and exam results, for admins, teachers, assistants, students and guardians.</b></p>
+
+<p align="center">
+  <a href="https://github.com/omar2242005/CenterNet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/omar2242005/CenterNet/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white">
+  <img alt="Dart" src="https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black">
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white">
+  <img alt="Languages" src="https://img.shields.io/badge/UI-Arabic%20%2B%20English-blue">
+</p>
+
+CenterNet is an Android app for running private tutoring centers ("سناتر"). One center can have an admin, teachers, assistants, students and guardians. The UI is in Arabic (RTL) with a full English translation, and supports light and dark themes.
 
 This is a team graduation project (Cross-Platform Mobile Development, Flutter).
 
-## Roles
+## Highlights
 
-| Role | What they do |
+- **QR attendance that works offline.** Assistants scan student QR cards. Scans are queued on the phone and synced when the connection is back.
+- **Groups and sessions.** Weekly slots generate the sessions. Students enroll only in groups of their own school year.
+- **Payments.** Monthly payments per student and group, with a paid flag shown at scan time and a CSV export.
+- **Exams and results.** Teachers create exams and enter scores. Students and guardians see published results only.
+- **Invite codes.** Staff, students and guardians join with codes created by the admin. One account can belong to several centers.
+- **Security first.** Access control is enforced by Firestore security rules, with 13 rules test suites.
+
+<!--
+Screenshots: add the images to docs/screenshots/ and uncomment this table.
+
+| Admin home | Scan | Attendance | Payments |
+|---|---|---|---|
+| <img src="docs/screenshots/admin-home.png" width="200"> | <img src="docs/screenshots/scan.png" width="200"> | <img src="docs/screenshots/attendance.png" width="200"> | <img src="docs/screenshots/payments.png" width="200"> |
+
+| Teacher | Student | Guardian | Dark mode |
+|---|---|---|---|
+| <img src="docs/screenshots/teacher.png" width="200"> | <img src="docs/screenshots/student.png" width="200"> | <img src="docs/screenshots/guardian.png" width="200"> | <img src="docs/screenshots/dark.png" width="200"> |
+-->
+
+## Features by role
+
+| Role | What they can do |
 |---|---|
-| Admin | Creates the center, groups and sessions. Manages staff and students, records payments, creates exams, approves account links. Owns the center. |
-| Teacher | Sees their own groups and students, attendance and absence details, exams and scores. |
-| Assistant | Runs the session: scans student QR codes, marks attendance manually, sees the payment flag for each student. Scanning works offline and syncs later. |
-| Student | Own QR card, weekly schedule, monthly attendance, published exam results, group enrollment (same school year only). |
-| Guardian | Same views as the student, for each linked child, with a child switcher. A student can have up to 4 guardians. |
+| **Admin** | Create the center and its settings. Create groups and generate sessions. Enroll students in groups. Invite staff (teacher or assistant codes) and manage the staff list. See and edit students. Record, cancel and export payments. Create exams and enter scores. See attendance for every session. |
+| **Teacher** | See own groups and their students. Follow attendance and absence details. Create exams, enter scores and see results for own groups. |
+| **Assistant** | Run the session: scan QR codes, enter a student by number, mark attendance manually, cancel or transfer a record. See a paid or unpaid flag for each student. Works offline, with a pending tab that syncs later. |
+| **Student** | Own QR card, weekly schedule, monthly attendance history, payments, published exam results, class groups (join or leave), updates feed and profile. |
+| **Guardian** | The same views for each linked child, with a child switcher. A student can have up to 4 guardians. |
 
-Staff, students and guardians join with invite codes created by the admin, so nobody is added to a center by hand. One account can belong to more than one center.
+Everyone can sign up, verify their email, reset a password, switch language and theme, edit contact details and delete their own account.
 
 ## Tech stack
 
@@ -28,11 +62,9 @@ Staff, students and guardians join with invite codes created by the admin, so no
 
 ## Architecture
 
-The code is split by feature, and each feature is a vertical slice:
+<p align="center"><img src="docs/architecture.svg" alt="Architecture: Screen, Cubit, Repository, Firestore with security rules" width="900"></p>
 
-```
-Screen  ->  Cubit  ->  Repository  ->  Firestore (+ security rules)
-```
+The code is split by feature, and each feature is a vertical slice: `Screen -> Cubit -> Repository -> Firestore (+ security rules)`.
 
 - Every repository has a Firestore implementation and, where tests need it, a mock one.
 - Screens only talk to Cubits. Pure business logic (absence calculator, session generator, scan validator, average calculator, CSV builder) lives in `rules/` folders and has plain unit tests.
@@ -134,10 +166,12 @@ There is no published release. A release APK can be built with `flutter build ap
 
 ## Team
 
-- Abdelrahman Ramadan Eid: assistant role, most of the admin work, tests, rules, tooling.
-- Omar: admin role, repository owner.
-- Kareem Ayman: teacher area, English translation.
-- Ahmed Magdy: student and guardian area, linking.
+| Member | Area |
+|---|---|
+| Omar | Admin role and repository owner |
+| Kareem Ayman | Teacher area, English translation |
+| Ahmed Magdy | Student and guardian area, account linking |
+| Abdelrahman Ramadan Eid | Assistant role (QR scan, attendance, offline sync) |
 
 Branches are merged into `main` through pull requests (normal merge, one commit per step). Commit messages follow the conventional format, for example `feat(assistant): ...`.
 
