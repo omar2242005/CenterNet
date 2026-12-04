@@ -92,6 +92,8 @@ class FakeExamsRepository implements ExamsRepository {
   final List<String> created = [];
   final List<DateTime> createdDates = [];
   Failure? createFailure;
+  Failure? publishFailure;
+  final List<bool> publishCalls = [];
 
   @override
   Future<Exam> createExam(
@@ -109,6 +111,9 @@ class FakeExamsRepository implements ExamsRepository {
 
   @override
   Future<Exam> setPublished(Exam exam, {required bool published}) async {
+    final f = publishFailure;
+    if (f != null) throw f;
+    publishCalls.add(published);
     return fakeExam(
       exam.id,
       exam.groupId,

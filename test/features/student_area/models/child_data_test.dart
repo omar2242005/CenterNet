@@ -162,6 +162,52 @@ void main() {
     });
   });
 
+  group('امتحان قادم', () {
+    final now = DateTime(2026, 11, 15, 12);
+    Exam future(String id, int day, {DateTime? createdAt}) =>
+        Exam.fromMap(id, <String, dynamic>{
+          'centerId': 'c1',
+          'groupId': 'g1',
+          'title': 'امتحان $id',
+          'date': DateTime(2026, 11, day),
+          'maxScore': 20,
+          'published': true,
+          'createdBy': 'a1',
+          'createdAt': ?createdAt,
+        });
+
+    test('buildUpdates بيطلّع القادم الأقرب أولًا والفايت مش قادم', () {
+      final results = buildResults(
+        [future('e1', 25), future('e2', 20), future('e3', 10)],
+        const <Score>[],
+      );
+      final s = ChildSummary(
+        attendance: const AttendanceHistory([], []),
+        results: results,
+        sessions: const [],
+      );
+      final items = buildUpdates(s, now)
+          .where((i) => i.kind == UpdateKind.exam)
+          .toList();
+      expect(items.map((i) => i.title), ['امتحان e2', 'امتحان e1']);
+      expect(s.nextExam(now)?.exam.id, 'e2');
+    });
+
+    test('isUnread: الجديد من وقت الإعلان مش من ميعاد الامتحان', () {
+      UpdateItem item(DateTime? announced) => UpdateItem(
+        kind: UpdateKind.exam,
+        title: 'x',
+        when: DateTime(2026, 11, 25),
+        announcedAt: announced,
+      );
+      final seen = DateTime(2026, 11, 10);
+      expect(isUnread(item(DateTime(2026, 11, 12)), seen, now), isTrue);
+      expect(isUnread(item(DateTime(2026, 11, 9)), seen, now), isFalse);
+      expect(isUnread(item(null), null, now), isTrue);
+      expect(isUnread(item(null), seen, now), isFalse);
+    });
+  });
+
   group('buildResults', () {
     test('المتوسط من الدرجات المحسوبة بس في الامتحانات المنشورة', () {
       final data = buildResults(
